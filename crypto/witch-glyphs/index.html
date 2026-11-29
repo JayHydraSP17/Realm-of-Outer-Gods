@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Witch Glyphs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#0d0b12;--panel:#17131f;--panel2:#1f1a2b;--edge:#3a3050;--gold:#d9b45a;--gold2:#f3dc9a;
+  --text:#e9e2f2;--muted:#a69bbb;--bad:#e0524f;--good:#6fd39a;--radiant:#f2c94c;--umbral:#8a5cf6;--ashen:#b8bcc8;--ember:#e2574c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at top,#231b33 0%,var(--bg) 60%);color:var(--text);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;min-height:100vh;overflow-x:clip}
+h1,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;margin:0}
+button{font-family:Cinzel,Georgia,serif;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mono{font-family:"Fira Code",monospace}
+.wrap{max-width:620px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.back{color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--gold2)}
+header h1{font-size:clamp(26px,6vw,36px);color:var(--gold2);margin-top:6px}
+header .sub{color:var(--muted);font-style:italic;margin:4px 0 0}
+.puzzle{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:12px;padding:16px 18px 22px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.puzzle.solved{border-color:var(--good)}
+.puzzle.flash{animation:hit .45s}
+@keyframes hit{30%{box-shadow:0 0 0 3px var(--bad),0 0 30px var(--bad)}}
+@media (prefers-reduced-motion:reduce){.puzzle.flash{animation:none;border-color:var(--bad)}}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:15px;color:var(--muted)}
+.mark{font-family:"Fira Code",monospace;font-size:17px;color:var(--gold2);letter-spacing:.25em;border:1px solid var(--gold);padding:2px 9px;border-radius:4px;background:#0a0810}
+.miss{display:flex;gap:4px;align-items:center}
+.miss i{width:13px;height:13px;border-radius:50%;border:1px solid var(--bad);display:inline-block}
+.miss i.on{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.lamp{width:16px;height:16px;border-radius:50%;background:#2b2436;border:1px solid #000;margin-left:auto}
+.puzzle.solved .lamp{background:var(--good);box-shadow:0 0 10px var(--good)}
+.done-over{position:absolute;inset:0;border-radius:12px;background:rgba(10,24,16,.6);display:none;align-items:center;justify-content:center;font-family:Cinzel,serif;color:var(--good);font-size:24px;letter-spacing:.25em;pointer-events:none}
+.puzzle.solved .done-over{display:flex}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.empty b{color:var(--gold2)}
+.loader{display:flex;flex-direction:column;gap:8px}.loader h3{font-size:15px;color:var(--gold)}
+textarea.code{width:100%;min-height:64px;font-family:"Fira Code",monospace;font-size:14px;background:#0a0810;color:var(--gold2);border:1px solid var(--edge);border-radius:6px;padding:8px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:var(--panel2);color:var(--gold2);border:1px solid var(--gold);border-radius:6px;font-size:14px;letter-spacing:.08em}
+.btn.quiet{border-color:var(--edge);color:var(--muted)}
+.msg{font-size:15px;color:var(--muted)}.msg.good{color:var(--good)}.msg.bad{color:#ff9d9b}
+.note{color:var(--muted);font-size:13px}
+.glyphs{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:280px;margin:0 auto}
+.gbtn{aspect-ratio:1;background:#e9e1cc;border:3px solid #5b4c34;border-radius:8px;color:#2a1f12;padding:16%;box-shadow:inset 0 -4px 0 #b9ab8a;position:relative}
+.gbtn svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gbtn:after{content:"";position:absolute;top:6px;left:50%;width:22%;height:6px;transform:translateX(-50%);border-radius:3px;background:#3b3220}
+.gbtn.done:after{background:var(--good);box-shadow:0 0 6px var(--good)}
+.gbtn:active{transform:translateY(2px)}</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="../">← Crypto</a><h1>Witch Glyphs</h1><p class="sub">Four witch-marks, pressed in the right order.</p></header>
+  <section class="puzzle" id="puzzle" aria-live="polite">
+    <div class="top"><span class="mark" id="mark" hidden></span><span class="miss" id="miss"></span><span class="lamp" title="Lights when solved"></span></div>
+    <div id="body"></div>
+    <div class="done-over">SOLVED</div>
+  </section>
+  <div class="loader">
+    <h3>Load a puzzle</h3>
+    <textarea class="code" id="load-code" placeholder="Paste the code from your DM (starts with WG1.)" aria-label="Puzzle code"></textarea>
+    <div class="row"><button class="btn" id="b-load">Load</button><button class="btn quiet" id="b-restart">Start over</button><span class="msg" id="load-msg"></span></div>
+    <p class="note">One of you works the puzzle. The others read the <a href="manual.html" style="color:var(--gold2)">manual</a>. Neither side can see the other's page, so talk. Saved in this browser only.</p>
+  </div>
+</div>
+<script>
+{
+
+const PFX="WG1.", KEY="pz_witch-glyphs", CK="WITCH-GLYPHS";
+function unpack(c){ c=c.trim().replace(/\s+/g,""); if(!/^[A-Z]{2}1\./.test(c)) throw "bad"; if(!c.startsWith(PFX)) throw "other";
+  const s=atob(c.slice(4).replace(/-/g,"+").replace(/_/g,"/")), b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)^CK.charCodeAt(i%CK.length);
+  return JSON.parse(new TextDecoder().decode(b)); }
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let actx=null;
+function tone(f,ms){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+ms/1000);}catch(e){} }
+const GLYPH_SVG={"sun": "<circle cx=\"20\" cy=\"20\" r=\"7\"/><line x1=\"31.0\" y1=\"20.0\" x2=\"37.0\" y2=\"20.0\"/><line x1=\"27.8\" y1=\"27.8\" x2=\"32.0\" y2=\"32.0\"/><line x1=\"20.0\" y1=\"31.0\" x2=\"20.0\" y2=\"37.0\"/><line x1=\"12.2\" y1=\"27.8\" x2=\"8.0\" y2=\"32.0\"/><line x1=\"9.0\" y1=\"20.0\" x2=\"3.0\" y2=\"20.0\"/><line x1=\"12.2\" y1=\"12.2\" x2=\"8.0\" y2=\"8.0\"/><line x1=\"20.0\" y1=\"9.0\" x2=\"20.0\" y2=\"3.0\"/><line x1=\"27.8\" y1=\"12.2\" x2=\"32.0\" y2=\"8.0\"/>", "crescent": "<path d=\"M26 7 A13.5 13.5 0 1 0 26 33 A10.5 10.5 0 1 1 26 7Z\"/>", "eclipse": "<circle cx=\"20\" cy=\"20\" r=\"13\"/><circle cx=\"24\" cy=\"17\" r=\"8.5\" fill=\"currentColor\" stroke=\"none\"/>", "scythe": "<path d=\"M13 35 L24 7\"/><path d=\"M24 7 Q35 9 35 22 Q29 14 22.5 12.5\"/>", "hourglass": "<path d=\"M11 6 H29 M11 34 H29 M13 6 Q13 17 20 20 Q27 17 27 6 M13 34 Q13 23 20 20 Q27 23 27 34\"/>", "scales": "<path d=\"M20 6 V33 M13 34 H27 M7 11 H33 M7 11 L3.5 21 H10.5 Z M33 11 L29.5 21 H36.5 Z\"/>", "fang": "<path d=\"M9 7 Q20 12 31 7 Q27 22 20 35 Q13 22 9 7Z\"/>", "clover": "<circle cx=\"20\" cy=\"20\" r=\"16\"/><circle cx=\"20\" cy=\"14\" r=\"4\"/><circle cx=\"20\" cy=\"26\" r=\"4\"/><circle cx=\"14\" cy=\"20\" r=\"4\"/><circle cx=\"26\" cy=\"20\" r=\"4\"/>", "serpent": "<path d=\"M28 8 Q12 7 14 15 Q16 21 24 22 Q33 24 27 32 Q20 37 11 32\"/><circle cx=\"29\" cy=\"8\" r=\"2.4\" fill=\"currentColor\" stroke=\"none\"/>", "crown": "<path d=\"M8 31 L6 12 L14 20 L20 7 L26 20 L34 12 L32 31 Z\"/>", "eye": "<path d=\"M3 20 Q20 5 37 20 Q20 35 3 20Z\"/><circle cx=\"20\" cy=\"20\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/>", "die": "<rect x=\"8\" y=\"8\" width=\"24\" height=\"24\" rx=\"4\"/><circle cx=\"14\" cy=\"14\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"20\" cy=\"20\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"26\" cy=\"26\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>", "key": "<circle cx=\"12\" cy=\"20\" r=\"6\"/><path d=\"M18 20 H35 M30 20 V27 M35 20 V26\"/>", "grave": "<path d=\"M10 35 V16 Q10 6 20 6 Q30 6 30 16 V35 Z M20 12 V27 M15 17 H25\"/>", "sword": "<path d=\"M20 3 L23 9 V26 H17 V9 Z M11 26 H29 M20 26 V34 M16.5 36 H23.5\"/>", "chalice": "<path d=\"M10 7 H30 Q30 22 20 22 Q10 22 10 7 Z M20 22 V31 M13 34 H27\"/>", "feather": "<path d=\"M31 5 Q10 9 10 32 Q29 28 31 5 Z M7 35 L25 13\"/>", "tower": "<path d=\"M13 35 V12 H27 V35 Z M13 12 V6 H17 V9 H23 V6 H27 V12 M18 35 V28 H22 V35\"/>", "star": "<path d=\"M20 4 L24 15.5 L36 15.5 L26.5 23 L30 35 L20 27.5 L10 35 L13.5 23 L4 15.5 L16 15.5 Z\"/>", "ring": "<path d=\"M26 7 A14 14 0 1 1 14 7\"/><path d=\"M14 3 V11 M26 3 V11\"/>", "spiral": "<path d=\"M20 20 Q23 17 25 20 Q27 26 20 27 Q12 27 12 19 Q13 10 22 10 Q32 11 32 21 Q31 33 19 33 Q7 32 6 20\"/>", "tear": "<path d=\"M20 4 Q31 19 31 25 A11 11 0 0 1 9 25 Q9 19 20 4Z\"/>", "bell": "<path d=\"M11 28 Q11 10 20 9 Q29 10 29 28 Z M7 28 H33 M20 9 V5\"/><circle cx=\"20\" cy=\"32.5\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/>", "gate": "<path d=\"M7 35 V18 Q7 5 20 5 Q33 5 33 18 V35 M14 35 V20 Q14 13 20 13 Q26 13 26 20 V35\"/>", "equinox": "<circle cx=\"20\" cy=\"20\" r=\"14\"/><path d=\"M20 6 A14 14 0 0 1 20 34 Z\" fill=\"currentColor\" stroke=\"none\"/>", "wing": "<path d=\"M5 31 Q9 7 35 7 Q29 13 31 15 Q23 17 25 21 Q17 23 19 27 Q12 27 5 31Z\"/>", "thorn": "<path d=\"M20 3 V37 M20 10 L28 5 M20 18 L12 12 M20 26 L28 20 M20 33 L12 28\"/>", "hand": "<path d=\"M12 35 V18 M12 18 V9 M17 22 V6 M22 22 V7 M27 23 V11 M12 30 Q20 37 28 30 V20 Q33 17 34 21 L29 31\"/>"};
+const svgOf=g=>GLYPH_SVG[g]?`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH_SVG[g]}</svg>`:"";
+const $=id=>document.getElementById(id), box=$("puzzle"), body=$("body");
+let mistakes=0, solved=false;
+function drawMiss(){ const n=Math.max(3,mistakes); $("miss").innerHTML=`Mistakes&nbsp;${Array.from({length:n},(_,i)=>`<i class="${i<mistakes?"on":""}"></i>`).join("")}`; }
+const api={ strike(){ mistakes++; drawMiss(); tone(110,350); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); },
+  solve(){ solved=true; box.classList.add("solved"); tone(880,250); setTimeout(()=>tone(1320,400),180); },
+  get mistakes(){return mistakes}, get solved(){return solved}, body, tone, esc };
+function render(P,api){ let done=0;
+  body.innerHTML=`<div class="glyphs">${P.g.map((g,i)=>`<button class="gbtn" data-i="${i}" aria-label="Glyph ${i+1}">${svgOf(g)}</button>`).join("")}</div>`;
+  body.querySelectorAll(".gbtn").forEach(btn=>btn.onclick=()=>{ if(api.solved||btn.classList.contains("done")) return; const g=P.g[+btn.dataset.i];
+    if(g===P.o[done]){ done++; btn.classList.add("done"); tone(520,120); if(done===4) api.solve(); } else api.strike(); }); }
+function load(code,o){ mistakes=o.f||0; solved=false; box.classList.remove("solved"); drawMiss(); render(o,api); store.set(KEY,code); }
+function tryCode(c,quiet){ try{ const o=unpack(c); if(o.t!=="p") throw "manual"; load(c,o); return true; }
+  catch(e){ if(!quiet){ const m=$("load-msg"); m.className="msg bad";
+    m.textContent= e==="other"?"That code is for a different puzzle.": e==="manual"?"That's a manual code. Paste it into the manual instead.":"That code doesn't work. Copy the whole thing, starting with "+PFX; } return false; } }
+$("b-load").onclick=()=>{ if(tryCode($("load-code").value)){ $("load-code").value=""; const m=$("load-msg"); m.className="msg good"; m.textContent="Ready."; } };
+$("b-restart").onclick=()=>{ const c=store.get(KEY); if(c) tryCode(c,true); };
+drawMiss();
+const last=store.get(KEY); if(!(last&&tryCode(last,true))) body.innerHTML=`<div class="empty">No puzzle loaded yet.<br>Your DM will send you a code that starts with <b>${PFX}</b></div>`;
+
+}
+</script>
+</body>
+</html>
