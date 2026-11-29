@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>The Codex — The Sealed Reliquary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#2a1f14;--paper:#f1e8d4;--panel:#faf4e6;--ink:#2a1f14;--muted:#6f5f49;--rule:#b9a57f;--gold:#8a6419;
+  --radiant:#d9a915;--umbral:#7446e0;--ashen:#8d919c;--ember:#c8402f;--good:#2f7a4c;--bad:#a8322a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.45;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.04em;margin:0 0 .4em}
+.wrap{max-width:960px;margin:0 auto;padding:26px 16px 80px;display:flex;flex-direction:column;gap:22px}
+header{color:var(--paper)} header h1{font-size:clamp(28px,6vw,40px);color:#f1d48a;margin-top:6px}
+header .sub{color:#cdbfb5;font-style:italic;margin:4px 0 0}
+.back{color:#cdbfb5;text-decoration:none;font-size:15px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px}
+nav.toc a{font-family:Cinzel,serif;font-size:13px;color:#f1d48a;text-decoration:none;border:1px solid #6f5f49;border-radius:4px;padding:6px 10px}
+nav.toc a.blank{color:#8f7f69;border-style:dashed}
+section{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;box-shadow:0 2px 0 #d9c9a5}
+section h2{font-size:21px;color:var(--gold);border-bottom:1px solid var(--rule);padding-bottom:8px}
+section.blank{background:#e9dfc8;color:var(--muted);text-align:center;font-style:italic}
+section.blank h2{border:none;color:#9a8a6c}
+.lead{font-style:italic;color:var(--muted)}
+.partial{font-size:15px;color:var(--muted);font-style:italic;border-left:3px solid var(--rule);padding-left:10px;margin:10px 0}
+ol,ul{padding-left:22px} li{margin-bottom:4px}
+table{border-collapse:collapse;margin:10px 0;width:100%}
+th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#eadcbd;font-family:Cinzel,serif;font-size:14px}
+.mono{font-family:"Fira Code",monospace;font-size:15px}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.col{border:1px solid var(--rule);border-radius:4px;padding:6px;background:#fffaf0}
+.col.torn{border-style:dashed;background:transparent;color:#a8987a;display:flex;align-items:center;justify-content:center;font-style:italic;font-size:14px;min-height:80px}
+.col h3{font-size:13px;text-align:center;margin:0 0 6px}
+.g{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px dotted #d9c9a5;font-size:14px;line-height:1.1}
+.g:last-child{border-bottom:none}
+.g svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #0004}
+.morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px 18px}
+.morse div{display:flex;justify-content:space-between;border-bottom:1px dotted #d9c9a5}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:4px 10px;font-family:"Fira Code",monospace}
+.pos-grid{display:inline-grid;grid-template-columns:repeat(2,22px);gap:3px;vertical-align:middle;flex:none}
+.pos-grid i{width:22px;height:14px;border:1px solid var(--ink);border-radius:2px}
+.pos-grid i.on{background:var(--ink)}
+.disp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.disp .card{border:1px solid var(--rule);border-radius:4px;padding:6px 8px;background:#fffaf0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.disp .word{font-family:Cinzel,serif;font-weight:700;font-size:15px}
+.lab .row{padding:6px 0;border-bottom:1px dotted var(--rule)}
+.lab .key{font-family:Cinzel,serif;font-weight:700;color:var(--gold);display:inline-block;min-width:90px}
+.lab .row.hide{display:none}
+.notes p{margin:0 0 8px;padding:8px 12px;background:#fffaf0;border-left:3px solid var(--gold)}
+.find{width:100%;max-width:280px;font-size:16px;padding:7px 10px;border:1px solid var(--rule);border-radius:4px;background:#fffaf0;font-family:"Fira Code",monospace}
+.loader{background:#3a2c1d;border:1px solid #6f5f49;border-radius:6px;padding:16px;color:var(--paper);display:flex;flex-direction:column;gap:8px}
+.loader h3{font-size:15px;color:#f1d48a}
+textarea.code{width:100%;min-height:60px;font-family:"Fira Code",monospace;font-size:14px;background:#1b140c;color:#f1d48a;border:1px solid #6f5f49;border-radius:4px;padding:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:#f1d48a;color:#2a1f14;border:none;border-radius:4px;font-family:Cinzel,serif;font-size:14px;cursor:pointer}
+.btn.quiet{background:transparent;color:#cdbfb5;border:1px solid #6f5f49}
+.msg{font-size:15px;color:#cdbfb5}.msg.good{color:#9fe0b4}.msg.bad{color:#ffb3ae}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f1d48a;outline-offset:2px}
+@media print{.loader,nav.toc,header .back{display:none}body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← The Sealed Reliquary</a><h1>The Codex</h1>
+  <p class="sub">The one at the Reliquary can't read this. You can't see the wards. Talk.</p></header>
+  <nav class="toc" id="toc"></nav>
+  <div id="pages"></div>
+  <div class="loader">
+    <h3>Add a page</h3>
+    <textarea class="code" id="code" placeholder="Paste a Codex code from your DM (starts with RQ1.)" aria-label="Codex code"></textarea>
+    <div class="row2"><button class="btn" id="b-add">Add to the Codex</button><button class="btn quiet" id="b-erase">Erase the Codex</button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <p style="margin:0;font-size:13px;color:#a8968c">Everything here is saved in this browser only.</p>
+  </div>
+</div>
+<script src="reliquary.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), esc=RQ.esc, KEY="rq_codex";
+let C=RQ.store.get(KEY)||{};
+const ROMAN=["I","II","III","IV","V","VI"], CN={radiant:"Radiant",umbral:"Umbral",ashen:"Ashen",ember:"Ember"}, COLORS=["radiant","umbral","ashen","ember"];
+const POSN=["top-left","top-right","middle-left","middle-right","bottom-left","bottom-right"];
+function merge(a,b){ for(const k in b){ const v=b[k];
+  if(Array.isArray(v)) a[k]=[...new Set([...(a[k]||[]),...v])];
+  else if(v&&typeof v==="object") a[k]=merge(a[k]&&typeof a[k]==="object"?a[k]:{},v);
+  else a[k]=v; } return a; }
+const has=o=>o&&Object.keys(o).some(k=>o[k]&&(typeof o[k]!=="object"||Object.keys(o[k]).length));
+const sw=c=>`<span class="sw" style="background:var(--${c})"></span>${CN[c]}`;
+const svg=RQ.svgOf;
+
+const SECTIONS=[
+ ["intro","Reading the Codex",x=>`<p class="lead">The Reliquary is bound by wards. Only one of you can see each ward. The rest hold this Codex.</p>
+  <ul><li>Each ward has a lamp. It glows when the ward is <b>sealed</b>.</li>
+  <li>A wrong touch marks a <b>Fracture</b>. Fractures are counted at the top of each ward. The Chorus Ward reads them.</li>
+  <li>The <b>Inscription</b> is six characters engraved on the Chorus Ward's rim.</li></ul>`],
+ ["glyph","Glyph Ward",x=>{ const cols=x.cols||{}, n=Object.keys(cols).length;
+  return `<p class="lead">Four sigils sit on four stone keys.</p><ol><li>Find the <b>one column</b> that holds all four sigils.</li>
+  <li>Press the keys in the order their sigils appear in that column, <b>top to bottom</b>.</li></ol>
+  ${n<6?`<p class="partial">${6-n} of the six columns are still torn out.</p>`:""}
+  <div class="cols">${ROMAN.map((r,i)=>cols[i]?`<div class="col"><h3>Column ${r}</h3>${cols[i].map(([g,name])=>`<div class="g">${svg(g)}<span>${esc(name)}</span></div>`).join("")}</div>`:`<div class="col torn">Column ${r} · torn out</div>`).join("")}</div>`; }],
+ ["chorus","Chorus Ward",x=>{ const t=(name,rows)=>{ const ks=Object.keys(rows||{}).sort(); if(!ks.length) return "";
+   return `<h3 style="font-size:15px;margin-top:12px">${name}</h3><div class="scroll"><table><tr><th>Fractures</th>${COLORS.map(c=>`<th>${sw(c)} flashes</th>`).join("")}</tr>
+   ${ks.map(k=>`<tr><td><b>${["0","1","2 or more"][k]}</b></td>${COLORS.map(c=>`<td>press ${sw(rows[k][c])}</td>`).join("")}</tr>`).join("")}</table></div>`; };
+  const n=Object.keys(x.vowel||{}).length+Object.keys(x.novowel||{}).length;
+  return `<p class="lead">Four crystals: Radiant, Umbral, Ashen and Ember.</p><ol><li>A crystal flashes. Press the crystal the table says answers it.</li>
+  <li>Each correct answer adds <b>one more</b> flash. Answer the <b>whole</b> sequence each time, from the first flash.</li>
+  <li>Use the table for whether the <b>Inscription contains a vowel</b> (A, E, I, O, U), and the row for the <b>current Fractures</b>. If a Fracture is marked mid-ward, switch rows.</li></ol>
+  ${n<6?`<p class="partial">${6-n} of the six rows are still blank.</p>`:""}${t("Inscription contains a vowel",x.vowel)}${t("Inscription has no vowel",x.novowel)}`; }],
+ ["starpulse","Starpulse Ward",x=>{ const w=Object.entries(x.words||{}).sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<p class="lead">A star pulses one word in the old signal-tongue, over and over. A long dark gap marks where it begins again.</p>
+  <ol><li>Short pulse = dot, long pulse = dash. Read the word letter by letter.</li><li>Find the word below, turn the dial to its resonance, and press <b>Transmit</b>.</li></ol>
+  ${x.morse?`<h3 style="font-size:15px">Signal-tongue</h3><div class="morse mono">${Object.entries(RQ.MORSE).map(([k,v])=>`<div><b>${k}</b><span>${v.replace(/\./g,"•").replace(/-/g,"—")}</span></div>`).join("")}</div>`:`<p class="partial">The signal-tongue chart is still blank.</p>`}
+  ${w.length?`<h3 style="font-size:15px;margin-top:14px">Words and resonances</h3>${w.length<16?`<p class="partial">Only ${w.length} of the sixteen words are legible.</p>`:""}
+  <div class="scroll"><table><tr><th>Word</th><th>Resonance</th></tr>${w.map(([a,r])=>`<tr><td class="mono">${esc(a)}</td><td class="mono">${esc(r)} ℏ</td></tr>`).join("")}</table></div>`:`<p class="partial">The word list is still blank.</p>`}`; }],
+ ["binding","Word of Binding",x=>{ const w=(x.words||[]).slice().sort();
+  return `<p class="lead">Five glowing letters, each with ▲ and ▼ to cycle through six letters.</p>
+  <ol><li>Only one word in the full list can be spelled with the letters available. Ask which letters each position can show.</li><li>Spell it and press <b>Invoke</b>.</li></ol>
+  ${w.length<35?`<p class="partial">Only ${w.length} of the thirty-five words are legible.</p>`:""}<div class="words">${w.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`; }],
+ ["echo","Echo Ward",x=>{ const R=([t,n])=>({pos:`the key in <b>position ${n}</b>`,label:`the key <b>labeled “${n}”</b>`,
+   samePos:`the key in the <b>same position</b> you pressed in Stage ${n}`,sameLabel:`the key with the <b>same label</b> you pressed in Stage ${n}`,
+   labelIsPos:`the key whose <b>label</b> equals the <b>position number</b> you pressed in Stage ${n}`}[t]);
+  const s=x.stages||{};
+  return `<p class="lead">A number on the screen, four keys below it, five echo-lights. Each key has a <b>position</b> (1–4, left to right) and a <b>label</b> (the number printed on it).</p>
+  <ol><li>Look up the current stage and the number on the screen, then press the key the rule names.</li><li><b>Write down the position and label of every key you press.</b></li><li>A wrong key marks a Fracture and sends the ward back to Stage 1.</li></ol>
+  ${[0,1,2,3,4].map(i=>s[i]?`<h3 style="font-size:15px;margin-top:12px">Stage ${i+1}</h3><table><tr><th style="width:90px">Screen</th><th>Press</th></tr>${s[i].map((r,d)=>`<tr><td><b>${d+1}</b></td><td>${R(r)}</td></tr>`).join("")}</table>`:`<p class="partial">Stage ${i+1} is still blank.</p>`).join("")}`; }],
+ ["oracle","Who Speaks First",x=>{ const d=Object.entries(x.display||{}).sort((a,b)=>a[0].localeCompare(b[0])), l=Object.keys(x.labels||{}).sort();
+  const pg=p=>`<span class="pos-grid" title="${POSN[p]}">${[0,1,2,3,4,5].map(i=>`<i class="${i===p?"on":""}"></i>`).join("")}</span>`;
+  return `<p class="lead">The oracle speaks a word. Six labeled keys sit below in two columns of three. Three lights count the stages.</p>
+  <ol><li><b>Step 1.</b> Find the screen's word. It points to one key's position. Read the label on that key.</li>
+  <li><b>Step 2.</b> Find that label's list. Press the <b>first</b> label in the list that is on one of the six keys.</li>
+  <li>Repeat for three stages. A wrong key marks a Fracture.</li></ol>
+  <h3 style="font-size:15px">Step 1 · What the oracle says</h3><p class="partial" style="border:none;padding:0">“(blank)” means the screen shows nothing. Spelling and punctuation matter.${d.length<28?` Only ${d.length} of 28 entries are legible.`:""}</p>
+  <div class="disp">${d.map(([w,p])=>`<div class="card"><span class="word">${w===""?"<i>(blank)</i>":esc(w)}</span>${pg(p)}</div>`).join("")}</div>
+  <h3 style="font-size:15px;margin-top:16px">Step 2 · Answer lists</h3>${l.length<28?`<p class="partial">Only ${l.length} of 28 lists are legible.</p>`:""}
+  ${l.length>6?`<input class="find" id="find" placeholder="Find a label…" aria-label="Find a label">`:""}
+  <div class="lab">${l.map(k=>`<div class="row" data-k="${esc(k)}"><span class="key">${esc(k)}:</span> ${x.labels[k].map(esc).join(", ")}</div>`).join("")}</div>`; }],
+];
+function render(){
+  const notes=C.notes||[];
+  $("toc").innerHTML=SECTIONS.filter(s=>s[0]!=="intro").map(([id,t])=>`<a href="#${id}" class="${has(C[id])?"":"blank"}">${t}</a>`).join("")+(notes.length?`<a href="#notes">Margin notes</a>`:"");
+  const any=SECTIONS.some(s=>has(C[s[0]]))||notes.length;
+  $("pages").innerHTML=(any?"":`<section class="blank"><h2>The pages are blank</h2><p>Your DM will hand you pages as you earn them. Paste each code below.</p></section>`)+
+    (notes.length?`<section id="notes" class="notes"><h2>Margin notes</h2>${notes.map(n=>`<p>${esc(n)}</p>`).join("")}</section>`:"")+
+    SECTIONS.map(([id,t,f])=>has(C[id])?`<section id="${id}"><h2>${t}</h2>${f(C[id])}</section>`:(any&&id!=="intro"?`<section class="blank" id="${id}"><h2>${t}</h2><p>This page is still blank.</p></section>`:"")).join("");
+  const fi=$("find"); if(fi) fi.oninput=()=>{const q=fi.value.trim().toUpperCase(); document.querySelectorAll(".lab .row").forEach(r=>r.classList.toggle("hide",!!q&&!r.dataset.k.startsWith(q)))};
+}
+$("b-add").onclick=()=>{ const m=$("msg");
+  try{ const o=RQ.unpack($("code").value); if(o.w!=="codex"||!o.add) throw 0;
+    const before=JSON.stringify(C); merge(C,o.add); RQ.store.set(KEY,C); render(); $("code").value="";
+    m.className="msg good"; m.textContent=JSON.stringify(C)===before?"You already had that page.":(o.label?`Added: ${o.label}.`:"Added to the Codex.");
+    const first=Object.keys(o.add).find(k=>k!=="notes")||"notes"; const el=$(first); if(el) el.scrollIntoView({behavior:"smooth"}); }
+  catch(e){ m.className="msg bad"; m.textContent="That isn't a Codex code. Copy the whole thing, starting with RQ1."; } };
+$("b-erase").onclick=()=>{ const b=$("b-erase"); if(b.dataset.armed){ C={}; RQ.store.del(KEY); render(); b.textContent="Erase the Codex"; delete b.dataset.armed; return; }
+  b.dataset.armed=1; b.textContent="Click again to erase"; setTimeout(()=>{b.textContent="Erase the Codex"; delete b.dataset.armed},3000); };
+render();
+}
+</script>
+</body>
+</html>

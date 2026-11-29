@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Chorus Ward — The Sealed Reliquary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<link rel="stylesheet" href="reliquary.css">
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← The Sealed Reliquary</a><h1>Chorus Ward</h1><p class="sub">The crystals sing. Answer them.</p></header>
+  <section class="ward" id="ward" aria-live="polite">
+    <div class="wardtop"><span class="insc" id="insc" hidden></span><span class="frac" id="frac"></span><span class="lamp" title="Lamp"></span></div>
+    <div id="body"></div>
+    <div class="sealed-over">SEALED</div>
+  </section>
+  <div class="loader">
+    <h3>Wake the ward</h3>
+    <textarea class="code" id="load-code" placeholder="Paste the code from your DM (starts with RQ1.)" aria-label="Ward code"></textarea>
+    <div class="row"><button class="btn" id="b-load">Wake</button><button class="btn quiet" id="b-restart">Start over</button><span class="msg" id="load-msg"></span></div>
+    <p class="note">Only one of you sees this ward. The others read the Codex. Everything here is saved in this browser only.</p>
+  </div>
+</div>
+<script src="reliquary.js"></script>
+<script>
+{
+RQ.mount({ward:"chorus",
+render(P,api){ const b=api.body, N={radiant:"Radiant",umbral:"Umbral",ashen:"Ashen",ember:"Ember"}, T={radiant:660,umbral:440,ashen:550,ember:330};
+  let stage=1, idx=0, t1=null, t2=null;
+  b.innerHTML=`<div class="chorus">${["radiant","umbral","ember","ashen"].map(c=>`<button class="crys" data-c="${c}"><span>${N[c]}</span></button>`).join("")}</div>
+    <div class="pips">${P.seq.map(()=>"<i></i>").join("")}</div>`;
+  const pips=()=>b.querySelectorAll(".pips i").forEach((p,i)=>p.classList.toggle("on",api.solved||i<stage-1));
+  const lit=(c,ms)=>{const el=b.querySelector(`.crys[data-c=${c}]`); el.classList.add("lit"); api.tone(T[c],ms); setTimeout(()=>el.classList.remove("lit"),ms)};
+  const map=c=>P.m[Math.min(api.fractures,2)][c];
+  function play(delay){ clearTimeout(t1); clearTimeout(t2); if(api.solved||!b.isConnected) return; let i=0; const seq=P.seq.slice(0,stage);
+    t1=setTimeout(function step(){ if(i<seq.length){ lit(seq[i++],380); t1=setTimeout(step,620); } else t2=setTimeout(()=>{ if(idx===0) play(0) },4500); },delay); }
+  b.querySelectorAll(".crys").forEach(btn=>btn.onclick=()=>{ if(api.solved) return; const c=btn.dataset.c; clearTimeout(t1); clearTimeout(t2); lit(c,220);
+    if(c===map(P.seq[idx])){ idx++; if(idx===stage){ stage++; idx=0; if(stage>P.seq.length){ api.solve(); pips(); return; } pips(); play(900); } }
+    else { idx=0; api.strike(); play(1000); } });
+  pips(); play(900); }
+});
+}
+</script>
+</body>
+</html>
