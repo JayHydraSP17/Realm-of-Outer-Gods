@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Word of Binding — The Sealed Reliquary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<link rel="stylesheet" href="reliquary.css">
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← The Sealed Reliquary</a><h1>Word of Binding</h1><p class="sub">Spell the one true word.</p></header>
+  <section class="ward" id="ward" aria-live="polite">
+    <div class="wardtop"><span class="insc" id="insc" hidden></span><span class="frac" id="frac"></span><span class="lamp" title="Lamp"></span></div>
+    <div id="body"></div>
+    <div class="sealed-over">SEALED</div>
+  </section>
+  <div class="loader">
+    <h3>Wake the ward</h3>
+    <textarea class="code" id="load-code" placeholder="Paste the code from your DM (starts with RQ1.)" aria-label="Ward code"></textarea>
+    <div class="row"><button class="btn" id="b-load">Wake</button><button class="btn quiet" id="b-restart">Start over</button><span class="msg" id="load-msg"></span></div>
+    <p class="note">Only one of you sees this ward. The others read the Codex. Everything here is saved in this browser only.</p>
+  </div>
+</div>
+<script src="reliquary.js"></script>
+<script>
+{
+RQ.mount({ward:"binding",
+render(P,api){ const b=api.body, cur=P.c.map((_,i)=>(P.s||[])[i]||0);
+  b.innerHTML=`<div class="wordcols">${P.c.map((c,i)=>`<div class="wcol"><button data-i="${i}" data-d="1" aria-label="Letter ${i+1} up">▲</button><div class="letter">${c[cur[i]]}</div><button data-i="${i}" data-d="-1" aria-label="Letter ${i+1} down">▼</button></div>`).join("")}</div>
+    <button class="tx">INVOKE</button>`;
+  b.querySelectorAll(".wcol button").forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.i; cur[i]=(cur[i]+ +btn.dataset.d+6)%6;
+    btn.parentNode.querySelector(".letter").textContent=P.c[i][cur[i]]; api.tone(400,30); });
+  b.querySelector(".tx").onclick=()=>{ if(api.solved) return; cur.map((c,i)=>P.c[i][c]).join("")===P.a?api.solve():api.strike(); }; }
+});
+}
+</script>
+</body>
+</html>
