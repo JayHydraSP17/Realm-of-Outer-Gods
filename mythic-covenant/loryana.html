@@ -338,7 +338,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);}
 #ironConsole .spk-note{font-size:13.5px;color:var(--dimmer);font-style:italic;margin:8px 0 0}
 #ironConsole .spk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}
 #ironConsole .spk-dent{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
-#ironConsole .spk-ob{margin-top:10px;padding:9px 11px;border-radius:9px;background:#d8434f1a;border:1px solid #d8434f66;color:#f0b8bd;font-size:14.5px}
+#ironConsole .spk .pip.wp{border-color:var(--gold);border-style:dashed;cursor:default}
+.spk .pip.wp::after{background:var(--gold)}
+.spk-wp{margin-top:10px;padding:9px 11px;border-radius:9px;border:1px dashed var(--line2);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14.5px;color:var(--dim)}
+.spk-wp b{color:var(--gold);font-weight:500}
+.spk-wp select{background:#100e0d;color:inherit;border:1px solid var(--line2);border-radius:7px;padding:4px 6px;font:inherit;font-size:13.5px}
+.spk-ob{margin-top:10px;padding:9px 11px;border-radius:9px;background:#d8434f1a;border:1px solid #d8434f66;color:#f0b8bd;font-size:14.5px}
 @media(prefers-reduced-motion:reduce){#ironConsole .spk .pip.on::after{animation:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
@@ -483,9 +488,12 @@ var SPKM={recharge:{n:"Recharge",d:"Each online core lets one ability per turn i
  vent:{n:"Vent",d:"When a core is knocked offline, the attacker takes 1d10 × the cores that were online when the hit landed, as Soul Erosion."}};
 function spk(S){if(!S.iron||typeof S.iron!=="object")S.iron={missions:{aeth:null,bast:null,croq:null},demands:[],treeFac:"aeth"};
  var s=S.iron.spark;if(!s||typeof s!=="object")s=S.iron.spark={};
- if(!(s.cores>=0))s.cores=0;if(!SPKM[s.mode])s.mode="recharge";if(!(s.dents>=0))s.dents=0;if(!(s.rech>=0))s.rech=0;s.ob=!!s.ob;s.obT=!!s.obT;return s;}
+ if(!(s.cores>=0))s.cores=0;if(!SPKM[s.mode])s.mode="recharge";if(!(s.dents>=0))s.dents=0;if(!(s.rech>=0))s.rech=0;s.ob=!!s.ob;s.obT=!!s.obT;if(typeof s.wp!=="string")s.wp="";return s;}
+/* Severed Waypoint: one core can be out of the engine as a waypoint. It is not online and can't be spun up. */
+var WPL=["Left arm","Right arm","Left leg","Right leg"];
+function spkCap(d,S){var s=spk(S);return Math.max(0,d.pb-(s.wp?1:0));}
 function spkMul(s){return s.ob?2:1;}
-function spkN(d,S){return Math.min(spk(S).cores,d.pb);}
+function spkN(d,S){return Math.min(spk(S).cores,spkCap(d,S));}
 function spkBase(d){return (Number(d.tlFormula)||0)+(Number(d.im&&d.im.tl)||0);}
 function spkGov(d,S){var s=spk(S);return (S.tx.on&&s.mode==="governor")?Math.round(spkBase(d)*0.05*spkN(d,S)*spkMul(s)):0;}
 function spkDent(d,S){return Math.round(spkBase(d)*0.03*spk(S).dents);}
@@ -494,10 +502,10 @@ function spkClamp(api){var S=api.S(),mx=api.compute().tlMax;if(S.tl.cur>mx)S.tl.
 function spkOB(api,p){var S=api.S(),s=spk(S);
  if(p==null){var d0=api.compute();p=d0.tlMax?Number(S.tl.cur)/d0.tlMax:1;}
  var want=!!(S.tx.on&&!S.tx.burning&&Number(S.tl.cur)>0&&p<0.25);
- if(want&&!s.ob){s.ob=true;var pb=api.compute().pb;s.cores=pb;api.log("Overblaze: TL under 25%, all "+pb+" cores forced online and output doubled");}
+ if(want&&!s.ob){s.ob=true;var d1=api.compute(),pb=spkCap(d1,S);s.cores=pb;api.log("Overblaze: TL under 25%, all "+pb+" cores forced online and output doubled"+(s.wp?" (the waypoint core stays out)":""));}
  else if(!want&&s.ob){s.ob=false;api.log("Overblaze ends: TL back above 25%");}
  if(s.ob)s.obT=true;}
-function spkDesync(api,parts,why){var S=api.S(),s=spk(S),d=api.compute(),had=Math.min(s.cores,d.pb);
+function spkDesync(api,parts,why){var S=api.S(),s=spk(S),d=api.compute(),had=spkN(d,S);
  s.cores=Math.max(0,had-1);s.dents++;var msg="core desynced"+(why?" ("+why+")":"")+", "+s.cores+"/"+d.pb+" online, max TL dented 3%";
  if(s.mode==="vent"&&had>0){var r=0;for(var i=0;i<had;i++)r+=1+Math.floor(Math.random()*10);msg+=". Vent: "+had+"d10 = "+r+" Soul Erosion to the attacker";}
  parts.push(msg);spkClamp(api);}
@@ -506,32 +514,51 @@ function spkHit(n,api,parts){var S=api.S(),s=spk(S);if(!S.tx.on||s.cores<1)retur
 function spkTurn(api,parts){var S=api.S(),s=spk(S);
  if(S.tx.on){spkOB(api);if(s.obT){var d=api.compute(),amt=Math.floor(d.hpMax*0.2);S.hp.scar=(Number(S.hp.scar)||0)+amt;S.hp.cur=Math.max(0,(Number(S.hp.cur)||0)-amt);parts.push("Overblaze burned "+amt+" HP (non-regenerable)");}}
  s.obT=!!(S.tx.on&&s.ob);s.rech=0;}
-function spkAct(a,el,api,S,d){var s=spk(S),pb=d.pb,n;
+function spkAct(a,el,api,S,d){var s=spk(S),pb=spkCap(d,S),n;
  if(a==="spkup"){var m=el.getAttribute("data-m");if(!SPKM[m])return false;
   if(!S.tx.on){api.flash("Raise the Iron Maiden first");return false;}
   if(s.ob){api.flash("Overblaze: every core is already forced online");return false;}
-  if(s.cores>=pb){api.flash("All "+pb+" cores are already spinning");return false;}
+  if(s.cores>=pb){api.flash(s.wp?"Every core left in the engine is spinning (one is out as the waypoint)":"All "+pb+" cores are already spinning");return false;}
   if(S.eco.bon){if(S.eco.bon.left<=0){api.flash("No bonus action left this turn");return false;}S.eco.bon.left--;}
   s.mode=m;s.cores++;api.log("Rotating Spark: core "+s.cores+"/"+pb+" online, "+SPKM[m].n+" mode");spkClamp(api);return true;}
  if(a==="spkset"){n=Math.max(0,Math.min(pb,api.num(el.getAttribute("data-n"))));if(n===s.cores)n--;s.cores=Math.max(0,n);api.log("Cores set to "+s.cores+"/"+pb+" (correction)");spkClamp(api);return true;}
  if(a==="spkdesync"){if(!S.tx.on||s.cores<1){api.flash("No core is spinning");return false;}if(s.ob){api.flash("Overblaze: the cores can't desync");return false;}var parts=[];spkDesync(api,parts,"marked by hand");api.log(parts.join(""));return true;}
  if(a==="spkrech"){if(!S.tx.on||s.mode!=="recharge"||s.cores<1){api.flash("Recharge mode needs a spinning core");return false;}
   var av=Math.min(s.cores,pb)*spkMul(s);if(s.rech>=av){api.flash("No Recharge skips left this turn");return false;}s.rech++;api.log("Recharge skip used ("+s.rech+"/"+av+" this turn)");return true;}
+ if(a==="wpplant"){if(!S.tx.on){api.flash("Raise the Iron Maiden first");return false;}
+  if(s.wp){api.flash("A waypoint is already out");return false;}if(s.cores<1){api.flash("Severed Waypoint needs an online core");return false;}
+  if(Number(S.hp.cur)<30){api.flash("Not enough HP");return false;}
+  if(S.eco.bon){if(S.eco.bon.left<=0){api.flash("No bonus action left this turn");return false;}S.eco.bon.left--;}
+  var sel=document.getElementById("wpLimb"),limb=sel&&WPL.indexOf(sel.value)>=0?sel.value:WPL[1];
+  s.cores--;s.wp=limb;S.hp.cur=Number(S.hp.cur)-30;api.setRes("overflow",S.res.overflow+7);
+  api.log("Severed Waypoint: a core is out as the waypoint, "+limb.toLowerCase()+" is dead, 30 HP toll, banked 7 Overflow");spkClamp(api);return true;}
+ if(a==="wpatk"){if(!s.wp){api.flash("No waypoint is out");return false;}var c=api.num(el.getAttribute("data-n"))||30;
+  if(Number(S.hp.cur)<c){api.flash("Not enough HP");return false;}S.hp.cur=Number(S.hp.cur)-c;var ov=Math.floor(c/4);api.setRes("overflow",S.res.overflow+ov);
+  api.log("Waypoint "+(el.getAttribute("data-w")||"attack")+": "+c+" HP toll, banked "+ov+" Overflow");return true;}
+ if(a==="wpret"){if(!s.wp){api.flash("No waypoint is out");return false;}var l=s.wp;s.wp="";if(S.tx.on)s.cores=Math.min(s.cores+1,d.pb);
+  api.log("Waypoint core returned"+(S.tx.on?", back online":"")+", "+l.toLowerCase()+" works again");spkClamp(api);return true;}
  if(a==="spkdent"){s.dents=Math.max(0,s.dents+api.num(el.getAttribute("data-n")));api.log("Core dents set to "+s.dents+" (correction)");spkClamp(api);return true;}
  return undefined;}
-function spkPanel(api,d,esc){var S=api.S(),s=spk(S),pb=d.pb,on=S.tx.on,mul=spkMul(s),n=spkN(d,S);
- var h='<section id="spark"><h2>Rotating Spark <span class="sub2">'+(on?n+"/"+pb+" cores · "+SPKM[s.mode].n+" mode":"cores idle")+(s.ob?" · overblaze":"")+'</span></h2><div class="spk'+(s.ob?" ob":"")+'">';
+function spkPanel(api,d,esc){var S=api.S(),s=spk(S),pb=d.pb,cap=spkCap(d,S),on=S.tx.on,mul=spkMul(s),n=spkN(d,S);
+ var h='<section id="spark"><h2>Rotating Spark <span class="sub2">'+(on?n+"/"+pb+" cores · "+SPKM[s.mode].n+" mode":"cores idle")+(s.wp?" · waypoint out":"")+(s.ob?" · overblaze":"")+'</span></h2><div class="spk'+(s.ob?" ob":"")+'">';
  h+='<div class="spk-top"><div class="spk-pips">';
- for(var i=1;i<=pb;i++)h+='<button class="pip'+(i<=n?" on":"")+'" data-a="spkset" data-n="'+i+'" title="Correction: set cores to '+i+', no bonus action" aria-label="Core '+i+(i<=n?", online":", offline")+'"></button>';
+ for(var i=1;i<=cap;i++)h+='<button class="pip'+(i<=n?" on":"")+'" data-a="spkset" data-n="'+i+'" title="Correction: set cores to '+i+', no bonus action" aria-label="Core '+i+(i<=n?", online":", offline")+'"></button>';
+ if(s.wp)h+='<span class="pip wp" title="This core is out as the Severed Waypoint" aria-label="Core '+pb+', out as the waypoint"></span>';
  var bits=[];if(on){bits.push("<b>+"+(10*n*mul)+" TL</b> a turn");if(s.mode==="governor"&&n)bits.push("Governor <b>+"+spkGov(d,S)+"</b> max TL");if(s.mode==="recharge"&&n)bits.push("Recharge skips <b>"+Math.max(0,n*mul-s.rech)+"/"+(n*mul)+"</b> left");}
  if(s.dents)bits.push("dents <b>−"+spkDent(d,S)+"</b> max TL");
  h+='</div><div class="spk-read">'+(bits.length?bits.join(" · "):"Raise the Iron Maiden, then spin a core with a bonus action.")+'</div></div>';
- h+='<div class="spk-modes">';for(var k in SPKM)h+='<button class="btn sm'+(s.mode===k?" pri":"")+'" data-a="spkup" data-m="'+k+'"'+(!on||s.ob||n>=pb?" disabled":"")+' title="Bonus action: bring a core online and run the engine on '+SPKM[k].n+'">Spin up · '+SPKM[k].n+'</button>';h+='</div>';
+ h+='<div class="spk-modes">';for(var k in SPKM)h+='<button class="btn sm'+(s.mode===k?" pri":"")+'" data-a="spkup" data-m="'+k+'"'+(!on||s.ob||n>=cap?" disabled":"")+' title="Bonus action: bring a core online and run the engine on '+SPKM[k].n+'">Spin up · '+SPKM[k].n+'</button>';h+='</div>';
  h+='<p class="spk-desc"><b>'+SPKM[s.mode].n+'.</b> '+esc(SPKM[s.mode].d)+' Every core runs the same mode. She can pick a new one each time she brings a core online.</p>';
  h+='<div class="spk-row">'+(s.mode==="recharge"?'<button class="btn sm" data-a="spkrech"'+(!on||!n?" disabled":"")+'>Use a Recharge skip</button>':"")+
   '<button class="btn sm dgr" data-a="spkdesync"'+(!on||!n||s.ob?" disabled":"")+'>Desync a core</button>'+
   '<span class="spk-dent">Dents <button class="btn sm" data-a="spkdent" data-n="-1" aria-label="One fewer dent">−</button><b>'+s.dents+'</b><button class="btn sm" data-a="spkdent" data-n="1" aria-label="One more dent">+</button></span></div>';
  h+='<p class="spk-note">A single hit of more than '+Math.floor(d.hpMax*0.15)+' damage (15% of max HP) knocks a core offline and dents max TL by 3% until a long rest. Damage entered on the Turn tab does this for you.</p>';
+ if(s.wp){h+='<div class="spk-wp"><span><b>Severed Waypoint.</b> A core is out with a piece of her soul in it. <b>'+esc(s.wp)+'</b> is dead until it comes back. Physical attacks and Geibo techniques can come from the waypoint as if she stood there.</span>'+
+  '<button class="btn sm" data-a="wpatk" data-n="30" data-w="physical attack">Physical attack · 30 HP</button>'+
+  '<button class="btn sm" data-a="wpret">Return the core</button></div>';}
+ else{h+='<div class="spk-wp"><span><b>Severed Waypoint</b> · 30 HP · takes an online core out.</span><select id="wpLimb" aria-label="Limb that goes dead">';
+  WPL.forEach(function(l){h+='<option'+(l==="Right arm"?" selected":"")+'>'+l+'</option>';});
+  h+='</select><button class="btn sm" data-a="wpplant"'+(!on||n<1?" disabled":"")+'>Sever a core</button></div>';}
  if(s.ob)h+='<div class="spk-ob"><b>Overblaze.</b> TL is under 25%. Every core is forced online and can\'t desync, generation and the mode are doubled, and she takes 20% of max HP as non-regenerable damage each turn.</div>';
  return h+'</div></section>';}
 var DMG={"Psychic Harvest":"2d8","Devour Thought":"2d10","Bastem's Judgement":"2d10+CON","Cathedral Rupture":"2d8","Withering Hex":"1d4","Hex of Misfortune":"1d8","Hex of Silence":"1d8","Ultimate Hex of Tragedy":"5d10","Insaanite":"1d8","Sinful Elegy":"2d6","Weaving Life":"2d10"};
@@ -579,7 +606,10 @@ kit.push({id:"geibo",pane:"geibo",title:"Way of the Geibo",sub:"paid in life, no
  {n:"Spiritual Overflow",k:"passive",text:"Landing a technique returns Overflow equal to a quarter of the HP spent. Holds a minute, caps at PB × level. Spend it added to a heal, subtracted from incoming damage, or added to one attack as Soul Erosion."},
  {n:"Infinite Palm Strike",k:"action",cost:"HP in blocks of 10 · recharge 5–6",text:"15 ft wide line. Each 10 HP is one spectral palm: 3% of the target's max HP as Soul Erosion and 5 ft of push, and she can travel with it. CON save after each strike: success ends the barrage. Undead save at disadvantage. Use the toll buttons above."},
  {n:"Astral Displacement",k:"free",cost:"50 HP",pay:{hp:50},text:"Before she hits a living creature, cut a limb off the mind. Arm: drops what it holds. Leg: speed 0. Torso: disadvantage on attacks. Head: no reactions. Until the end of its next turn, up to PB uses. Undead and constructs immune."},
- {n:"Geibo Seal",k:"action",cost:"100 HP",pay:{hp:100},text:"A seal on a soul within 20 ft. CON save or no spells, divine abilities or magical transformation. Rerolls at the end of each of its turns. One minute."}]});
+ {n:"Geibo Seal",k:"action",cost:"100 HP",pay:{hp:100},text:"A seal on a soul within 20 ft. CON save or no spells, divine abilities or magical transformation. Rerolls at the end of each of its turns. One minute."},
+ {n:"Twin Crow Palms",k:"bonus",cost:"20 HP · recharge d4",pay:{hp:20,bon:1},text:"Two crows conjure on her fists, and when she throws them out, the crows go with them. Pick a form each time. <b>Swarm:</b> the crows circle her, hitting every creature within 5 ft. <b>Line:</b> a crow flies out in a 20 ft line, hitting each creature in it. On a hit, the crow deals her Fist damage as Soul Erosion instead of bludgeoning, and applies the first tier of Soul Erosion (Weakened Soul)."},
+ {n:"Wheel of the Wayward",k:"reaction",cost:"10 HP per Wayward",text:"An improved Parry/Deflect for magic. The Wayward spin around her like a wheel and throw the spell off course, like a counterspell she has to fight for. <b>Trigger:</b> a spell targets her or an ally within reach. <b>Payment:</b> she spends Wayward equal to the spell's slot level, each costing 10 HP through Geibo's Toll. She may use Wayward already present to lessen the toll. <b>She still rolls the Parry</b> against the spell's attack roll. Win and the spell is thrown off. Lose and she takes the damage. Use the toll buttons above."},
+ {n:"Severed Waypoint",k:"bonus",cost:"30 HP · an online core",text:"The Geibo marked the road to Caprevi with pieces of themselves. She takes an online Rotating Spark core out, with a piece of her soul in it, and leaves it at a point adjacent to her. The limb that core drove goes dead until the core comes back (she chooses the limb). <b>Reflected attacks:</b> every physical attack and Geibo technique can come from the waypoint as if she stood there. <b>Cost:</b> 30 HP to plant it, 30 HP for each physical attack from it, and Geibo techniques that cost HP cost double. Track it in the Rotating Spark panel."}]});
 kit.push({id:"shroud",title:"The Shroud of Caprevi",sub:"once per combat · 50 TL, then 10 a round",blurb:"Toggle <b>Shroud open</b> on the Turn tab console to add its 10 TL to upkeep.",items:[
  {n:"Open the gates",k:"action",cost:"50 TL",pay:{tl:50},text:"A shroud of Wayward 20 ft wide and 10 ft high. Nothing inside leaves until she relinquishes it or it escapes by divine or unique means. Salt alone will not do it."},
  {n:"Blind to the Living",k:"passive",text:"Anything not close to death and lacking truesight can't see the domain, though it feels every part of it."},
@@ -704,8 +734,8 @@ return {
   afterDamage:function(n,api,parts){var S=api.S();if(S.tx.on&&S.tx.mode==="aeth"){var a=S.res.inf_aeth,c=Math.floor(n*(a>=5?0.30:a<=-3?0.20:0.25));S.res.sorrow+=c;parts.push("+"+c+" sorrowed back");}spkHit(n,api,parts);},
   txEnd:function(api){var S=api.S();FK.forEach(function(k){S.res["inf_"+k]=0;});S.res.up=0;S.res.nails=0;if(S.iron){S.iron.missions={aeth:null,bast:null,croq:null};S.iron.demands=[];}
    Object.keys(S.kitOwn).forEach(function(key){if(key.indexOf("tree:")===0)delete S.kitOwn[key];});
-   S.effects=S.effects.filter(function(e){return !/^Veiled/.test(e.name);});var sp=spk(S);sp.cores=0;sp.ob=false;sp.obT=false;sp.rech=0;},
-  longRest:function(api){var S=api.S();FK.forEach(function(k){S.res["inf_"+k]=0;});if(S.iron){S.iron.missions={aeth:null,bast:null,croq:null};S.iron.demands=[];}var sp=spk(S);sp.cores=0;sp.ob=false;sp.obT=false;sp.rech=0;sp.dents=0;S.tl.cur=api.compute().tlMax;},
+   S.effects=S.effects.filter(function(e){return !/^Veiled/.test(e.name);});var sp=spk(S);sp.cores=0;sp.ob=false;sp.obT=false;sp.rech=0;sp.wp="";},
+  longRest:function(api){var S=api.S();FK.forEach(function(k){S.res["inf_"+k]=0;});if(S.iron){S.iron.missions={aeth:null,bast:null,croq:null};S.iron.demands=[];}var sp=spk(S);sp.cores=0;sp.ob=false;sp.obT=false;sp.rech=0;sp.dents=0;sp.wp="";S.tl.cur=api.compute().tlMax;},
   pay:function(ab,api){var S=api.S(),d=api.compute();if(ab.pay&&ab.pay.hp){api.setRes("overflow",S.res.overflow+Math.floor(ab.pay.hp*0.25));api.log("Banked "+Math.floor(ab.pay.hp*0.25)+" Overflow");}},
   own:function(key,on,api){var S=api.S();if(key.indexOf("tree:")!==0)return;var name=key.slice(5),node=null;
    kit.filter(function(s){return s.id==="tree";})[0].items.forEach(function(x){if(x.n===name)node=x;});if(!node)return;
