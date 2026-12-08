@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Ancient Trials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#0d0b12;--panel:#17131f;--panel2:#1f1a2b;--edge:#3a3050;--gold:#d9b45a;--gold2:#f3dc9a;
+  --text:#e9e2f2;--muted:#a69bbb;--bad:#e0524f;--good:#6fd39a;--radiant:#f2c94c;--umbral:#8a5cf6;--ashen:#b8bcc8;--ember:#e2574c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at top,#231b33 0%,var(--bg) 60%);color:var(--text);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;min-height:100vh;overflow-x:clip}
+h1,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;margin:0}
+button{font-family:Cinzel,Georgia,serif;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mono{font-family:"Fira Code",monospace}
+.wrap{max-width:620px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.back{color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--gold2)}
+header h1{font-size:clamp(26px,6vw,36px);color:var(--gold2);margin-top:6px}
+header .sub{color:var(--muted);font-style:italic;margin:4px 0 0}
+.puzzle{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:12px;padding:16px 18px 22px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.puzzle.solved{border-color:var(--good)}
+.puzzle.flash{animation:hit .45s}
+@keyframes hit{30%{box-shadow:0 0 0 3px var(--bad),0 0 30px var(--bad)}}
+@media (prefers-reduced-motion:reduce){.puzzle.flash{animation:none;border-color:var(--bad)}}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:15px;color:var(--muted)}
+.mark{font-family:"Fira Code",monospace;font-size:17px;color:var(--gold2);letter-spacing:.25em;border:1px solid var(--gold);padding:2px 9px;border-radius:4px;background:#0a0810}
+.miss{display:flex;gap:4px;align-items:center}
+.miss i{width:13px;height:13px;border-radius:50%;border:1px solid var(--bad);display:inline-block}
+.miss i.on{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.lamp{width:16px;height:16px;border-radius:50%;background:#2b2436;border:1px solid #000;margin-left:auto}
+.puzzle.solved .lamp{background:var(--good);box-shadow:0 0 10px var(--good)}
+.done-over{position:absolute;inset:0;border-radius:12px;background:rgba(10,24,16,.6);display:none;align-items:center;justify-content:center;font-family:Cinzel,serif;color:var(--good);font-size:24px;letter-spacing:.25em;pointer-events:none}
+.puzzle.solved .done-over{display:flex}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.empty b{color:var(--gold2)}
+.loader{display:flex;flex-direction:column;gap:8px}.loader h3{font-size:15px;color:var(--gold)}
+textarea.code{width:100%;min-height:64px;font-family:"Fira Code",monospace;font-size:14px;background:#0a0810;color:var(--gold2);border:1px solid var(--edge);border-radius:6px;padding:8px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:var(--panel2);color:var(--gold2);border:1px solid var(--gold);border-radius:6px;font-size:14px;letter-spacing:.08em}
+.btn.quiet{border-color:var(--edge);color:var(--muted)}
+.msg{font-size:15px;color:var(--muted)}.msg.good{color:var(--good)}.msg.bad{color:#ff9d9b}
+.note{color:var(--muted);font-size:13px}
+.glyphs{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:280px;margin:0 auto}
+.gbtn{aspect-ratio:1;background:#e9e1cc;border:3px solid #5b4c34;border-radius:8px;color:#2a1f12;padding:16%;box-shadow:inset 0 -4px 0 #b9ab8a;position:relative}
+.gbtn svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gbtn:after{content:"";position:absolute;top:6px;left:50%;width:22%;height:6px;transform:translateX(-50%);border-radius:3px;background:#3b3220}
+.gbtn.done:after{background:var(--good);box-shadow:0 0 6px var(--good)}
+.gbtn:active{transform:translateY(2px)}
+.stones{display:grid;grid-template-columns:repeat(2,92px);gap:14px;justify-content:center;transform:rotate(45deg);margin:46px auto 44px}
+.stone{width:92px;height:92px;border-radius:10px;border:2px solid #000;opacity:.35;transition:opacity .1s,box-shadow .1s}
+.stone.lit{opacity:1;box-shadow:0 0 28px currentColor}
+.stone[data-c=radiant]{background:var(--radiant);color:var(--radiant)}.stone[data-c=umbral]{background:var(--umbral);color:var(--umbral)}
+.stone[data-c=ashen]{background:var(--ashen);color:var(--ashen)}.stone[data-c=ember]{background:var(--ember);color:var(--ember)}
+.stone span{display:block;transform:rotate(-45deg);font-size:12px;color:#000;font-weight:700}
+.pips{display:flex;gap:6px;justify-content:center}
+.pips i{width:12px;height:12px;border-radius:2px;border:1px solid var(--gold);display:inline-block}.pips i.on{background:var(--gold)}
+.light{display:block;width:80px;height:80px;margin:6px auto 18px;color:#3a3150}
+.light.on{color:#fff6c8;filter:drop-shadow(0 0 14px #ffe27a)}
+.dial{display:flex;align-items:center;justify-content:center;gap:10px}
+.dial .val{min-width:150px;text-align:center;font-size:21px;color:var(--gold2);background:#0a0810;border:1px solid var(--edge);padding:7px 10px;border-radius:4px}
+.arrow{background:var(--panel2);color:var(--gold);border:1px solid var(--edge);border-radius:4px;width:44px;height:44px;font-size:18px}
+.tx{display:block;margin:16px auto 0;min-height:44px;padding:8px 26px;background:#2b2015;color:var(--gold2);border:1px solid var(--gold);border-radius:4px;letter-spacing:.15em}
+.wordcols{display:flex;gap:6px;justify-content:center}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wcol .letter{width:50px;height:60px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:32px;color:#ffd6a8;background:#170b05;border:1px solid #5c2f17;border-radius:4px;text-shadow:0 0 8px #ff8a3d}
+.wcol button{width:50px;height:30px;background:var(--panel2);border:1px solid var(--edge);color:var(--gold);border-radius:3px;font-size:12px}
+.tx{display:block;margin:16px auto 0;min-height:44px;padding:8px 26px;background:#2b2015;color:var(--gold2);border:1px solid var(--gold);border-radius:4px;letter-spacing:.15em}
+.echo{display:flex;gap:14px;justify-content:center}
+.screen{width:120px;height:120px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:64px;color:#bfe4ff;background:#08111a;border:2px solid #22415c;border-radius:8px;text-shadow:0 0 14px #5fb6ff}
+.vpips{display:flex;flex-direction:column-reverse;gap:5px;justify-content:center}
+.vpips i{width:12px;height:16px;border:1px solid var(--good);border-radius:2px;display:block}.vpips i.on{background:var(--good)}
+.keys{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.key{width:62px;height:74px;font-size:28px;background:#d9cfb6;color:#2a1f12;border:3px solid #5b4c34;border-radius:6px;box-shadow:inset 0 -4px 0 #a99a78}
+.screen{height:60px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:26px;letter-spacing:.1em;color:#ffd9a8;background:#160d05;border:2px solid #5c3a17;border-radius:6px;margin-bottom:14px;text-shadow:0 0 10px #ff9f40;white-space:pre}
+.obody{display:flex;gap:12px}
+.ogrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.obtn{min-height:48px;background:#d9cfb6;color:#2a1f12;border:3px solid #5b4c34;border-radius:6px;font-size:15px;font-weight:700;box-shadow:inset 0 -4px 0 #a99a78}
+.vpips{display:flex;flex-direction:column-reverse;gap:6px;justify-content:center}
+.vpips i{width:12px;height:26px;border:1px solid var(--good);border-radius:2px;display:block}.vpips i.on{background:var(--good)}
+.wrap{max-width:1240px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.top h2{font-family:Cinzel,serif;font-size:16px;color:var(--gold);margin:0;letter-spacing:.05em}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:15px}
+#status{font-family:Cinzel,serif;color:var(--gold)}
+#allclear{font-family:Cinzel,serif;color:var(--good);font-size:20px;letter-spacing:.2em;text-align:center}
+.loader{max-width:620px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="../">← Crypto</a><h1>Ancient Trials</h1><p class="sub">Several puzzles at once, one shared count of Mistakes. The others read the <a href="manual.html" style="color:var(--gold2)">manual</a>.</p></header>
+  <div class="bar"><span class="miss" id="miss"></span><span id="status"></span></div>
+  <div id="allclear" hidden>✓ EVERY PUZZLE SOLVED</div>
+  <div id="grid" aria-live="polite"></div>
+  <div class="loader">
+    <h3>Load puzzles</h3>
+    <textarea class="code" id="load-code" placeholder="Paste a set code from your DM (starts with AT1.), or one or more single puzzle codes" aria-label="Puzzle codes"></textarea>
+    <div class="row"><button class="btn" id="b-load">Load</button><button class="btn quiet" id="b-restart">Start over</button><button class="btn quiet" id="b-clear">Clear all</button><span class="msg" id="load-msg"></span></div>
+    <p class="note">A set code replaces what's loaded. A single puzzle code adds that puzzle, or swaps it if it's already here. Saved in this browser only.</p>
+  </div>
+</div>
+<script>
+{
+
+const CODES={"WG1.": ["glyph", "WITCH-GLYPHS"], "SS1.": ["chorus", "SIREN-SONG"], "MC1.": ["star", "MORSE-CODE"], "DN1.": ["word", "DRAGON-NAME"], "TM1.": ["echo", "TITAN-MEMORY"], "SR1.": ["oracle", "SPHINX-RIDDLE"], "AT1.": ["set", "ANCIENT-TRIALS"]}, NAMES={"glyph": "Witch Glyphs", "chorus": "Siren Song", "star": "Morse Code", "word": "Dragon's True Name", "echo": "Titan's Memory", "oracle": "Sphinx's Riddle"}, ORDER=["glyph", "chorus", "star", "word", "echo", "oracle"];
+function unpackAny(c){ c=c.trim(); const e=CODES[c.slice(0,4)]; if(!e) throw "bad";
+  const s=atob(c.slice(4).replace(/-/g,"+").replace(/_/g,"/")), b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)^e[1].charCodeAt(i%e[1].length);
+  return {kind:e[0], o:JSON.parse(new TextDecoder().decode(b))}; }
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let actx=null;
+function tone(f,ms){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+ms/1000);}catch(e){} }
+const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+const GLYPH_SVG={"sun": "<circle cx=\"20\" cy=\"20\" r=\"7\"/><line x1=\"31.0\" y1=\"20.0\" x2=\"37.0\" y2=\"20.0\"/><line x1=\"27.8\" y1=\"27.8\" x2=\"32.0\" y2=\"32.0\"/><line x1=\"20.0\" y1=\"31.0\" x2=\"20.0\" y2=\"37.0\"/><line x1=\"12.2\" y1=\"27.8\" x2=\"8.0\" y2=\"32.0\"/><line x1=\"9.0\" y1=\"20.0\" x2=\"3.0\" y2=\"20.0\"/><line x1=\"12.2\" y1=\"12.2\" x2=\"8.0\" y2=\"8.0\"/><line x1=\"20.0\" y1=\"9.0\" x2=\"20.0\" y2=\"3.0\"/><line x1=\"27.8\" y1=\"12.2\" x2=\"32.0\" y2=\"8.0\"/>", "crescent": "<path d=\"M26 7 A13.5 13.5 0 1 0 26 33 A10.5 10.5 0 1 1 26 7Z\"/>", "eclipse": "<circle cx=\"20\" cy=\"20\" r=\"13\"/><circle cx=\"24\" cy=\"17\" r=\"8.5\" fill=\"currentColor\" stroke=\"none\"/>", "scythe": "<path d=\"M13 35 L24 7\"/><path d=\"M24 7 Q35 9 35 22 Q29 14 22.5 12.5\"/>", "hourglass": "<path d=\"M11 6 H29 M11 34 H29 M13 6 Q13 17 20 20 Q27 17 27 6 M13 34 Q13 23 20 20 Q27 23 27 34\"/>", "scales": "<path d=\"M20 6 V33 M13 34 H27 M7 11 H33 M7 11 L3.5 21 H10.5 Z M33 11 L29.5 21 H36.5 Z\"/>", "fang": "<path d=\"M9 7 Q20 12 31 7 Q27 22 20 35 Q13 22 9 7Z\"/>", "clover": "<circle cx=\"20\" cy=\"20\" r=\"16\"/><circle cx=\"20\" cy=\"14\" r=\"4\"/><circle cx=\"20\" cy=\"26\" r=\"4\"/><circle cx=\"14\" cy=\"20\" r=\"4\"/><circle cx=\"26\" cy=\"20\" r=\"4\"/>", "serpent": "<path d=\"M28 8 Q12 7 14 15 Q16 21 24 22 Q33 24 27 32 Q20 37 11 32\"/><circle cx=\"29\" cy=\"8\" r=\"2.4\" fill=\"currentColor\" stroke=\"none\"/>", "crown": "<path d=\"M8 31 L6 12 L14 20 L20 7 L26 20 L34 12 L32 31 Z\"/>", "eye": "<path d=\"M3 20 Q20 5 37 20 Q20 35 3 20Z\"/><circle cx=\"20\" cy=\"20\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/>", "die": "<rect x=\"8\" y=\"8\" width=\"24\" height=\"24\" rx=\"4\"/><circle cx=\"14\" cy=\"14\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"20\" cy=\"20\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"26\" cy=\"26\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>", "key": "<circle cx=\"12\" cy=\"20\" r=\"6\"/><path d=\"M18 20 H35 M30 20 V27 M35 20 V26\"/>", "grave": "<path d=\"M10 35 V16 Q10 6 20 6 Q30 6 30 16 V35 Z M20 12 V27 M15 17 H25\"/>", "sword": "<path d=\"M20 3 L23 9 V26 H17 V9 Z M11 26 H29 M20 26 V34 M16.5 36 H23.5\"/>", "chalice": "<path d=\"M10 7 H30 Q30 22 20 22 Q10 22 10 7 Z M20 22 V31 M13 34 H27\"/>", "feather": "<path d=\"M31 5 Q10 9 10 32 Q29 28 31 5 Z M7 35 L25 13\"/>", "tower": "<path d=\"M13 35 V12 H27 V35 Z M13 12 V6 H17 V9 H23 V6 H27 V12 M18 35 V28 H22 V35\"/>", "star": "<path d=\"M20 4 L24 15.5 L36 15.5 L26.5 23 L30 35 L20 27.5 L10 35 L13.5 23 L4 15.5 L16 15.5 Z\"/>", "ring": "<path d=\"M26 7 A14 14 0 1 1 14 7\"/><path d=\"M14 3 V11 M26 3 V11\"/>", "spiral": "<path d=\"M20 20 Q23 17 25 20 Q27 26 20 27 Q12 27 12 19 Q13 10 22 10 Q32 11 32 21 Q31 33 19 33 Q7 32 6 20\"/>", "tear": "<path d=\"M20 4 Q31 19 31 25 A11 11 0 0 1 9 25 Q9 19 20 4Z\"/>", "bell": "<path d=\"M11 28 Q11 10 20 9 Q29 10 29 28 Z M7 28 H33 M20 9 V5\"/><circle cx=\"20\" cy=\"32.5\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/>", "gate": "<path d=\"M7 35 V18 Q7 5 20 5 Q33 5 33 18 V35 M14 35 V20 Q14 13 20 13 Q26 13 26 20 V35\"/>", "equinox": "<circle cx=\"20\" cy=\"20\" r=\"14\"/><path d=\"M20 6 A14 14 0 0 1 20 34 Z\" fill=\"currentColor\" stroke=\"none\"/>", "wing": "<path d=\"M5 31 Q9 7 35 7 Q29 13 31 15 Q23 17 25 21 Q17 23 19 27 Q12 27 5 31Z\"/>", "thorn": "<path d=\"M20 3 V37 M20 10 L28 5 M20 18 L12 12 M20 26 L28 20 M20 33 L12 28\"/>", "hand": "<path d=\"M12 35 V18 M12 18 V9 M17 22 V6 M22 22 V7 M27 23 V11 M12 30 Q20 37 28 30 V20 Q33 17 34 21 L29 31\"/>"};
+const svgOf=g=>GLYPH_SVG[g]?`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH_SVG[g]}</svg>`:"";
+const R={};
+R.glyph=(function(){ let body,$;
+function render(P,api){ let done=0;
+  body.innerHTML=`<div class="glyphs">${P.g.map((g,i)=>`<button class="gbtn" data-i="${i}" aria-label="Glyph ${i+1}">${svgOf(g)}</button>`).join("")}</div>`;
+  body.querySelectorAll(".gbtn").forEach(btn=>btn.onclick=()=>{ if(api.solved||btn.classList.contains("done")) return; const g=P.g[+btn.dataset.i];
+    if(g===P.o[done]){ done++; btn.classList.add("done"); tone(520,120); if(done===4) api.solve(); } else api.strike(); }); }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+R.chorus=(function(){ let body,$;
+function render(P,api){ const N={"radiant": "Gold", "umbral": "Violet", "ashen": "Silver", "ember": "Red"}, T={radiant:660,umbral:440,ashen:550,ember:330};
+  let stage=1, idx=0, t1=null, t2=null; const my=window.__song=(window.__song||0)+1; $("mark").hidden=false; $("mark").textContent=P.i;
+  body.innerHTML=`<div class="stones">${["radiant","umbral","ember","ashen"].map(c=>`<button class="stone" data-c="${c}"><span>${N[c]}</span></button>`).join("")}</div>
+    <div class="pips">${P.seq.map(()=>"<i></i>").join("")}</div>`;
+  const pips=()=>body.querySelectorAll(".pips i").forEach((p,i)=>p.classList.toggle("on",api.solved||i<stage-1));
+  const lit=(c,ms)=>{const el=body.querySelector(`.stone[data-c=${c}]`); el.classList.add("lit"); tone(T[c],ms); setTimeout(()=>el.classList.remove("lit"),ms)};
+  const map=c=>P.m[Math.min(api.mistakes,2)][c];
+  function play(delay){ clearTimeout(t1); clearTimeout(t2); if(api.solved||my!==window.__song) return; let i=0; const seq=P.seq.slice(0,stage);
+    t1=setTimeout(function step(){ if(my!==window.__song) return; if(i<seq.length){ lit(seq[i++],380); t1=setTimeout(step,620); } else t2=setTimeout(()=>{ if(idx===0) play(0) },4500); },delay); }
+  body.querySelectorAll(".stone").forEach(btn=>btn.onclick=()=>{ if(api.solved) return; const c=btn.dataset.c; clearTimeout(t1); clearTimeout(t2); lit(c,220);
+    if(c===map(P.seq[idx])){ idx++; if(idx===stage){ stage++; idx=0; if(stage>P.seq.length){ api.solve(); pips(); return; } pips(); play(900); } }
+    else { idx=0; api.strike(); play(1000); } });
+  pips(); play(900); }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+R.star=(function(){ let body,$;
+let starRun=0;
+function render(P,api){ const U=230, my=++starRun; let dial=P.d||0;
+  body.innerHTML=`<svg class="light" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="currentColor"/></svg>
+    <div class="dial"><button class="arrow" data-d="-1" aria-label="Lower">◀</button><div class="val mono" aria-live="polite"></div><button class="arrow" data-d="1" aria-label="Higher">▶</button></div>
+    <button class="tx">TRANSMIT</button>`;
+  const show=()=>body.querySelector(".val").textContent=P.v[dial]+" MHz"; show();
+  body.querySelectorAll(".arrow").forEach(a=>a.onclick=()=>{dial=(dial+ +a.dataset.d+P.v.length)%P.v.length;show();tone(300,40)});
+  body.querySelector(".tx").onclick=()=>{ if(api.solved) return; P.v[dial]===P.r?api.solve():api.strike(); };
+  const steps=[]; for(const ch of P.word){ for(const s of MORSE[ch]){ steps.push([1,s==="."?U:U*3]); steps.push([0,U]); } steps[steps.length-1][1]=U*3; }
+  steps[steps.length-1][1]=U*9; let i=0; const light=body.querySelector(".light");
+  (function tick(){ if(my!==starRun) return; const [on,ms]=steps[i]; light.classList.toggle("on",!!on); i=(i+1)%steps.length; setTimeout(tick,ms); })(); }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+R.word=(function(){ let body,$;
+function render(P,api){ const cur=P.c.map((_,i)=>(P.s||[])[i]||0);
+  body.innerHTML=`<div class="wordcols">${P.c.map((c,i)=>`<div class="wcol"><button data-i="${i}" data-d="1" aria-label="Letter ${i+1} up">▲</button><div class="letter">${c[cur[i]]}</div><button data-i="${i}" data-d="-1" aria-label="Letter ${i+1} down">▼</button></div>`).join("")}</div>
+    <button class="tx">SPEAK</button>`;
+  body.querySelectorAll(".wcol button").forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.i; cur[i]=(cur[i]+ +btn.dataset.d+6)%6;
+    btn.parentNode.querySelector(".letter").textContent=P.c[i][cur[i]]; tone(400,30); });
+  body.querySelector(".tx").onclick=()=>{ if(api.solved) return; cur.map((c,i)=>P.c[i][c]).join("")===P.a?api.solve():api.strike(); }; }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+R.echo=(function(){ let body,$;
+function render(P,api){ let stage=0;
+  function draw(){ const st=P.st[stage];
+    body.innerHTML=`<div class="echo"><div class="screen">${api.solved?"✓":st.d}</div><div class="vpips">${[0,1,2,3,4].map(i=>`<i class="${api.solved||i<stage?"on":""}"></i>`).join("")}</div></div>
+      <div class="keys">${st.l.map((l,i)=>`<button class="key" data-p="${i}">${l}</button>`).join("")}</div>`;
+    body.querySelectorAll(".key").forEach(btn=>btn.onclick=()=>{ if(api.solved) return;
+      if(+btn.dataset.p===P.a[stage]){ tone(600+stage*60,120); if(stage===4){ api.solve(); draw(); return; } stage++; setTimeout(draw,300); }
+      else { api.strike(); stage=0; setTimeout(draw,300); } }); }
+  draw(); }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+R.oracle=(function(){ let body,$;
+function render(P,api){ let stage=0;
+  function draw(){ const st=P.st[stage];
+    body.innerHTML=`<div class="screen">${api.solved?"✓":(st.d===""?" ":esc(st.d))}</div>
+      <div class="obody"><div class="ogrid">${st.l.map(l=>`<button class="obtn" data-l="${esc(l)}">${esc(l)}</button>`).join("")}</div>
+      <div class="vpips">${[0,1,2].map(i=>`<i class="${api.solved||i<stage?"on":""}"></i>`).join("")}</div></div>`;
+    body.querySelectorAll(".obtn").forEach(btn=>btn.onclick=()=>{ if(api.solved) return;
+      if(btn.dataset.l===P.a[stage]){ tone(700,120); if(stage===2){ api.solve(); draw(); return; } stage++; setTimeout(draw,300); }
+      else api.strike(); }); }
+  draw(); }
+return (P,api,el,dl)=>{ body=el; $=dl; render(P,api); }; })();
+
+const KEY="pz_ancient-trials", $id=id=>document.getElementById(id);
+let items=[], start=0, mistakes=0;
+function drawMiss(){ const n=Math.max(3,mistakes); $id("miss").innerHTML=`Mistakes&nbsp;${Array.from({length:n},(_,i)=>`<i class="${i<mistakes?"on":""}"></i>`).join("")}`; }
+function drawStatus(){ const done=items.filter(x=>x.solved).length; $id("status").textContent=items.length?`Solved ${done} / ${items.length}`:"";
+  $id("allclear").hidden=!(items.length&&done===items.length); }
+function build(){
+  window.__song=(window.__song||0)+1;
+  const grid=$id("grid"); grid.innerHTML="";
+  if(!items.length){ grid.innerHTML=`<div class="empty">No puzzles loaded yet.<br>Your DM will send you a code that starts with <b>AT1.</b> (or single puzzle codes).</div>`; drawMiss(); drawStatus(); return; }
+  items.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+  for(const it of items){
+    it.solved=false;
+    const sec=document.createElement("section"); sec.className="puzzle"; sec.setAttribute("aria-label",NAMES[it.id]);
+    sec.innerHTML=`<div class="top"><h2>${esc(NAMES[it.id])}</h2><span class="mark" data-id="mark" hidden></span><span class="lamp" title="Lights when solved"></span></div><div class="pbody"></div><div class="done-over">SOLVED</div>`;
+    grid.appendChild(sec);
+    const el=sec.querySelector(".pbody"), dl=id=>sec.querySelector(`[data-id="${id}"]`);
+    const api={ strike(){ mistakes++; drawMiss(); tone(110,350); sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash"); },
+      solve(){ it.solved=true; sec.classList.add("solved"); tone(880,250); setTimeout(()=>tone(1320,400),180); drawStatus(); },
+      get mistakes(){return mistakes}, get solved(){return it.solved}, body:el, tone, esc };
+    R[it.id](it.p,api,el,dl);
+  }
+  drawMiss(); drawStatus();
+}
+function addCodes(text, quiet){
+  const codes=text.split(/\s+/).filter(Boolean); let added=0, errs=[];
+  for(const c of codes){ try{ const {kind,o}=unpackAny(c);
+      if(kind==="set"){ if(o.t!=="set") throw "manual"; items=o.items.map(x=>({id:x.id,p:x.p})); start=o.f||0; added+=o.items.length; }
+      else { if(o.t!=="p") throw "manual"; items=items.filter(x=>x.id!==kind); items.push({id:kind,p:o}); added++; }
+    }catch(e){ errs.push(e==="manual"?"That's a manual code. It goes in the manual.":"One code didn't work. Copy the whole thing."); } }
+  if(added){ mistakes=start; store.set(KEY,{items:items.map(x=>({id:x.id,p:x.p})),start}); build(); }
+  if(!quiet){ const m=$id("load-msg"); m.className="msg "+(errs.length?"bad":"good"); m.textContent=errs.length?errs[0]:`Loaded ${added} puzzle${added===1?"":"s"}.`; }
+}
+$id("b-load").onclick=()=>{ addCodes($id("load-code").value); $id("load-code").value=""; };
+$id("b-restart").onclick=()=>{ const s=store.get(KEY); if(s){ items=s.items; start=s.start||0; mistakes=start; build(); } };
+$id("b-clear").onclick=()=>{ const b=$id("b-clear"); if(b.dataset.armed){ items=[]; store.del(KEY); mistakes=0; build(); b.textContent="Clear all"; delete b.dataset.armed; return; }
+  b.dataset.armed=1; b.textContent="Click again to clear"; setTimeout(()=>{b.textContent="Clear all"; delete b.dataset.armed},3000); };
+const saved=store.get(KEY); if(saved){ items=saved.items||[]; start=saved.start||0; mistakes=start; }
+build();
+
+}
+</script>
+</body>
+</html>
