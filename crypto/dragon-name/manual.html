@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Dragon's True Name — Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#2a1f14;--paper:#f1e8d4;--panel:#faf4e6;--ink:#2a1f14;--muted:#6f5f49;--rule:#b9a57f;--gold:#8a6419;--radiant:#d9a915;--umbral:#7446e0;--ashen:#8d919c;--ember:#c8402f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.45;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.04em;margin:0 0 .4em}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 80px;display:flex;flex-direction:column;gap:22px}
+header h1{font-size:clamp(28px,6vw,40px);color:#f1d48a;margin-top:6px} header .sub{color:#cdbfb5;font-style:italic;margin:4px 0 0}
+.back{color:#cdbfb5;text-decoration:none;font-size:15px}
+section{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;box-shadow:0 2px 0 #d9c9a5}
+section h2{font-size:21px;color:var(--gold);border-bottom:1px solid var(--rule);padding-bottom:8px}
+section.blank{background:#e9dfc8;color:var(--muted);text-align:center;font-style:italic}section.blank h2{border:none;color:#9a8a6c}
+.lead{font-style:italic;color:var(--muted)}
+.partial{font-size:15px;color:var(--muted);font-style:italic;border-left:3px solid var(--rule);padding-left:10px;margin:10px 0}
+ol,ul{padding-left:22px} li{margin-bottom:4px}
+table{border-collapse:collapse;margin:10px 0;width:100%}
+th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#eadcbd;font-family:Cinzel,serif;font-size:14px}
+.mono{font-family:"Fira Code",monospace;font-size:15px}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.col{border:1px solid var(--rule);border-radius:4px;padding:6px;background:#fffaf0}
+.col.torn{border-style:dashed;background:transparent;color:#a8987a;display:flex;align-items:center;justify-content:center;font-style:italic;font-size:14px;min-height:80px}
+.col h3{font-size:13px;text-align:center;margin:0 0 6px}
+.g{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px dotted #d9c9a5;font-size:14px;line-height:1.1}.g:last-child{border-bottom:none}
+.g svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #0004}
+.morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px 18px}
+.morse div{display:flex;justify-content:space-between;border-bottom:1px dotted #d9c9a5}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:4px 10px;font-family:"Fira Code",monospace}
+.pos-grid{display:inline-grid;grid-template-columns:repeat(2,22px);gap:3px;vertical-align:middle;flex:none}
+.pos-grid i{width:22px;height:14px;border:1px solid var(--ink);border-radius:2px}.pos-grid i.on{background:var(--ink)}
+.disp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.disp .card{border:1px solid var(--rule);border-radius:4px;padding:6px 8px;background:#fffaf0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.disp .word{font-family:Cinzel,serif;font-weight:700;font-size:15px}
+.lab .row{padding:6px 0;border-bottom:1px dotted var(--rule)}
+.lab .key{font-family:Cinzel,serif;font-weight:700;color:var(--gold);display:inline-block;min-width:90px}.lab .row.hide{display:none}
+.notes p{margin:0 0 8px;padding:8px 12px;background:#fffaf0;border-left:3px solid var(--gold)}
+.find{width:100%;max-width:280px;font-size:16px;padding:7px 10px;border:1px solid var(--rule);border-radius:4px;background:#fffaf0;font-family:"Fira Code",monospace}
+.loader{background:#3a2c1d;border:1px solid #6f5f49;border-radius:6px;padding:16px;color:var(--paper);display:flex;flex-direction:column;gap:8px}
+.loader h3{font-size:15px;color:#f1d48a}
+textarea.code{width:100%;min-height:60px;font-family:"Fira Code",monospace;font-size:14px;background:#1b140c;color:#f1d48a;border:1px solid #6f5f49;border-radius:4px;padding:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:#f1d48a;color:#2a1f14;border:none;border-radius:4px;font-family:Cinzel,serif;font-size:14px;cursor:pointer}
+.btn.quiet{background:transparent;color:#cdbfb5;border:1px solid #6f5f49}
+.msg{font-size:15px;color:#cdbfb5}.msg.good{color:#9fe0b4}.msg.bad{color:#ffb3ae}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f1d48a;outline-offset:2px}
+@media print{.loader,header .back{display:none}body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← Dragon's True Name</a><h1>Dragon's True Name · Manual</h1>
+  <p class="sub">For the ones who can't see the puzzle. Tell the solver what to press.</p></header>
+  <div id="pages"></div>
+  <div class="loader">
+    <h3>Add a page</h3>
+    <textarea class="code" id="code" placeholder="Paste a manual code from your DM (starts with DN1.)" aria-label="Manual code"></textarea>
+    <div class="row2"><button class="btn" id="b-add">Add to the manual</button><button class="btn quiet" id="b-erase">Erase the manual</button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <p style="margin:0;font-size:13px;color:#a8968c">Saved in this browser only.</p>
+  </div>
+</div>
+<script>
+{
+
+const PFX="DN1.", KEY="pz_dragon-name", CK="DRAGON-NAME";
+function unpack(c){ c=c.trim().replace(/\s+/g,""); if(!/^[A-Z]{2}1\./.test(c)) throw "bad"; if(!c.startsWith(PFX)) throw "other";
+  const s=atob(c.slice(4).replace(/-/g,"+").replace(/_/g,"/")), b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)^CK.charCodeAt(i%CK.length);
+  return JSON.parse(new TextDecoder().decode(b)); }
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let actx=null;
+function tone(f,ms){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+ms/1000);}catch(e){} }
+function section(x){ const w=(x.words||[]).slice().sort();
+  return `<p class="lead">Five glowing letters, each with ▲ and ▼ to cycle through six letters.</p>
+  <ol><li>Only one word in the full list can be spelled with the letters available. Ask which letters each position can show.</li><li>Spell it and press <b>Speak</b>.</li></ol>
+  ${w.length<35?`<p class="partial">Only ${w.length} of the thirty-five words are known.</p>`:""}<div class="words">${w.map(a=>`<div>${esc(a)}</div>`).join("")}</div>`; }
+const $=id=>document.getElementById(id), MKEY=KEY+"_manual";
+let C=store.get(MKEY)||{};
+function merge(a,b){ for(const k in b){ const v=b[k]; if(Array.isArray(v)) a[k]=[...new Set([...(a[k]||[]),...v])];
+  else if(v&&typeof v==="object") a[k]=merge(a[k]&&typeof a[k]==="object"?a[k]:{},v); else a[k]=v; } return a; }
+const has=o=>o&&Object.keys(o).some(k=>k!=="notes"&&o[k]&&(typeof o[k]!=="object"||Object.keys(o[k]).length));
+function draw(){ const notes=C.notes||[];
+  $("pages").innerHTML=(has(C)?`<section id="rules"><h2>The manual</h2>${section(C)}</section>`:`<section class="blank"><h2>This manual is blank</h2><p>Your DM will give you pages as you earn them. Paste each code below.</p></section>`)+
+    (notes.length?`<section class="notes"><h2>Margin notes</h2>${notes.map(n=>`<p>${esc(n)}</p>`).join("")}</section>`:"");
+  const fi=$("find"); if(fi) fi.oninput=()=>{const q=fi.value.trim().toUpperCase(); document.querySelectorAll(".lab .row").forEach(r=>r.classList.toggle("hide",!!q&&!r.dataset.k.startsWith(q)))}; }
+$("b-add").onclick=()=>{ const m=$("msg");
+  try{ const o=unpack($("code").value); if(o.t!=="m"||!o.add) throw "puzzle"; const before=JSON.stringify(C); merge(C,o.add); store.set(MKEY,C); draw(); $("code").value="";
+    m.className="msg good"; m.textContent=JSON.stringify(C)===before?"You already had that page.":(o.label?`Added: ${o.label}.`:"Added to the manual."); }
+  catch(e){ m.className="msg bad"; m.textContent= e==="other"?"That code is for a different puzzle's manual.": e==="puzzle"?"That's a puzzle code. It goes on the puzzle page, not here.":"That code doesn't work. Copy the whole thing, starting with "+PFX; } };
+$("b-erase").onclick=()=>{ const b=$("b-erase"); if(b.dataset.armed){ C={}; store.del(MKEY); draw(); b.textContent="Erase the manual"; delete b.dataset.armed; return; }
+  b.dataset.armed=1; b.textContent="Click again to erase"; setTimeout(()=>{b.textContent="Erase the manual"; delete b.dataset.armed},3000); };
+draw();
+
+}
+</script>
+</body>
+</html>

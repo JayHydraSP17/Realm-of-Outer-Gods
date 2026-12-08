@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Sphinx's Riddle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#0d0b12;--panel:#17131f;--panel2:#1f1a2b;--edge:#3a3050;--gold:#d9b45a;--gold2:#f3dc9a;
+  --text:#e9e2f2;--muted:#a69bbb;--bad:#e0524f;--good:#6fd39a;--radiant:#f2c94c;--umbral:#8a5cf6;--ashen:#b8bcc8;--ember:#e2574c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at top,#231b33 0%,var(--bg) 60%);color:var(--text);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;min-height:100vh;overflow-x:clip}
+h1,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;margin:0}
+button{font-family:Cinzel,Georgia,serif;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mono{font-family:"Fira Code",monospace}
+.wrap{max-width:620px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.back{color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--gold2)}
+header h1{font-size:clamp(26px,6vw,36px);color:var(--gold2);margin-top:6px}
+header .sub{color:var(--muted);font-style:italic;margin:4px 0 0}
+.puzzle{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:12px;padding:16px 18px 22px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.puzzle.solved{border-color:var(--good)}
+.puzzle.flash{animation:hit .45s}
+@keyframes hit{30%{box-shadow:0 0 0 3px var(--bad),0 0 30px var(--bad)}}
+@media (prefers-reduced-motion:reduce){.puzzle.flash{animation:none;border-color:var(--bad)}}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:15px;color:var(--muted)}
+.mark{font-family:"Fira Code",monospace;font-size:17px;color:var(--gold2);letter-spacing:.25em;border:1px solid var(--gold);padding:2px 9px;border-radius:4px;background:#0a0810}
+.miss{display:flex;gap:4px;align-items:center}
+.miss i{width:13px;height:13px;border-radius:50%;border:1px solid var(--bad);display:inline-block}
+.miss i.on{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.lamp{width:16px;height:16px;border-radius:50%;background:#2b2436;border:1px solid #000;margin-left:auto}
+.puzzle.solved .lamp{background:var(--good);box-shadow:0 0 10px var(--good)}
+.done-over{position:absolute;inset:0;border-radius:12px;background:rgba(10,24,16,.6);display:none;align-items:center;justify-content:center;font-family:Cinzel,serif;color:var(--good);font-size:24px;letter-spacing:.25em;pointer-events:none}
+.puzzle.solved .done-over{display:flex}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.empty b{color:var(--gold2)}
+.loader{display:flex;flex-direction:column;gap:8px}.loader h3{font-size:15px;color:var(--gold)}
+textarea.code{width:100%;min-height:64px;font-family:"Fira Code",monospace;font-size:14px;background:#0a0810;color:var(--gold2);border:1px solid var(--edge);border-radius:6px;padding:8px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:var(--panel2);color:var(--gold2);border:1px solid var(--gold);border-radius:6px;font-size:14px;letter-spacing:.08em}
+.btn.quiet{border-color:var(--edge);color:var(--muted)}
+.msg{font-size:15px;color:var(--muted)}.msg.good{color:var(--good)}.msg.bad{color:#ff9d9b}
+.note{color:var(--muted);font-size:13px}
+.screen{height:60px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:26px;letter-spacing:.1em;color:#ffd9a8;background:#160d05;border:2px solid #5c3a17;border-radius:6px;margin-bottom:14px;text-shadow:0 0 10px #ff9f40;white-space:pre}
+.obody{display:flex;gap:12px}
+.ogrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.obtn{min-height:48px;background:#d9cfb6;color:#2a1f12;border:3px solid #5b4c34;border-radius:6px;font-size:15px;font-weight:700;box-shadow:inset 0 -4px 0 #a99a78}
+.vpips{display:flex;flex-direction:column-reverse;gap:6px;justify-content:center}
+.vpips i{width:12px;height:26px;border:1px solid var(--good);border-radius:2px;display:block}.vpips i.on{background:var(--good)}</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="../">← Crypto</a><h1>Sphinx's Riddle</h1><p class="sub">The sphinx speaks. Choose who answers.</p></header>
+  <section class="puzzle" id="puzzle" aria-live="polite">
+    <div class="top"><span class="mark" id="mark" hidden></span><span class="miss" id="miss"></span><span class="lamp" title="Lights when solved"></span></div>
+    <div id="body"></div>
+    <div class="done-over">SOLVED</div>
+  </section>
+  <div class="loader">
+    <h3>Load a puzzle</h3>
+    <textarea class="code" id="load-code" placeholder="Paste the code from your DM (starts with SR1.)" aria-label="Puzzle code"></textarea>
+    <div class="row"><button class="btn" id="b-load">Load</button><button class="btn quiet" id="b-restart">Start over</button><span class="msg" id="load-msg"></span></div>
+    <p class="note">One of you works the puzzle. The others read the <a href="manual.html" style="color:var(--gold2)">manual</a>. Neither side can see the other's page, so talk. Saved in this browser only.</p>
+  </div>
+</div>
+<script>
+{
+
+const PFX="SR1.", KEY="pz_sphinx-riddle", CK="SPHINX-RIDDLE";
+function unpack(c){ c=c.trim().replace(/\s+/g,""); if(!/^[A-Z]{2}1\./.test(c)) throw "bad"; if(!c.startsWith(PFX)) throw "other";
+  const s=atob(c.slice(4).replace(/-/g,"+").replace(/_/g,"/")), b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)^CK.charCodeAt(i%CK.length);
+  return JSON.parse(new TextDecoder().decode(b)); }
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let actx=null;
+function tone(f,ms){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+ms/1000);}catch(e){} }
+
+const $=id=>document.getElementById(id), box=$("puzzle"), body=$("body");
+let mistakes=0, solved=false;
+function drawMiss(){ const n=Math.max(3,mistakes); $("miss").innerHTML=`Mistakes&nbsp;${Array.from({length:n},(_,i)=>`<i class="${i<mistakes?"on":""}"></i>`).join("")}`; }
+const api={ strike(){ mistakes++; drawMiss(); tone(110,350); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); },
+  solve(){ solved=true; box.classList.add("solved"); tone(880,250); setTimeout(()=>tone(1320,400),180); },
+  get mistakes(){return mistakes}, get solved(){return solved}, body, tone, esc };
+function render(P,api){ let stage=0;
+  function draw(){ const st=P.st[stage];
+    body.innerHTML=`<div class="screen">${api.solved?"✓":(st.d===""?" ":esc(st.d))}</div>
+      <div class="obody"><div class="ogrid">${st.l.map(l=>`<button class="obtn" data-l="${esc(l)}">${esc(l)}</button>`).join("")}</div>
+      <div class="vpips">${[0,1,2].map(i=>`<i class="${api.solved||i<stage?"on":""}"></i>`).join("")}</div></div>`;
+    body.querySelectorAll(".obtn").forEach(btn=>btn.onclick=()=>{ if(api.solved) return;
+      if(btn.dataset.l===P.a[stage]){ tone(700,120); if(stage===2){ api.solve(); draw(); return; } stage++; setTimeout(draw,300); }
+      else api.strike(); }); }
+  draw(); }
+function load(code,o){ mistakes=o.f||0; solved=false; box.classList.remove("solved"); drawMiss(); render(o,api); store.set(KEY,code); }
+function tryCode(c,quiet){ try{ const o=unpack(c); if(o.t!=="p") throw "manual"; load(c,o); return true; }
+  catch(e){ if(!quiet){ const m=$("load-msg"); m.className="msg bad";
+    m.textContent= e==="other"?"That code is for a different puzzle.": e==="manual"?"That's a manual code. Paste it into the manual instead.":"That code doesn't work. Copy the whole thing, starting with "+PFX; } return false; } }
+$("b-load").onclick=()=>{ if(tryCode($("load-code").value)){ $("load-code").value=""; const m=$("load-msg"); m.className="msg good"; m.textContent="Ready."; } };
+$("b-restart").onclick=()=>{ const c=store.get(KEY); if(c) tryCode(c,true); };
+drawMiss();
+const last=store.get(KEY); if(!(last&&tryCode(last,true))) body.innerHTML=`<div class="empty">No puzzle loaded yet.<br>Your DM will send you a code that starts with <b>${PFX}</b></div>`;
+
+}
+</script>
+</body>
+</html>

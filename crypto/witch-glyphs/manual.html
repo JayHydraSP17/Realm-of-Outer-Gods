@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Witch Glyphs — Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Fira+Code:wght@400;600&display=swap">
+<style>
+:root{--bg:#2a1f14;--paper:#f1e8d4;--panel:#faf4e6;--ink:#2a1f14;--muted:#6f5f49;--rule:#b9a57f;--gold:#8a6419;--radiant:#d9a915;--umbral:#7446e0;--ashen:#8d919c;--ember:#c8402f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.45;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.04em;margin:0 0 .4em}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 80px;display:flex;flex-direction:column;gap:22px}
+header h1{font-size:clamp(28px,6vw,40px);color:#f1d48a;margin-top:6px} header .sub{color:#cdbfb5;font-style:italic;margin:4px 0 0}
+.back{color:#cdbfb5;text-decoration:none;font-size:15px}
+section{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;box-shadow:0 2px 0 #d9c9a5}
+section h2{font-size:21px;color:var(--gold);border-bottom:1px solid var(--rule);padding-bottom:8px}
+section.blank{background:#e9dfc8;color:var(--muted);text-align:center;font-style:italic}section.blank h2{border:none;color:#9a8a6c}
+.lead{font-style:italic;color:var(--muted)}
+.partial{font-size:15px;color:var(--muted);font-style:italic;border-left:3px solid var(--rule);padding-left:10px;margin:10px 0}
+ol,ul{padding-left:22px} li{margin-bottom:4px}
+table{border-collapse:collapse;margin:10px 0;width:100%}
+th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#eadcbd;font-family:Cinzel,serif;font-size:14px}
+.mono{font-family:"Fira Code",monospace;font-size:15px}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.col{border:1px solid var(--rule);border-radius:4px;padding:6px;background:#fffaf0}
+.col.torn{border-style:dashed;background:transparent;color:#a8987a;display:flex;align-items:center;justify-content:center;font-style:italic;font-size:14px;min-height:80px}
+.col h3{font-size:13px;text-align:center;margin:0 0 6px}
+.g{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px dotted #d9c9a5;font-size:14px;line-height:1.1}.g:last-child{border-bottom:none}
+.g svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #0004}
+.morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px 18px}
+.morse div{display:flex;justify-content:space-between;border-bottom:1px dotted #d9c9a5}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:4px 10px;font-family:"Fira Code",monospace}
+.pos-grid{display:inline-grid;grid-template-columns:repeat(2,22px);gap:3px;vertical-align:middle;flex:none}
+.pos-grid i{width:22px;height:14px;border:1px solid var(--ink);border-radius:2px}.pos-grid i.on{background:var(--ink)}
+.disp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.disp .card{border:1px solid var(--rule);border-radius:4px;padding:6px 8px;background:#fffaf0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.disp .word{font-family:Cinzel,serif;font-weight:700;font-size:15px}
+.lab .row{padding:6px 0;border-bottom:1px dotted var(--rule)}
+.lab .key{font-family:Cinzel,serif;font-weight:700;color:var(--gold);display:inline-block;min-width:90px}.lab .row.hide{display:none}
+.notes p{margin:0 0 8px;padding:8px 12px;background:#fffaf0;border-left:3px solid var(--gold)}
+.find{width:100%;max-width:280px;font-size:16px;padding:7px 10px;border:1px solid var(--rule);border-radius:4px;background:#fffaf0;font-family:"Fira Code",monospace}
+.loader{background:#3a2c1d;border:1px solid #6f5f49;border-radius:6px;padding:16px;color:var(--paper);display:flex;flex-direction:column;gap:8px}
+.loader h3{font-size:15px;color:#f1d48a}
+textarea.code{width:100%;min-height:60px;font-family:"Fira Code",monospace;font-size:14px;background:#1b140c;color:#f1d48a;border:1px solid #6f5f49;border-radius:4px;padding:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:6px 16px;background:#f1d48a;color:#2a1f14;border:none;border-radius:4px;font-family:Cinzel,serif;font-size:14px;cursor:pointer}
+.btn.quiet{background:transparent;color:#cdbfb5;border:1px solid #6f5f49}
+.msg{font-size:15px;color:#cdbfb5}.msg.good{color:#9fe0b4}.msg.bad{color:#ffb3ae}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f1d48a;outline-offset:2px}
+@media print{.loader,header .back{display:none}body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← Witch Glyphs</a><h1>Witch Glyphs · Manual</h1>
+  <p class="sub">For the ones who can't see the puzzle. Tell the solver what to press.</p></header>
+  <div id="pages"></div>
+  <div class="loader">
+    <h3>Add a page</h3>
+    <textarea class="code" id="code" placeholder="Paste a manual code from your DM (starts with WG1.)" aria-label="Manual code"></textarea>
+    <div class="row2"><button class="btn" id="b-add">Add to the manual</button><button class="btn quiet" id="b-erase">Erase the manual</button><span class="msg" id="msg" aria-live="polite"></span></div>
+    <p style="margin:0;font-size:13px;color:#a8968c">Saved in this browser only.</p>
+  </div>
+</div>
+<script>
+{
+
+const PFX="WG1.", KEY="pz_witch-glyphs", CK="WITCH-GLYPHS";
+function unpack(c){ c=c.trim().replace(/\s+/g,""); if(!/^[A-Z]{2}1\./.test(c)) throw "bad"; if(!c.startsWith(PFX)) throw "other";
+  const s=atob(c.slice(4).replace(/-/g,"+").replace(/_/g,"/")), b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)^CK.charCodeAt(i%CK.length);
+  return JSON.parse(new TextDecoder().decode(b)); }
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let actx=null;
+function tone(f,ms){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+ms/1000);}catch(e){} }
+const GLYPH_SVG={"sun": "<circle cx=\"20\" cy=\"20\" r=\"7\"/><line x1=\"31.0\" y1=\"20.0\" x2=\"37.0\" y2=\"20.0\"/><line x1=\"27.8\" y1=\"27.8\" x2=\"32.0\" y2=\"32.0\"/><line x1=\"20.0\" y1=\"31.0\" x2=\"20.0\" y2=\"37.0\"/><line x1=\"12.2\" y1=\"27.8\" x2=\"8.0\" y2=\"32.0\"/><line x1=\"9.0\" y1=\"20.0\" x2=\"3.0\" y2=\"20.0\"/><line x1=\"12.2\" y1=\"12.2\" x2=\"8.0\" y2=\"8.0\"/><line x1=\"20.0\" y1=\"9.0\" x2=\"20.0\" y2=\"3.0\"/><line x1=\"27.8\" y1=\"12.2\" x2=\"32.0\" y2=\"8.0\"/>", "crescent": "<path d=\"M26 7 A13.5 13.5 0 1 0 26 33 A10.5 10.5 0 1 1 26 7Z\"/>", "eclipse": "<circle cx=\"20\" cy=\"20\" r=\"13\"/><circle cx=\"24\" cy=\"17\" r=\"8.5\" fill=\"currentColor\" stroke=\"none\"/>", "scythe": "<path d=\"M13 35 L24 7\"/><path d=\"M24 7 Q35 9 35 22 Q29 14 22.5 12.5\"/>", "hourglass": "<path d=\"M11 6 H29 M11 34 H29 M13 6 Q13 17 20 20 Q27 17 27 6 M13 34 Q13 23 20 20 Q27 23 27 34\"/>", "scales": "<path d=\"M20 6 V33 M13 34 H27 M7 11 H33 M7 11 L3.5 21 H10.5 Z M33 11 L29.5 21 H36.5 Z\"/>", "fang": "<path d=\"M9 7 Q20 12 31 7 Q27 22 20 35 Q13 22 9 7Z\"/>", "clover": "<circle cx=\"20\" cy=\"20\" r=\"16\"/><circle cx=\"20\" cy=\"14\" r=\"4\"/><circle cx=\"20\" cy=\"26\" r=\"4\"/><circle cx=\"14\" cy=\"20\" r=\"4\"/><circle cx=\"26\" cy=\"20\" r=\"4\"/>", "serpent": "<path d=\"M28 8 Q12 7 14 15 Q16 21 24 22 Q33 24 27 32 Q20 37 11 32\"/><circle cx=\"29\" cy=\"8\" r=\"2.4\" fill=\"currentColor\" stroke=\"none\"/>", "crown": "<path d=\"M8 31 L6 12 L14 20 L20 7 L26 20 L34 12 L32 31 Z\"/>", "eye": "<path d=\"M3 20 Q20 5 37 20 Q20 35 3 20Z\"/><circle cx=\"20\" cy=\"20\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/>", "die": "<rect x=\"8\" y=\"8\" width=\"24\" height=\"24\" rx=\"4\"/><circle cx=\"14\" cy=\"14\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"20\" cy=\"20\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"26\" cy=\"26\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>", "key": "<circle cx=\"12\" cy=\"20\" r=\"6\"/><path d=\"M18 20 H35 M30 20 V27 M35 20 V26\"/>", "grave": "<path d=\"M10 35 V16 Q10 6 20 6 Q30 6 30 16 V35 Z M20 12 V27 M15 17 H25\"/>", "sword": "<path d=\"M20 3 L23 9 V26 H17 V9 Z M11 26 H29 M20 26 V34 M16.5 36 H23.5\"/>", "chalice": "<path d=\"M10 7 H30 Q30 22 20 22 Q10 22 10 7 Z M20 22 V31 M13 34 H27\"/>", "feather": "<path d=\"M31 5 Q10 9 10 32 Q29 28 31 5 Z M7 35 L25 13\"/>", "tower": "<path d=\"M13 35 V12 H27 V35 Z M13 12 V6 H17 V9 H23 V6 H27 V12 M18 35 V28 H22 V35\"/>", "star": "<path d=\"M20 4 L24 15.5 L36 15.5 L26.5 23 L30 35 L20 27.5 L10 35 L13.5 23 L4 15.5 L16 15.5 Z\"/>", "ring": "<path d=\"M26 7 A14 14 0 1 1 14 7\"/><path d=\"M14 3 V11 M26 3 V11\"/>", "spiral": "<path d=\"M20 20 Q23 17 25 20 Q27 26 20 27 Q12 27 12 19 Q13 10 22 10 Q32 11 32 21 Q31 33 19 33 Q7 32 6 20\"/>", "tear": "<path d=\"M20 4 Q31 19 31 25 A11 11 0 0 1 9 25 Q9 19 20 4Z\"/>", "bell": "<path d=\"M11 28 Q11 10 20 9 Q29 10 29 28 Z M7 28 H33 M20 9 V5\"/><circle cx=\"20\" cy=\"32.5\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/>", "gate": "<path d=\"M7 35 V18 Q7 5 20 5 Q33 5 33 18 V35 M14 35 V20 Q14 13 20 13 Q26 13 26 20 V35\"/>", "equinox": "<circle cx=\"20\" cy=\"20\" r=\"14\"/><path d=\"M20 6 A14 14 0 0 1 20 34 Z\" fill=\"currentColor\" stroke=\"none\"/>", "wing": "<path d=\"M5 31 Q9 7 35 7 Q29 13 31 15 Q23 17 25 21 Q17 23 19 27 Q12 27 5 31Z\"/>", "thorn": "<path d=\"M20 3 V37 M20 10 L28 5 M20 18 L12 12 M20 26 L28 20 M20 33 L12 28\"/>", "hand": "<path d=\"M12 35 V18 M12 18 V9 M17 22 V6 M22 22 V7 M27 23 V11 M12 30 Q20 37 28 30 V20 Q33 17 34 21 L29 31\"/>"};
+const svgOf=g=>GLYPH_SVG[g]?`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH_SVG[g]}</svg>`:"";const ROMAN=["I","II","III","IV","V","VI"];
+function section(x){ const cols=x.cols||{}, n=Object.keys(cols).length;
+  return `<p class="lead">Four witch-marks sit on four stone keys.</p><ol><li>Find the <b>one column</b> that holds all four marks.</li>
+  <li>Press the keys in the order their marks appear in that column, <b>top to bottom</b>.</li></ol>
+  ${n<6?`<p class="partial">${6-n} of the six columns are still missing.</p>`:""}
+  <div class="cols">${ROMAN.map((r,i)=>cols[i]?`<div class="col"><h3>Column ${r}</h3>${cols[i].map(([g,name])=>`<div class="g">${svgOf(g)}<span>${esc(name)}</span></div>`).join("")}</div>`:`<div class="col torn">Column ${r} · missing</div>`).join("")}</div>`; }
+const $=id=>document.getElementById(id), MKEY=KEY+"_manual";
+let C=store.get(MKEY)||{};
+function merge(a,b){ for(const k in b){ const v=b[k]; if(Array.isArray(v)) a[k]=[...new Set([...(a[k]||[]),...v])];
+  else if(v&&typeof v==="object") a[k]=merge(a[k]&&typeof a[k]==="object"?a[k]:{},v); else a[k]=v; } return a; }
+const has=o=>o&&Object.keys(o).some(k=>k!=="notes"&&o[k]&&(typeof o[k]!=="object"||Object.keys(o[k]).length));
+function draw(){ const notes=C.notes||[];
+  $("pages").innerHTML=(has(C)?`<section id="rules"><h2>The manual</h2>${section(C)}</section>`:`<section class="blank"><h2>This manual is blank</h2><p>Your DM will give you pages as you earn them. Paste each code below.</p></section>`)+
+    (notes.length?`<section class="notes"><h2>Margin notes</h2>${notes.map(n=>`<p>${esc(n)}</p>`).join("")}</section>`:"");
+  const fi=$("find"); if(fi) fi.oninput=()=>{const q=fi.value.trim().toUpperCase(); document.querySelectorAll(".lab .row").forEach(r=>r.classList.toggle("hide",!!q&&!r.dataset.k.startsWith(q)))}; }
+$("b-add").onclick=()=>{ const m=$("msg");
+  try{ const o=unpack($("code").value); if(o.t!=="m"||!o.add) throw "puzzle"; const before=JSON.stringify(C); merge(C,o.add); store.set(MKEY,C); draw(); $("code").value="";
+    m.className="msg good"; m.textContent=JSON.stringify(C)===before?"You already had that page.":(o.label?`Added: ${o.label}.`:"Added to the manual."); }
+  catch(e){ m.className="msg bad"; m.textContent= e==="other"?"That code is for a different puzzle's manual.": e==="puzzle"?"That's a puzzle code. It goes on the puzzle page, not here.":"That code doesn't work. Copy the whole thing, starting with "+PFX; } };
+$("b-erase").onclick=()=>{ const b=$("b-erase"); if(b.dataset.armed){ C={}; store.del(MKEY); draw(); b.textContent="Erase the manual"; delete b.dataset.armed; return; }
+  b.dataset.armed=1; b.textContent="Click again to erase"; setTimeout(()=>{b.textContent="Erase the manual"; delete b.dataset.armed},3000); };
+draw();
+
+}
+</script>
+</body>
+</html>
