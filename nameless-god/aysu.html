@@ -255,8 +255,8 @@ window.CHAR={
   {id:"nem",name:"Druid · Circle of the Moon → Nemeton · Aesa Éscai Ring",short:"Nemeton",die:10}],
  /* Level split: he cycles between these as a bonus action. Praxis gives 30 in both. */
  splits:{sifu:{sifu:30,nem:22,n:"Sifu 30 · Nemeton 22"},nemeton:{sifu:22,nem:30,n:"Sifu 22 · Nemeton 30"},praxis:{sifu:30,nem:30,n:"Sifu 30 · Nemeton 30 (Praxis)"}},
- /* Sifu table (levels 21–30): Ki, Coil max, Limb dice */
- sifuTable:{21:[52,10,3],22:[54,12,4],23:[56,14,4],24:[58,16,4],25:[60,18,5],26:[62,20,5],27:[64,22,5],28:[66,25,6],29:[68,28,6],30:[75,30,6]},
+ /* Sifu table (levels 21–30): Ki, Coil max, Limb dice. DM ruling: limb dice start from Aysu's old +5 and the Martial Arts Die Increase adds +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30). */
+ sifuTable:{21:[52,10,5],22:[54,12,6],23:[56,14,6],24:[58,16,6],25:[60,18,7],26:[62,20,7],27:[64,22,7],28:[66,25,8],29:[68,28,8],30:[75,30,8]},
  /* Nemeton table: Wild Shape uses, Grove radius, Members */
  nemTable:{21:[6,60,0],22:[6,60,2],23:[7,60,2],24:[7,60,2],25:[8,120,3],26:[8,120,3],27:[9,120,3],28:[9,120,4],29:[10,300,4],30:[10,300,6]},
  pb:8, stats:{str:27,dex:52,con:22,int:28,wis:32,cha:11},
@@ -337,7 +337,7 @@ window.CHAR={
   {id:"full",n:"Full Moon",s:"The Open Sky",fx:"+1 attack on every Attack action. All hits deal +1 damage die against creatures within 30 ft. He cannot benefit from Stealth or concealment.",eq:"Equinox (Con): temporary HP equal to twice his Con modifier at the start of each turn."},
   {id:"last",n:"Last Quarter",s:"The Withdrawing Sea",fx:"When Aysu hits a creature he steals 5 ft of their movement until end of his next turn (stacks), gaining +5 ft per stack.",eq:"Equinox (Wis): once per round, when he would gain a Frustration stack, he gains it twice."}],
 
- /* druid 20 slots; Nemeton adds a 9th at 21, 23, 25, 27, 29 */
+ /* DM ruling: druid 20 slots as the base; Nemeton adds a 9th at 21, 23, 25, 27, 29 */
  spellSlots:{1:4,2:3,3:3,4:3,5:3,6:2,7:2,8:1,9:1},
  spells:[
   {n:"Acid Splash",lvl:0,kind:"action",range:"60 ft",dmg:"4d6",t:"acid",save:"DEX",desc:"1–2 creatures within 5 ft of each other; DEX save or 4d6 acid."},
@@ -581,7 +581,7 @@ s=S("monk-rev","Revised Monk · J.T.'s changes","monk","house rules on top of th
 A(s,"Ki Surge","passive","",`<p>Ki pool doubled compared to a baseline monk, +5 Ki at levels 10, 20 and 30. The Sifu table continues it: 54 Ki at Sifu 22, 75 at Sifu 30, minus 3 for each disciple.</p>`);
 A(s,"Athletic Flow","free","Free action",`<p>After any successful attack in a chain, attempt a grapple or shove as a free action, using Acrobatics instead of Athletics.</p>`);
 A(s,"Parry","reaction","Exclusive Dynamic Reaction · 1 token",`<p>When a melee attack hits him, spend a token to attack the creature. If his roll beats theirs, the attack is cancelled. If not, it lands with +20% damage; the token is spent either way.</p>`);
-A(s,"Martial Arts Die Increase","passive","levels 5, 10, 17",`<p>Fists, legs, elbows and knees each gain a damage die at 5, 10 and 17. The Sifu table's Limb Dice are added to every limb (DM ruling): +4 at Sifu 22 (Fists 9d6, Elbow 8d12, Knees 12d6, Kicks 7d20) and +6 at Sifu 30 (Fists 11d6, Elbow 10d12, Knees 14d6, Kicks 9d20). The sheet swaps them when you change the split.</p>`);
+A(s,"Martial Arts Die Increase","passive","levels 5, 10, 17",`<p>Fists, legs, elbows and knees each gain a damage die at 5, 10 and 17. Limb dice (DM ruling): Aysu's old +5 carries over, and the Sifu Martial Arts Die Increase adds +1 more at Sifu 22, 25 and 28. That is +6 at Sifu 22 (Fists 11d6, Elbow 10d12, Knees 14d6, Kicks 9d20) and +8 at Sifu 30 (Fists 13d6, Elbow 12d12, Knees 16d6, Kicks 11d20). The sheet swaps them when you change the split.</p>`);
 A(s,"Stillness of Mind","passive","Level 6",`<p>Proficiency in all saving throws and resistance to psychic damage.</p>`);
 A(s,"Ki Siphon (weapon)","action","Level 14",`<p>Touch a magical weapon to siphon its enchantment into his limbs: its effects (flaming, vampiric, etc.) apply to unarmed strikes, charges carry over, until the end of combat or the next siphon.</p>`);
 A(s,"Enlightenment","passive","Level 20",`<p>Flurry of Blows, Patient Defense and Step of the Wind cost 0 Ki. One Ki ability per turn even at 0 Ki. Advantage on Dexterity and Wisdom saves. +4 Dexterity and +4 Wisdom (can exceed 20).</p>`);
@@ -958,8 +958,8 @@ function compute(){
  STATS.forEach(function(s){d.mod[s[0]]=mod(d.stats[s[0]]);d.bmod[s[0]]=mod(S.stats[s[0]]);});
  d.pb=num(S.pb,8);d.hm=-99;STATS.forEach(function(s){if(d.mod[s[0]]>d.hm)d.hm=d.mod[s[0]];});
  var st=d.stat=statusAgg();
- /* HP: 52 levels of d10 (30 + 22), max die each, plus CON per level. HP follows effective CON. */
- d.level=C.splits.sifu.sifu+C.splits.sifu.nem;d.hpFull=d.level*10+d.level*d.mod.con;
+ /* HP: one d10 per level (max die) plus CON per level. 52 levels normally; Praxis 30/30 is 60 levels (DM: Praxis swaps everything, hit dice and HP included). HP follows effective CON. */
+ d.level=sp.sifu+sp.nem;d.hpFull=d.level*10+d.level*d.mod.con;
  d.husks=num(S.dusk.husks);d.hpCut=num(S.sf.burnHP)+num(S.dusk.self)+Math.floor(d.hpFull*0.1*d.husks);
  d.hpMax=Math.max(1,d.hpFull-d.hpCut);if(S.exh>=4)d.hpMax=Math.floor(d.hpMax/2);if(st.hpPct)d.hpMax=Math.max(1,Math.floor(d.hpMax*(1-st.hpPct/100)));
  d.strain=num(S.kos.strainK)+num(S.kos.strainR)+num(S.kos.strainY);
@@ -1944,7 +1944,7 @@ function kosAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute(
   T.pers.push({id:uid("p"),limb:k,n:(PERS_W.filter(function(x){return x[0]===k;})[0]||[k,k])[1],enh:enh,left:S.turnOn?2:1});logline("Persistence: "+k+(enh?" (enhanced, stays in front of you)":"")+" · "+cost+" Ki");return true;
  case "tpdel":T.pers=T.pers.filter(function(p){return p.id!==id;});return true;
  case "tphit":var P=T.pers.filter(function(p){return p.id===el.getAttribute("data-p");})[0];t=tById(S.dmg.tgt);if(!P)return false;if(!t){flash("Aim at the creature it hits");return false;}
-  var pd=persDice(P.limb,d);if(!pd){flash("Headbutt has no damage on the sheet yet (ask the DM)");return false;}
+  var pd=persDice(P.limb,d);if(!pd){flash("Headbutt has no damage profile, so Persistence can't roll it");return false;}
   var inf=!!LIMBS_INF[P.limb];v=pd.max+(inf?pd.die:0);
   var keep=S.combo.last,cb=comboHits({limb:keep||P.limb,tid:t.id,hits:1,noSwitch:true});S.combo.last=keep;S.sf.act.hit=true;
   dline("Persisting "+P.n,t,v,pd.e+" "+pd.max+(inf?" + infusion die "+pd.die:"")+" (dice only)","combo +"+cb.gain+(cb.ero?" · Erosion −"+cb.ero:""),0);return true;
@@ -2336,9 +2336,9 @@ function kxFilter(){var root=$("pane-kit");if(!root)return;var toks=String(S.ui.
 /* ===================== CHARACTER TAB ===================== */
 function renderChar(d){var h='<div class="ph"><h1>Character</h1><p>Water Genasi · Folk Hero · True Neutral · level 52 (Sifu and Nemeton prestige). Everything on the sheet reads these numbers.</p></div>';
  var sp=C.splits;h+='<div class="card ac"><h2>Level split <span class="sub2">swap as a bonus action · Praxis gives 30/30</span></h2><div class="row">'+chip(sp.sifu.n,"setsplit",{k:"sifu"},S.split==="sifu"&&S.stance!=="praxis")+chip(sp.nemeton.n,"setsplit",{k:"nemeton"},S.split==="nemeton"&&S.stance!=="praxis")+(S.stance==="praxis"?'<span class="chip on">Praxis: Sifu 30 · Nemeton 30</span>':'')+'</div>'+
-  '<table style="margin-top:8px"><tr><th></th><th class="n">Ki</th><th class="n">Coil max</th><th class="n">Limb dice</th><th class="n">Wild Shape</th><th class="n">Grove</th><th class="n">Members</th><th class="n">9th slots</th></tr>'+
-  ["sifu","nemeton","praxis"].map(function(k){var s=sp[k],a=C.sifuTable[s.sifu],b=C.nemTable[s.nem];return '<tr'+(splitNow()===s?' style="color:#fff"':' style="color:var(--dim)"')+'><td>'+esc(s.n)+'</td><td class="n">'+a[0]+'</td><td class="n">'+a[1]+'</td><td class="n">+'+a[2]+'</td><td class="n">'+b[0]+'</td><td class="n">'+b[1]+' ft</td><td class="n">'+b[2]+'</td><td class="n">'+slotsFor(s.nem)[9]+'</td></tr>';}).join("")+'</table>'+
-  '<p class="sub">Ki shown before disciples (−3 each). Hit points don\'t change with the split: 52 levels of d10. <span class="tbd">TBD</span> whether Praxis\'s 30/30 also adds hit dice.</p></div>';
+  '<table style="margin-top:8px"><tr><th></th><th class="n">Ki</th><th class="n">Coil max</th><th class="n">Limb dice</th><th class="n">Wild Shape</th><th class="n">Grove</th><th class="n">Members</th><th class="n">9th slots</th><th class="n">Hit dice</th><th class="n">Max HP</th></tr>'+
+  ["sifu","nemeton","praxis"].map(function(k){var s=sp[k],a=C.sifuTable[s.sifu],b=C.nemTable[s.nem];return '<tr'+(splitNow()===s?' style="color:#fff"':' style="color:var(--dim)"')+'><td>'+esc(s.n)+'</td><td class="n">'+a[0]+'</td><td class="n">'+a[1]+'</td><td class="n">+'+a[2]+'</td><td class="n">'+b[0]+'</td><td class="n">'+b[1]+' ft</td><td class="n">'+b[2]+'</td><td class="n">'+slotsFor(s.nem)[9]+'</td><td class="n">'+(s.sifu+s.nem)+'d10</td><td class="n">'+(s.sifu+s.nem)*(10+d.bmod.con)+'</td></tr>';}).join("")+'</table>'+
+  '<p class="sub">Ki shown before disciples (−3 each). Swapping 30/22 ↔ 22/30 keeps 52 levels, so HP stays the same. <b>Praxis 30/30 is 60 levels: 60 hit dice and the HP to match.</b> Max HP rises when Praxis starts (current HP goes up by the same amount) and drops back when it ends. Max HP in the table uses base CON, before Burning the Capital and other cuts; a stance that raises CON raises it (Praxis in play: 60 × (10 + its CON mod)).</p></div>';
  h+='<div class="card"><h2>Ability scores <span class="sub2">base → in play</span></h2><div class="grid3" style="grid-template-columns:repeat(6,minmax(0,1fr))">';
  var hk=highestKey(S.stats);STATS.forEach(function(s){var k=s[0],chg=d.stats[k]!==num(S.stats[k]);h+='<div class="stat"'+(chg?' style="border-color:var(--moon)"':'')+'><div class="k">'+k.toUpperCase()+(k===hk?' · high':'')+'</div><div class="v">'+sgn(d.mod[k])+'</div><div class="s">'+(chg?S.stats[k]+' → ':'')+d.stats[k]+' · save '+sgn(d.save[k])+'</div><input class="num w44" type="number" data-b="stats.'+k+'" value="'+num(S.stats[k])+'" aria-label="'+s[1]+'" style="margin-top:4px"></div>';});
  h+='</div><h3>Equinox stat effect</h3><div class="row">'+chip("None","eqmode",{k:"base"},S.eq.mode==="base")+chip("Reflection · raise one to match the highest","eqmode",{k:"reflection"},S.eq.mode==="reflection")+chip("Rotation · swap two","eqmode",{k:"rotation"},S.eq.mode==="rotation")+'</div>';
@@ -2358,12 +2358,12 @@ function renderHelp(d){var h='<div class="ph"><h1>How to use this sheet</h1><p>S
  var Q=[["The turn","<b>Start turn</b> turns the year (and fires its Node), wanes the moon, adds Ki from Resonance, Combo 70 and the Dao, heals Water's Welcome, refreshes Dynamic Reactions, moves Shockwaves and the Walking Tide. <b>End turn</b> ticks effects and statuses, checks the combo drop, lands Cavitation, resets once-per-turn uses. <b>End round</b> runs the Slack check on Coils, lets Po settle, ages Shockwaves, feeds (or doesn't feed) Mánagarmr, refills your actions and counts the round."],
   ["Logging an attack","Fight tab → Attack. 1: tap what you hit with. Optional: a Ki-Infused Strike or Special Move on top of a weapon. 2: tap the target (for the KÖS, tap everyone in the arc). 3: for limb strikes, pick the Phase and any Fa Jin or Touch of the Long Death. Then <b>Hit</b> or <b>Miss</b>. The number shown is the maxed total; anything that is a percent of the target's max HP is shown separately for the DM."],
   ["What updates by itself","Ripping Rapids (hits, switches, Ki on hit, Erosion), Coils, the Phase chain and Great Circulation, Listening, Seven Po, Cook Ding's seams and limbs, Repetition, the Ledger (theirs and yours), Three Drops tasting, Shockwaves and Cavitation, Autumn's temp HP prompt, kill bonus, Last Breath."],
-  ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a bonus action (Swap ⇄ in the top bar). Praxis gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split, and features above your current level show a ‘needs’ tag."],
+  ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a bonus action (Swap ⇄ in the top bar). Praxis gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split (Praxis also raises hit dice and HP to 60 levels), and features above your current level show a ‘needs’ tag."],
   ["Targets","You don't know enemy HP or AC, so targets keep counts: damage dealt, % of max HP dealt, AC lost to Erosion, max HP taken by the Ledger. Press <b>Down</b> when the DM says it drops; mark <b>below ¼</b> when the DM says so (Unjointing, The Closing)."],
   ["Where things live","<b>Sifu</b>: Coils, Phases, disciples, Listening, Cook Ding, Ten Thousand Kicks, Stealing the Art, the Dao, plus the Gate of the Long Dusk. <b>Nemeton</b>: the Turning Year, Succession, Members, Keystone, Interdict, Pentads, MAT/ANM, Pangu's Death, the moon's ages and layers, Hanes Taliesin, Actaeon, Mánagarmr, spells. <b>KÖS · Tides</b>: the hammer, Swell, Shockwaves, Rain, Narrows, Mehter, Strain, Tidepalm, Persistence. <b>Kit</b>: every rule, searchable."],
-  ["House rules on this sheet","Nameless God rulings: no TL, Morale, Tempo or armor caps; AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at Start turn. Max dice on every roll. DM rulings applied: limb dice from the Sifu table are added to every limb; Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
+  ["House rules on this sheet","Nameless God rulings: no TL, Morale, Tempo or armor caps; AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at Start turn. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Praxis 30/30 is 60 levels (hit dice and HP too); Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
  Q.forEach(function(q){h+='<div class="card"><h2>'+q[0]+'</h2><p>'+q[1]+'</p></div>';});
- h+='<div class="card ac" style="--cc:var(--amber)"><h2>Open questions for the DM</h2><ul style="margin-left:20px"><li>Praxis 30/30: does it add hit dice (more HP) or only features?</li><li>The KÖS module mentions Strain "from the Turning Year" but never says what causes it.</li><li>Headbutt is a Persistence weapon with no damage on the sheet.</li><li>Your Google Sheet still lists limb weapons at +5 dice and druid-18 spell slots; this site uses the Sifu table (+6 at Sifu 30, +4 at 22) and druid 20 + Nemeton slots.</li></ul></div>';
+ h+='<div class="card ac" style="--cc:var(--amber)"><h2>Open questions for the DM</h2><ul style="margin-left:20px"><li>The KÖS module mentions Strain "from the Turning Year" but never says what causes it.</li></ul></div>';
  $("pane-help").innerHTML=h;}
 
 /* ===================== RENDER ALL ===================== */

@@ -7,25 +7,27 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
 ## The level split
 
 - **Cycling the split.** Aysu cycles between **Sifu 30 / Nemeton 22** and **Sifu 22 / Nemeton 30** as a **bonus action**, using the **Swap ⇄** button in the top bar.
-- **Praxis.** Pilgrim's Praxis gives **Sifu 30 / Nemeton 30** for its 5 rounds.
+- **Praxis.** Pilgrim's Praxis gives **Sifu 30 / Nemeton 30** for its 5 rounds. **It swaps everything: Ki, limb dice, slots, and 60 levels of hit dice and HP (DM ruling). Max HP rises when Praxis starts, current HP rises by the same amount, and both drop back when it ends.**
 - **What follows the split:**
 
 | | Sifu 30 · Nemeton 22 | Sifu 22 · Nemeton 30 | Praxis 30 · 30 |
 |---|---|---|---|
 | Ki (−3 per disciple) | 75 | 54 | 75 |
 | Coil max | 30 | 12 | 30 |
-| Limb dice added | +6 | +4 | +6 |
+| Limb dice added | **+8** | **+6** | **+8** |
 | Wild Shape uses | 6 | 10 | 10 |
 | Grove | 60 ft | 300 ft | 300 ft |
 | Members | 2 | all 6 | all 6 |
 | 9th-level slots | 2 | 6 | 6 |
+| **Hit dice** | **52d10** | **52d10** | **60d10** |
+| **Max HP (base CON)** | **832** | **832** | **960** |
 
 - **Gating.** Features above the current level (for example Four Ounces at Sifu 23, Succession at Nemeton 24) show a "needs" tag and are greyed out until you swap.
 
 ## Numbers
 
 - **Ability scores:** STR 27, DEX 52, CON 22, INT 28, WIS 32, CHA 11, from the new Google Sheet. The Equinox stat swaps (Reflection, Rotation) still apply.
-- **HP: 832.** That's 52 levels × (d10 max 10 + CON +6). The Google Sheet's class rows add to 832; its 1664 box is doubled. HP still follows effective CON in Half Wendigo.
+- **HP: 832** in either swap: 52 levels × (d10 max 10 + CON +6). **In Praxis it's 60 levels: 960 at base CON** (more with the CON Praxis grants in play). The Google Sheet's class rows add to 832; its 1664 box is doubled. HP still follows effective CON in Half Wendigo.
 - **Other derived numbers:**
   - AC 43 (10 + DEX + WIS + trident in Crashing Tide).
   - Initiative +31.
@@ -33,10 +35,10 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
   - Attack +29.
 - **Limb weapons:**
   - Base dice: Fists 5d6, Elbow 4d12, Kicks 3d20, Knees 8d6.
-  - The Sifu table's Limb Dice are added on top (the DM's ruling from November):
-    - At Sifu 30: **Fists 11d6, Elbow 10d12, Kicks 9d20, Knees 14d6**.
-    - At Sifu 22: 9d6, 8d12, 7d20, 12d6.
-- **Spell slots:** druid 20 (4/3/3/3/3/2/2/1/1), plus the Nemeton's extra 9th-level slots, plus the 5 Arch Magi slots.
+  - **DM ruling (Dec 14): Aysu's old +5 carries over, and the Sifu Martial Arts Die Increase adds +1 more at Sifu 22, 25 and 28.**
+    - At Sifu 30 (+8): **Fists 13d6, Elbow 12d12, Kicks 11d20, Knees 16d6**.
+    - At Sifu 22 (+6): **Fists 11d6, Elbow 10d12, Kicks 9d20, Knees 14d6**.
+- **Spell slots:** druid 20 (4/3/3/3/3/2/2/1/1) as the base (**confirmed by the DM**), plus the Nemeton's extra 9th-level slots, plus the 5 Arch Magi slots.
 
 ## What changed in the layout
 
@@ -95,8 +97,12 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
 
 ## Open questions for the DM
 
-1. **Praxis 30/30 and HP.** Does Praxis add hit dice (more HP), or only features? The sheet keeps 52 levels of hit dice.
-2. **Turning Year Strain.** The KÖS module says Strain can come "from the Turning Year", which is now Aysu's Nemeton feature. What gives that Strain? The counter is there, marked TBD.
-3. **Headbutt.** It's listed as a Persistence weapon but has no damage profile.
-4. **Google Sheet mismatches.** The Google Sheet still shows limb weapons at +5 dice, druid-18 spell slots and a 1664 HP box. The site uses the Sifu table, druid 20 + Nemeton slots, and 832 HP.
-5. **First Start turn.** When initiative is rolled, does the starting season hold through Aysu's first turn, or turn at once? The sheet turns it at his first Start turn, as the Turning Year text reads.
+1. **Turning Year Strain.** The KÖS module says Strain can come "from the Turning Year", which is now Aysu's Nemeton feature. What gives that Strain? The counter is there, marked TBD. *Waiting on the DM.*
+
+## Answered (Dec 14)
+
+- **Praxis:** swaps everything, hit dice and HP included (60d10).
+- **Headbutt:** left as is, with no damage profile.
+- **Limb dice:** old +5, then +1 at Sifu 22, 25 and 28.
+- **Druid slots:** druid 20 base, plus the Nemeton 9ths.
+- **First Start turn:** the starting season turns at Aysu's first Start turn, as the sheet already does.
