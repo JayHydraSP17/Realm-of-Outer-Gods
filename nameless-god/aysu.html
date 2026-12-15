@@ -285,6 +285,7 @@ window.CHAR={
  resources:[
   {id:"ki",name:"Ki",max:"kiMax",rest:"short",color:"var(--turq)"},
   {id:"fr",name:"Frustration",max:"pb",rest:"encEmpty",color:"var(--copper)",note:"max = PB · empties at end of encounter"},
+  {id:"tempo",name:"Tempo",max:"pb",rest:"short",color:"#5fd2c0",note:"PB · Deflect and Feints · short rest (Nameless God uses Tempo)"},
   {id:"equinox",name:"Lunar Phases · Equinox",max:"wisMod",rest:"long",note:"uses = WIS mod"},
   {id:"echo",name:"Echo of the Hunter",max:"pb",rest:"long",note:"uses = PB"},
   {id:"praxis",name:"Pilgrim's Praxis",max:1,rest:"long",note:"28 Ki activation · or Combo 40"},
@@ -897,7 +898,7 @@ function defaults(){
   combo:{v:0,miss:0,last:"",lastT:"",streak:0,inf:{},beat:false,beatMiss:0,turnHit:false,saveUsed:false,armSwitch:false},
   pend:{},reso:{tide:false,wendigo:false,shaman:false,on:false,keepUsed:false},
   st:{echo:0,tideHits:0,clones:0,shattered:0,hunger:0,adapt:{},praxis:0,creed:""},
-  flags:{killReady:false,revolt:false,ebb:false,savageUsed:false,water:false,submerged:false,light:false,pactHunger:0,drown:false},
+  flags:{killReady:false,revolt:false,ebb:false,savageUsed:false,water:false,submerged:false,light:false,pactHunger:0,drown:false,frGain:{},vpFree:false,parryOpen:0},
   eco:{},targets:[],effects:[],status:[],round:1,turnOn:false,inCombat:false,log:[],notes:{fight:"",char:""},kitPin:{},
   spells:{used:{},list:(C.spells||[]).map(function(x,i){var o=clone(x);o.id="sp"+i;return o;})},
   dmg:{src:"w:Fists",ov:"",tgt:"",n:1,xd:0,flat:0,pct:0,tog:{},off:{},build:true,pay:true,lines:[],last:null},
@@ -1109,7 +1110,6 @@ function startTurn(){var d=compute(),parts=[];S.turnOn=true;S.inCombat=true;
  if(S.flags.water){var g=heal(d.pb*(S.flags.submerged?2:1),false,"Water's Welcome");if(g)parts.push("Water's Welcome +"+g);}
  if(S.flags.light){var g2=heal((d.mod.wis+d.pb)*(S.flags.water?2:1),false,"Radiant Tide Regeneration");if(g2)parts.push("Radiant Tide +"+g2);}
  if(S.phase==="full"&&false)parts.push("");
- if(S.eco.rx){var rx=d.eco.filter(function(x){return x.id==="rx";})[0];S.eco.rx.left=Math.max(0,rx.max+num(S.eco.rx.adj));parts.push("Dynamic Reactions refreshed");}
  sfStartTurn(d,parts);kosStartTurn(d,parts);tideStartTurn(d,parts);
  logline("Start turn"+(parts.length?": "+parts.join(" · "):""));}
 function endTurn(){var d=compute(),parts=[];
@@ -1125,9 +1125,10 @@ function endTurn(){var d=compute(),parts=[];
  logline("End turn"+(parts.length?": "+parts.join(" · "):""));}
 function endRound(){var d=compute(),parts=[];
  sfEndRound(d,parts);nemEndRound(d,parts);kosEndRound(d,parts);tideEndRound(d,parts);
- d=compute();ensureRes(d);d.eco.forEach(function(e){if(e.id==="rx")return;var o=S.eco[e.id];if(o)o.left=Math.max(0,e.max+num(o.adj));});
+ d=compute();ensureRes(d);d.eco.forEach(function(e){var o=S.eco[e.id];if(o)o.left=Math.max(0,e.max+num(o.adj));});
+ parts.push("Dynamic Reactions refreshed");S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  S.round++;logline("End round → round "+S.round+(parts.length?": "+parts.join(" · "):""));}
-function combatStart(){var d=compute();S.round=1;S.inCombat=true;ensureRes(d);
+function combatStart(){var d=compute();S.round=1;S.inCombat=true;ensureRes(d);S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  d.eco.forEach(function(e){S.eco[e.id]={left:e.mx,adj:0};});S.pend.init=true;
  nemCombatStart();logline("Combat starts · round 1 · roll initiative "+sgn(d.init));}
 function endEncounter(){var d=compute();
@@ -1147,6 +1148,27 @@ function longRest(){S.stance="tide";S.phase="";S.phaseRounds=0;S.eq={mode:"base"
  var d=compute();S.hp.cur=d.hpMax;S.hp.temp=0;S.hp.lastMax=d.hpMax;S.death={s:0,f:0};
  (C.resources||[]).forEach(function(r){S.res[r.id]=(r.rest==="encEmpty"||r.rest==="restEmpty")?0:resMax(r,d);});
  logline("Long rest: HP, Ki, slots and every use restored");}
+
+/* ---------- Dynamic Reactions (the old sheet's reaction row, carried over) ---------- */
+var RX_DEF={"Block":1,"Dodge":1,"Parry":1,"Improved Deflect":1};
+var RX_PARRY={"Parry":1,"Vengeful Parry":1};
+function rxList(){var L=["Block","Dodge"];if(S.stance!=="shaman")L.push("Parry");L.push("Improved Deflect","Hidden Dragon");if(S.stance!=="shaman")L.push("Vengeful Parry");
+ if(inStance("shaman"))L.push("Return to Emptiness","Defender of the Innocent","Shoulder the Burden");if(inStance("wendigo"))L.push("Flash Freeze","Adaptable");return L;}
+function rxFreeVP(){return inStance("wendigo")&&!S.flags.vpFree;}
+/* Spend one Dynamic Reaction. Defensive kinds add +1 Frustration, once per round for each kind (cap PB). Returns false if it can't be used. */
+function useReaction(id){var d=compute(),o=S.eco.rx,free=id==="Vengeful Parry"&&rxFreeVP(),bits=[];
+ if(id==="Flash Freeze"&&resVal("flash")<1){flash("No Flash Freeze charges left");return false;}
+ if(free)S.flags.vpFree=true;else{if(!o||num(o.left)<1){flash("No Dynamic Reactions left");return false;}o.left=num(o.left)-1;}
+ if(RX_DEF[id]&&!S.flags.frGain[id]){S.flags.frGain[id]=1;if(resVal("fr")<d.pb){S.res.fr=resVal("fr")+1;bits.push("+1 Frustration");}}
+ if(id==="Flash Freeze"){S.res.flash=resVal("flash")-1;bits.push(resVal("flash")+" Flash Freeze left");}
+ if(RX_PARRY[id])S.flags.parryOpen=num(S.flags.parryOpen)+1;
+ logline(id+(free?" (free in Desecration)":" ("+num(o&&o.left)+" reactions left)")+(bits.length?" · "+bits.join(" · "):""));return true;}
+/* A Parry that lands: +2 Coils and counts as a Parry for Slack. */
+function parryLanded(){var v=coilAdd(2);S.sf.act.parry=true;S.flags.parryOpen=Math.max(0,num(S.flags.parryOpen)-1);logline("Parry landed"+(v?": +"+v+" Coils":""));}
+/* Tempo (Covenant 1.8, used by Nameless God): PB per short rest. Deflect: Block active vs incoming melee, cancel the hit and act at once. Feints: offensive replaces one attack; reactive (enemy turn) also costs 1 Dynamic Reaction. */
+function useTempo(kind){if(resVal("tempo")<1){flash("No Tempo left");return false;}
+ if(kind==="react"){var o=S.eco.rx;if(!o||num(o.left)<1){flash("A Reactive Feint also needs a Dynamic Reaction");return false;}o.left=num(o.left)-1;}
+ S.res.tempo=resVal("tempo")-1;logline((kind==="deflect"?"Deflect":kind==="react"?"Reactive Feint":"Offensive Feint")+" (1 Tempo"+(kind==="react"?" + 1 Dynamic Reaction":"")+") · "+resVal("tempo")+" Tempo left");return true;}
 
 /* ===================== KIT LOOKUPS & PAYING ===================== */
 function kitSecs(){return (C.kit||[]).concat([{id:"custom",title:"Added at the table",pane:"custom",items:S.kitCustom||[]}]);}
@@ -1442,7 +1464,7 @@ function sfAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("
  switch(a){
  case "sfhit":v=coilAdd(1);S.sf.act.hit=true;logline("Unarmed hit (outside the calculator)"+(v?": +1 Coil":""));return true;
  case "sfstruck":v=coilAdd(1);S.sf.act.took=true;logline("Hit by a melee attack"+(v?": +1 Coil":""));return true;
- case "sfparry":v=coilAdd(2);S.sf.act.parry=true;ecoUse("rx");logline("Parry succeeded"+(v?": +"+v+" Coils":""));return true;
+ case "sfparry":if(!useReaction("Parry"))return true;parryLanded();return true;
  case "sfslack":S.res.coil=0;logline("Coils lost (incapacitated or Slack)");return true;
  case "sfcoil":if(n>0)coilAdd(n);else S.res.coil=Math.max(0,resVal("coil")+n);return true;
  case "sfhua":v=num((document.getElementById("hpIn")||{}).value);var hc=clamp(Math.round(num(S.sf.hua)),0,resVal("coil"));if(!hc){flash("No Coils to release");return false;}
@@ -2166,7 +2188,8 @@ function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.h
  h+='<div class="vt"><div class="h"><span style="color:var(--turq)">Ki</span><span>'+btn("↻","resfull",{id:"ki"},"sm ghost","Refill")+'</span></div>'+
   '<div class="ctl">'+btn("−3","res",{id:"ki",n:-3},"sm")+btn("−","res",{id:"ki",n:-1},"sm")+'<input class="num big" type="number" data-res="ki" value="'+ki+'" aria-label="Ki"><span class="sub" style="margin:0">/ '+d.kiMax+'</span>'+btn("+","res",{id:"ki",n:1},"sm")+'</div>'+
   '<div class="meter"><i style="width:'+clamp(ki/Math.max(1,d.kiMax)*100,0,100)+'%;background:var(--turq)"></i><span class="mk" style="left:50%"></span></div>'+
-  '<div class="ctl"><span class="sub" style="margin:0;color:var(--copper)">FRUSTRATION '+fr+'/'+d.pb+'</span><div class="pips">'+pips("fr",d.pb,"var(--copper)")+'</div></div></div>';
+  '<div class="ctl"><span class="sub" style="margin:0;color:var(--copper)">FRUSTRATION '+fr+'/'+d.pb+'</span><div class="pips">'+pips("fr",d.pb,"var(--copper)")+'</div></div>'+
+  '<div class="ctl"><span class="sub" style="margin:0;color:#5fd2c0">TEMPO '+resVal("tempo")+'/'+d.pb+' · REACTIONS '+num((S.eco.rx||{}).left)+'</span><div class="pips">'+pips("tempo",d.pb,"#5fd2c0")+'</div></div></div>';
  /* ripping rapids */
  h+='<div class="vt"><div class="h"><span>Ripping Rapids'+(S.combo.beat?' <span class="tag blood">Beatdown</span>':'')+'</span><b class="cz" style="font-size:20px;color:'+c+'">'+v+'</b></div>'+
   '<div class="meter" style="height:10px"><i style="width:'+v+'%;background:linear-gradient(90deg,#163a46,'+c+')"></i>'+(C.thresholds||[]).map(function(t){return '<span class="mk" style="left:'+t[0]+'%"></span>';}).join("")+'</div>'+
@@ -2209,12 +2232,20 @@ function renderPending(d){var P=S.pend,h="";
 function renderFight(d){var h='<div class="ph"><h1>Fight</h1><p>'+(S.inCombat?'Round '+S.round+'. Log every hit in the attack builder: Coils, Phases, the combo, Erosion, Repetition and the Ledger update by themselves.':'Add your targets, then press Start combat.')+'</p></div>';
  if(S.ui.help)h+='<div class="help">Each turn: <b>Start turn</b> → attack with the builder below (pick attack, target, options, then <b>Hit</b> or <b>Miss</b>) → <b>End turn</b>. When everyone has gone, <b>End round</b>. Tap <b>How to use</b> in the side bar for the full guide. Hide these tips on the Character tab.</div>';
  if(!S.inCombat)h+='<div class="row" style="margin-bottom:12px">'+btn("Start combat","combat",{},"pri lg")+'</div>';
- h+=renderEconomy(d)+renderAttack(d)+renderTargets(d)+renderRapids(d)+renderStance(d)+renderPinned(d)+renderEffects(d);
+ h+=renderEconomy(d)+renderReact(d)+renderAttack(d)+renderTargets(d)+renderRapids(d)+renderStance(d)+renderPinned(d)+renderEffects(d);
  h+='<div class="card"><h2>Log <span class="rt">'+btn("End encounter","endenc",{},"sm dgr","Reset per-encounter uses, combo, Coils, year and moon")+'</span></h2><div class="log">'+S.log.slice(-40).reverse().map(function(l){return '<div>'+esc(l)+'</div>';}).join("")+'</div></div>';
  $("pane-fight").innerHTML=h;}
 function renderEconomy(d){var h='<div class="card"><h2>This turn <span class="sub2">tap a pip to spend or restore it</span></h2><div class="grid3">';
  d.eco.forEach(function(e){h+='<div class="stat"><div class="k">'+esc(e.n)+' · '+num((S.eco[e.id]||{}).left)+'/'+e.mx+'</div><div class="pips" style="margin-top:5px">'+ecoPips(e)+'</div>'+(e.note?'<div class="s">'+esc(e.note)+'</div>':'')+'</div>';});
  h+='</div></div>';return h;}
+function renderReact(d){var o=S.eco.rx||{left:0},e=d.eco.filter(function(x){return x.id==="rx";})[0]||{mx:0},mx=e.mx,left=num(o.left),fv=rxFreeVP(),po=num(S.flags.parryOpen);
+ var h='<div class="card" id="rxCard"><h2>Dynamic Reactions <span class="chip'+(left?' ok':' bad')+'" style="margin-left:6px">'+left+'/'+mx+(left?'':' · Vulnerable')+'</span><span class="sub2">tap the one you use</span></h2><div class="row">';
+ rxList().forEach(function(n){var free=n==="Vengeful Parry"&&fv,got=RX_DEF[n]&&S.flags.frGain[n];
+  h+=btn(esc(n)+(free?' · free':'')+(RX_DEF[n]?' <i style="font-style:normal;color:var(--copper)">'+(got?'✓':'+1 Fr')+'</i>':''),"drx",{id:n},"sm",(RX_DEF[n]?"Defensive: +1 Frustration the first time each round":"")+(RX_PARRY[n]?" · if it lands, tap Parry landed for +2 Coils":""),(!left&&!free)||(n==="Flash Freeze"&&resVal("flash")<1));});
+ h+='</div><div class="row" style="margin-top:6px"><span class="lbl" style="color:#5fd2c0">Tempo '+resVal("tempo")+'/'+d.pb+'</span><div class="pips">'+pips("tempo",d.pb,"#5fd2c0")+'</div>'+btn("Deflect · 1 Tempo","tempo",{id:"deflect"},"sm","Block active, incoming melee: cancel the hit and act immediately",resVal("tempo")<1)+btn("Offensive Feint","tempo",{id:"off"},"sm","Your turn, replaces one attack · 1 Tempo",resVal("tempo")<1)+btn("Reactive Feint","tempo",{id:"react"},"sm","Enemy turn · 1 Tempo + 1 Dynamic Reaction",resVal("tempo")<1||!left)+'</div>';
+ if(po)h+='<div class="row" style="margin-top:6px"><span class="lbl" style="color:var(--silk)">Parry pending</span>'+btn("Parry landed · +2 Coils","rxparry",{},"sm pri")+btn("It missed","rxparrymiss",{},"sm")+'</div>';
+ h+='<p class="sub">'+mx+' each turn (3'+(inStance("shaman")?' +1 Shaman':'')+(S.phase==="new"?' +1 New Moon':'')+(d.stat.dr?' '+sgn(d.stat.dr)+' status':'')+(d.stat.noRx?' · statuses block reactions':'')+'), refreshed at End round. At 0 you are Vulnerable to Takedowns. Tempo = PB, back on a short rest. Block, Dodge, Parry and Improved Deflect each add +1 Frustration the first time you use them in a round. Vengeful Parry is free once per round in Desecration. Hua Jin in the HP tracker also uses a reaction. Flow of Water: shift stance as part of any reaction, once per round.</p></div>';
+ return h;}
 function renderAttack(d){var D=S.dmg,o=dmgOpts(d),src=o.src,ov=o.ov,t=o.t,srcs=dmgSources(d),h='<div class="card ac" id="atkCard"><h2>Attack <span class="sub2">max dice · every hit logs, counts and builds by itself</span></h2>';
  /* step 1: what */
  h+='<div class="step"><div class="n">1</div><div class="b"><span class="lbl">What are you hitting with?</span>';
@@ -2355,13 +2386,13 @@ function renderChar(d){var h='<div class="ph"><h1>Character</h1><p>Water Genasi 
 
 /* ===================== HELP TAB ===================== */
 function renderHelp(d){var h='<div class="ph"><h1>How to use this sheet</h1><p>Short version: Start turn, log hits, End turn, End round. The sheet does the bookkeeping.</p></div>';
- var Q=[["The turn","<b>Start turn</b> turns the year (and fires its Node), wanes the moon, adds Ki from Resonance, Combo 70 and the Dao, heals Water's Welcome, refreshes Dynamic Reactions, moves Shockwaves and the Walking Tide. <b>End turn</b> ticks effects and statuses, checks the combo drop, lands Cavitation, resets once-per-turn uses. <b>End round</b> runs the Slack check on Coils, lets Po settle, ages Shockwaves, feeds (or doesn't feed) Mánagarmr, refills your actions and counts the round."],
+ var Q=[["The turn","<b>Start turn</b> turns the year (and fires its Node), wanes the moon, adds Ki from Resonance, Combo 70 and the Dao, heals Water's Welcome, moves Shockwaves and the Walking Tide. <b>End turn</b> ticks effects and statuses, checks the combo drop, lands Cavitation, resets once-per-turn uses. <b>End round</b> runs the Slack check on Coils, lets Po settle, ages Shockwaves, feeds (or doesn't feed) Mánagarmr, refills your actions and Dynamic Reactions, and counts the round."],
   ["Logging an attack","Fight tab → Attack. 1: tap what you hit with. Optional: a Ki-Infused Strike or Special Move on top of a weapon. 2: tap the target (for the KÖS, tap everyone in the arc). 3: for limb strikes, pick the Phase and any Fa Jin or Touch of the Long Death. Then <b>Hit</b> or <b>Miss</b>. The number shown is the maxed total; anything that is a percent of the target's max HP is shown separately for the DM."],
   ["What updates by itself","Ripping Rapids (hits, switches, Ki on hit, Erosion), Coils, the Phase chain and Great Circulation, Listening, Seven Po, Cook Ding's seams and limbs, Repetition, the Ledger (theirs and yours), Three Drops tasting, Shockwaves and Cavitation, Autumn's temp HP prompt, kill bonus, Last Breath."],
   ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a bonus action (Swap ⇄ in the top bar). Praxis gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split (Praxis also raises hit dice and HP to 60 levels), and features above your current level show a ‘needs’ tag."],
   ["Targets","You don't know enemy HP or AC, so targets keep counts: damage dealt, % of max HP dealt, AC lost to Erosion, max HP taken by the Ledger. Press <b>Down</b> when the DM says it drops; mark <b>below ¼</b> when the DM says so (Unjointing, The Closing)."],
   ["Where things live","<b>Sifu</b>: Coils, Phases, disciples, Listening, Cook Ding, Ten Thousand Kicks, Stealing the Art, the Dao, plus the Gate of the Long Dusk. <b>Nemeton</b>: the Turning Year, Succession, Members, Keystone, Interdict, Pentads, MAT/ANM, Pangu's Death, the moon's ages and layers, Hanes Taliesin, Actaeon, Mánagarmr, spells. <b>KÖS · Tides</b>: the hammer, Swell, Shockwaves, Rain, Narrows, Mehter, Strain, Tidepalm, Persistence. <b>Kit</b>: every rule, searchable."],
-  ["House rules on this sheet","Nameless God rulings: no TL, Morale, Tempo or armor caps; AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at Start turn. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Praxis 30/30 is 60 levels (hit dice and HP too); Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
+  ["House rules on this sheet","Nameless God rulings: no TL, Morale or armor caps; Tempo is used (PB, back on a short rest); AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at End round. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Praxis 30/30 is 60 levels (hit dice and HP too); Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
  Q.forEach(function(q){h+='<div class="card"><h2>'+q[0]+'</h2><p>'+q[1]+'</p></div>';});
  h+='<div class="card ac" style="--cc:var(--amber)"><h2>Open questions for the DM</h2><ul style="margin-left:20px"><li>The KÖS module mentions Strain "from the Turning Year" but never says what causes it.</li></ul></div>';
  $("pane-help").innerHTML=h;}
@@ -2395,6 +2426,10 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
  case "shortrest":shortRest();break;
  case "longrest":if(!window.confirm("Long rest? Everything refills and per-rest effects clear."))return;longRest();break;
  case "swap":swapSplit();break;
+ case "drx":if(!useReaction(id))return;break;
+ case "tempo":if(!useTempo(id))return;break;
+ case "rxparry":parryLanded();break;
+ case "rxparrymiss":S.flags.parryOpen=Math.max(0,num(S.flags.parryOpen)-1);break;
  case "setsplit":if(S.split!==k){S.split=k;ensureRes(compute());logline("Level split: "+splitNow().n);}break;
  case "eco":var o=S.eco[id];if(!o)return;o.left=(n<o.left)?n:n+1;break;
  case "pipres":var cur=resVal(id);resSet(id,n<cur?n:n+1);break;

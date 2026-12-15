@@ -2,7 +2,7 @@
 
 Aysu's respec: the monk line is now **Sifu** (prestige monk, Gate of the Long Dusk) and the druid line is **Nemeton** (prestige druid, Aesa Éscai Ring). All Inquisitive Rogue features are gone. The old monk and Moon druid features stay; the prestige classes upgrade them.
 
-The sheet was rebuilt from scratch so it's easier to use at the table. It still runs on Nameless God rulings.
+The sheet was rebuilt from scratch so it's easier to use at the table. It still runs on Nameless God rulings: **no TL, Morale or armor caps; Tempo is used; Dynamic Reactions refresh at End round.**
 
 ## The level split
 
@@ -55,12 +55,22 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
   - **How to use:** a plain-language guide.
 - **The top trackers are the original layout** (restored after feedback):
   - **Hit points:** editable current HP, ±10, full, temp HP, Hit / Deflect / ½ / Heal / Hua Jin, Edge of Pain and Fatal Blow flags, and the Wendigo Strain heal note.
-  - **Ki** with **Frustration** pips.
+  - **Ki** with **Frustration** pips, and **Tempo** pips with the reactions left.
   - **Ripping Rapids:** hit +1, switch +3, miss, the current tier and the next tier.
   - **Defense** in the stance's colour: **AC, Speed, ADR, Initiative**, DC, PB and attack, with ±AC, ±speed and **ADR** boxes. ADR comes off each hit before temp HP. Nameless God rulings give Aysu no armor ADR, so it starts at 0; enter one if the DM gives you a flat reduction.
   - **Coils · Wild Shape · Swell**, plus the current season, moon and Members.
   - **Status row:** active statuses, what they change, and + status.
   - Start turn / End turn / End round, the level split with **Swap ⇄**, and **Hide trackers** (collapses the trackers to a one-line summary).
+- **The Dynamic Reactions row is back** (Fight tab, under This turn), as it was on the old sheet:
+  - One button per reaction: Block, Dodge, Parry, Improved Deflect, Hidden Dragon and Vengeful Parry, plus the Shaman and Desecration reactions when you're in those stances. Each tap spends one reaction.
+  - **Block, Dodge, Parry and Improved Deflect add +1 Frustration the first time each is used in a round.** The button shows +1 Fr, then ✓.
+  - Vengeful Parry is free once per round in Desecration, and Flash Freeze uses its charges.
+  - **A Parry asks whether it landed.** If it did, you get +2 Coils and it counts as your Parry for the Slack check.
+  - **Refreshed at End round** (Nameless God ruling). At 0 reactions you're Vulnerable to Takedowns.
+- **Tempo** (Nameless God uses it): PB (8) pips, back on a short rest.
+  - **Deflect** (1 Tempo): with Block active against incoming melee, cancel the hit and act immediately.
+  - **Offensive Feint** (1 Tempo): on your turn, replaces one attack.
+  - **Reactive Feint** (1 Tempo + 1 Dynamic Reaction): on an enemy's turn.
 - **The attack builder works in steps.** Pick what you hit with (big buttons showing max damage) → who → Sifu options on limb strikes (Phase, Fa Jin, Touch of the Long Death) → toggles → **Hit** or **Miss**. Automatic modifiers are listed and can be switched off.
 - **What happens on a hit, by itself:**
   - The Ripping Rapids combo, Erosion, Coils, the Phase chain and Great Circulation.
@@ -79,7 +89,6 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
   - Tasted shapes do their poison damage, and swallowed creatures take acid.
   - Merging with the Dao gives +10 Ki and +5 Coils.
   - Ki comes in from Resonance and Combo 70, and Water's Welcome and Radiant Tide heal.
-  - Dynamic Reactions refresh.
   - Shockwaves and the Walking Tide move, Mehter advances, Flooding deals its damage, and persisting strikes are reminded.
 - **End turn:**
   - The combo-drop check runs.
@@ -93,7 +102,7 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
   - Po settle back.
   - The hound's hunger is checked.
   - Shockwaves age, the Walking Tide runs down and Interdicts count down.
-  - Actions refill and the round counter goes up.
+  - Actions refill, **Dynamic Reactions refresh (Nameless God ruling: end of round)**, and the round counter goes up.
 
 ## Open questions for the DM
 
