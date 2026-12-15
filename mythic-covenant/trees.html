@@ -51,7 +51,7 @@ h2.grouphead{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2px;text-t
 <body>
 <div class="wrap">
  <header><div class="eyebrow">Mythic Covenant · Reference</div><h1>Upgrade Trees</h1><div class="sub">Character builds and equipment upgrades</div><div class="pill" id="pill">connecting…</div><a class="back" href="index.html">← party sheets</a></header>
- <div class="how"><b>How character trees work.</b> Each battle a character fights in earns them upgrade points, spent on their own sheet's Upgrades tab. The <b>Overall</b> track improves their systems; the two <b>Builds</b> add combat abilities. Taking a node on a rung <b>locks the other build's node on that rung</b>. A rung opens at a level, after enough points in Overall, and after a pick on the rung before it (either build, so hybrids are allowed). Taking every rung of one build unlocks its <b>capstone</b>. A <b>Lesser Draught of Regression</b> refunds a character's whole tree. Equipment upgrades are bought with materials such as Tarnite. <b>???</b> marks upgrades not revealed yet.</div>
+ <div class="how"><b>Equipment upgrades</b> are bought with materials such as Tarnite. <b>???</b> marks upgrades not revealed yet. <b>Character upgrade trees and relationships now live in Foundry</b>: spend points in each character's Talents tree there.</div>
  <div class="jump" id="jump"></div>
  <div id="out"><div class="empty">Loading the trees…</div></div>
 </div>
@@ -184,10 +184,11 @@ var TREES={},SEL={};
 function treeHtml(t){var o={mode:"page",attr:"data-pn",sel:SEL[t.id]||""};
  return '<div class="tvwrap"><div class="vz">'+trViz(t,o)+'</div><aside class="tvdet" id="det-'+esc(t.id)+'">'+trDetail(t,o.sel,o)+'</aside></div>';}
 function render(D){var out=document.getElementById("out"),jump=document.getElementById("jump");
- if(!D||!D.trees||!Object.keys(D.trees).length){out.innerHTML='<div class="empty">No upgrade trees have been published yet.</div>';jump.innerHTML="";return;}
+ if(D&&D.trees){D=Object.assign({},D,{trees:Object.fromEntries(Object.entries(D.trees).filter(function(e){return e[1]&&e[1].kind!=="char";}))});}
+ if(!D||!D.trees||!Object.keys(D.trees).length){out.innerHTML='<div class="empty">No equipment upgrade trees have been published yet.</div>';jump.innerHTML="";return;}
  var ids=(D.order||[]).filter(function(k){return D.trees[k];});Object.keys(D.trees).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k);});
  var T=ids.map(function(k){var t=D.trees[k];t.id=k;return trNorm(t);}),h="",j="";TREES={};T.forEach(function(t){TREES[t.id]=t;});
- [["char","Characters"],["equip","Equipment"]].forEach(function(g){var L=T.filter(function(t){return t.kind===g[0];});if(!L.length)return;h+='<h2 class="grouphead">'+g[1]+'</h2>';
+ [["equip","Equipment"]].forEach(function(g){var L=T.filter(function(t){return t.kind===g[0];});if(!L.length)return;h+='<h2 class="grouphead">'+g[1]+'</h2>';
   L.forEach(function(t){j+='<a href="#t-'+esc(t.id)+'">'+esc(t.name.replace(/ · Upgrade tree$/,""))+'</a>';h+='<section class="tree" id="t-'+esc(t.id)+'"><h3>'+esc(t.name)+'</h3>'+(t.desc?'<div class="note">'+esc(t.desc)+'</div>':'<div class="note"></div>')+'<div class="tb">'+treeHtml(t)+'</div>'+'</section>';});});
  out.innerHTML=h;jump.innerHTML=j;if(location.hash){var e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView();}}
 document.getElementById("out").addEventListener("click",function(e){var b=e.target.closest("[data-pn]");if(!b)return;var sec=b.closest(".tree"),id=sec&&sec.id.slice(2),t=TREES[id];if(!t)return;var k=b.getAttribute("data-pn");SEL[id]=SEL[id]===k?"":k;sec.querySelector(".tb").innerHTML=treeHtml(t);});

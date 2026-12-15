@@ -1459,7 +1459,7 @@ function renderLinks(d){var L=S.links||[],act=L.filter(function(l){return !l.inc
   h+='<div class="row" style="margin-top:6px">'+(l.relId?'<button class="btn sm" data-a="linkpip" data-id="'+l.id+'"'+(l.pip?' disabled':'')+' title="+1 relationship pip per combat as a Linked Support">'+(l.pip?'pip earned this combat':'+1 pip (this combat)')+'</button>':'')+
    (l.incap?'<span class="sub" style="margin:0">can\'t be swapped until a rest</span>':'<button class="btn sm dgr" data-a="linkdel" data-id="'+l.id+'">unlink</button>')+'</div></div>';});
  h+='</div>';
- var rels=(S.rels||[]).filter(function(r){return !L.some(function(l){return l.relId===r.id;});});
+ var rels=[];/* relationships live in Foundry now: pick "Someone else…" and set the tier */
  h+='<div class="form" style="margin-top:10px"><div class="fld"><span class="lbl">Ally</span><select class="sel" id="linkRel"><option value="">— from Relationships —</option>'+rels.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+' ('+TIERS[r.tier]+')</option>';}).join("")+'<option value="_custom">Someone else…</option></select></div>'+
   '<div class="fld"><span class="lbl">Name (if someone else)</span><input type="text" id="linkName" placeholder="ally name"></div><div class="fld"><span class="lbl">Role</span><select class="sel" id="linkRole">'+LINK_ROLES.map(function(r){return '<option value="'+r[0]+'">'+(r[0]==="dodge"?"Dodge (Melissa only)":r[1])+'</option>';}).join("")+'</select></div>'+
   '<button class="btn" data-a="linkadd"'+(act>=lim?' disabled title="At the Linked Support limit"':'')+'>Link ally</button></div>';
@@ -1987,8 +1987,7 @@ function panes0(){var T=C.tabs||{};PANES=[{id:"turn",n:"Turn",g:"Table",c:"var(-
  if(T.battalions!==false)PANES.push({id:"bats",n:"Battalions",g:"Gear",c:"#d8434f",eb:"Battalions & Gambits",bl:"Real people, trained with real gold. Deploy one for its bonus, fire its gambit, and watch its Endurance."});
  if(T.companions)PANES.push({id:"comps",n:"Companions",g:"Gear",c:"#5fd2c0",eb:"Bonded",bl:"Mounts, familiars and bonded monsters. Their attacks appear in the damage calculator."});
  if(T.school!==false)PANES.push({id:"school",n:"School",g:"Life",c:"#d9b154",eb:"The academy",bl:"Servants, class grades and skills, clubs, and abilities still being learned."});
- PANES.push({id:"rels",n:"Relationships",g:"Life",c:"#5fd2c0",eb:"Support thresholds",bl:"Pips build toward the next Support Conversation. The conversation raises the tier, not the pips."},
-  {id:"rules",n:"Rules",g:"Reference",c:"#8c6e70",eb:"Quick reference",bl:"The patch rules the trackers enforce."});}
+ PANES.push({id:"rules",n:"Rules",g:"Reference",c:"#8c6e70",eb:"Quick reference",bl:"The patch rules the trackers enforce."});}
 function renderRail(){var h='<div class="rail-brand"><div class="eb">'+esc(C.epithet||"")+'</div><div class="nm">'+esc(C.name||"Character")+'</div><div class="lv" id="railLv"></div></div>'+
  '<div class="rail-search" data-a="pal" role="button" tabindex="0">Search the sheet<span class="kbd">Ctrl K</span></div><div class="rail-nav">';
  var g="";PANES.forEach(function(p){if(p.g!==g){g=p.g;h+='<div class="rail-grp">'+esc(g)+'</div>';}
@@ -2704,7 +2703,7 @@ function renderAll(){var d0=compute();(C.resources||[]).forEach(function(r){if(r
  if(S.hp.cur<0)S.hp.cur=d.hpMax;if((C.tl!==false)&&S.tl.cur<0)S.tl.cur=d.tlMax;if((C.tl!==false)&&S.tl.lastMax!=null&&d.tlMax>S.tl.lastMax&&num(S.tl.cur)>=S.tl.lastMax)S.tl.cur=d.tlMax;S.tl.lastMax=d.tlMax;d=compute();
  if(d.hpStatCut>0&&num(S.hp.cur)>d.hpCeil)S.hp.cur=d.hpCeil;
  var fk=focusKey();
- [["bar",renderBar],["turn",renderTurn],["char",renderChar],["kit",renderKit],["kitpanes",renderKitPanes],["school",renderSchool],["comps",renderComps],["spells",renderSpells],["bats",renderBats],["equip",renderEquip],["storage",renderStorage],["rels",renderRels],["rules",renderRules],["party",renderParty],["notes",renderNotesPane],["tree",function(d){if(!document.getElementById("trcss")){var st=document.createElement("style");st.id="trcss";st.textContent=TREE_CSS;document.head.appendChild(st);}renderTree(d);}]].forEach(function(p){try{p[1](d);}catch(e){if(window.console)console.error("render "+p[0],e);}});
+ [["bar",renderBar],["turn",renderTurn],["char",renderChar],["kit",renderKit],["kitpanes",renderKitPanes],["school",renderSchool],["comps",renderComps],["spells",renderSpells],["bats",renderBats],["equip",renderEquip],["storage",renderStorage],["rules",renderRules],["party",renderParty],["notes",renderNotesPane],["tree",function(d){if(!document.getElementById("trcss")){var st=document.createElement("style");st.id="trcss";st.textContent=TREE_CSS;document.head.appendChild(st);}renderTree(d);}]].forEach(function(p){try{p[1](d);}catch(e){if(window.console)console.error("render "+p[0],e);}});
  try{packAutoSeal();}catch(e){}
  try{renderStatusModal(d);}catch(e){if(window.console)console.error("render status",e);}
  if(C.hooks&&C.hooks.render)try{C.hooks.render(api,d);}catch(e){if(window.console)console.error(e);}
@@ -3085,7 +3084,7 @@ function renderRules(d){renderRules0(d);var b=$("body-rules");if(!b)return;var h
  MORALE.forEach(function(m,i){h+='<tr'+(i===moraleTier(S.mor.cur)?' class="hl"':'')+'><td style="color:'+m.c+'">'+m.n+'</td><td class="n">'+m.lo+(m.hi>m.lo?'–'+m.hi:'')+'</td><td>'+m.fx+'</td></tr>';});
  h+='</table><p class="note">The "−" and "−30" buttons are drains from other creatures: capped at 30 a round and at one tier below where the round started. "self" costs ignore both. If morale did not change during a round, end turn drifts it 10 toward 100.</p></section>';b.insertAdjacentHTML("afterbegin",h);}
 function panes(){panesU();var k=0;for(;k<PANES.length;k++)if(PANES[k].id==="kit")break;
- PANES.splice(k+1,0,{id:"tree",n:"Upgrades",g:"Abilities",c:"#d9b154",eb:"Upgrade tree",bl:"Spend the points the DM gives after each battle. Taking a rung locks the other build's node on that rung. Equipment upgrades spend their material."});}
+ PANES.splice(k+1,0,{id:"tree",n:"Upgrades",g:"Abilities",c:"#d9b154",eb:"Upgrade tree",bl:"Equipment upgrades spend their material. Character upgrades are spent in Foundry; copy the ranks here so the sheet matches."});}
 function panesU(){panes0();var i=0;for(;i<PANES.length;i++)if(PANES[i].id==="char")break;
  PANES.forEach(function(p){if(p.id==="turn")p.bl="Only what matters on your turn: action economy, reactions, resources, damage modifiers, the damage calculator and your pinned abilities.";if(p.id==="kit"){p.eb="Every ability, like the doc";p.bl="Search, or filter by type (attack, reaction…) and source (transformation, class, feat, origin). Star an ability to pin it to the Turn tab.";}});
  PANES.splice(i+1,0,{id:"party",n:"Party",g:"Table",c:"#5fd2c0",eb:"Linked Supports & the Pack",bl:"Who you're linked with this fight, and the shared Pack and trading."},
@@ -3511,19 +3510,23 @@ function trTreeHtml(t,d){var o=trVizOpts(t,d),own=o.own,sel=o.sel,n=sel&&sel.ind
  return '<section class="trw" id="tr-'+esc(t.id)+'"><h2>'+esc(t.name)+' <span class="sub2">'+sub+'</span></h2>'+(t.desc?'<p class="sub">'+esc(t.desc)+'</p>':'')+
   '<div class="tvwrap"><div class="card tvcard">'+viz+'</div><aside class="tvdet">'+det+'</aside></div></section>';}
 function trMats(){var T=trS(),cs=[];trMine().forEach(function(t){if(t.kind!=="equip")return;[t.cur].concat(t.nodes.map(function(n){return n.cur;})).forEach(function(c){if(c&&cs.indexOf(c)<0)cs.push(c);});});Object.keys(T.mat).forEach(function(c){if(cs.indexOf(c)<0)cs.push(c);});return cs;}
-function renderTree(d){var b=$("body-tree"),btn=document.querySelector('.rail-btn[data-id="tree"]'),mine=trMine();
- var noCh=C.charTree===false;if(btn)btn.style.display=(mine.length||!noCh)?"":"none";if(!b)return;var T=trS();
- if(noCh&&!mine.length){b.innerHTML='<div class="empty">No equipment upgrade tree has been published for '+esc(C.name||"this character")+' yet.</div>';return;}
- var ch=trCharTrees(),left=trPtsLeft(),h='<section id="trhead"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">';
- if(ch.length||(!mine.length&&!noCh))h+='<div class="row"><span class="cz" style="font-size:30px">'+left+'</span><span class="sl">points to spend · '+trEarned(d)+' earned (starting '+trStart()+' + battles) · '+trPtsSpent()+' spent</span>'+(TRDM?'<button class="btn sm" data-a="trpts" data-n="-1" title="DM correction">−</button><button class="btn sm" data-a="trpts" data-n="1" title="DM correction">+</button>':'')+'</div>';
- var ms=trMats();if(ms.length)h+='<div class="row">'+ms.map(function(c){return '<span class="lbl" style="margin:0">'+esc(c)+'</span><span class="cz" style="font-size:20px">'+num(T.mat[c])+'</span>'+(TRDM?'<button class="btn sm" data-a="trmat" data-id="'+esc(c)+'" data-n="-1">−</button><button class="btn sm" data-a="trmat" data-id="'+esc(c)+'" data-n="1">+</button>':'');}).join("")+'</div>';
- h+='<div class="row"><button class="btn sm'+(TRDM?' pri':'')+'" data-a="trdm" title="Taken upgrades are locked. The DM unlocks changes with the DM passphrase.">'+(TRDM?'DM mode on · lock again':'🔒 DM: change upgrades')+'</button></div>';
- if(ch.length&&TRDM){var rq=S.ui.trRespec,dr=trDraught();h+='<div class="row">'+(rq?'<button class="btn sm dgr" data-a="trrespec" data-n="2">Confirm: refund every point'+(dr?' · uses '+esc(dr.name):' · no draught on hand (DM approved)')+'</button><button class="btn sm" data-a="trrespec" data-n="0">Cancel</button>':'<button class="btn sm" data-a="trrespec" data-n="1" title="A Lesser Draught of Regression refunds every point in the upgrade tree. Class and stats stay.">Respec (Lesser Draught of Regression)</button>')+'</div>';}
- h+='</div><p class="sub" style="margin:8px 0 0">Points come from the DM after each battle this character fights in. <b>Taken upgrades are locked</b>: only the DM can refund or change them. Taking a rung locks the other build\'s node on that rung. Deeper rungs need a level, points in '+esc(ch.length?ch[0].cols[0].name:"Overall")+', and a pick on the rung before (either build).</p></div></section>';
- if(!mine.length)h+='<div class="empty">No upgrade tree has been published for '+esc(C.name||"this character")+' yet. Points still count and are waiting here.</div>';
+function renderTree(d){var b=$("body-tree"),btn=document.querySelector('.rail-btn[data-id="tree"]'),all=trMine(),mine=all.filter(function(t){return t.kind!=="char";}),chT=all.filter(function(t){return t.kind==="char";});
+ if(btn)btn.style.display=all.length?"":"none";if(!b)return;var T=trS();
+ if(!all.length){b.innerHTML='<div class="empty">No equipment upgrade tree has been published for '+esc(C.name||"this character")+' yet.</div>';return;}
+ var h='';
+ if(mine.length){h+='<section id="trhead"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">';
+  var ms=trMats();if(ms.length)h+='<div class="row">'+ms.map(function(c){return '<span class="lbl" style="margin:0">'+esc(c)+'</span><span class="cz" style="font-size:20px">'+num(T.mat[c])+'</span>'+(TRDM?'<button class="btn sm" data-a="trmat" data-id="'+esc(c)+'" data-n="-1">−</button><button class="btn sm" data-a="trmat" data-id="'+esc(c)+'" data-n="1">+</button>':'');}).join("")+'</div>';
+  h+='<div class="row"><button class="btn sm'+(TRDM?' pri':'')+'" data-a="trdm" title="Taken upgrades are locked. The DM unlocks changes with the DM passphrase.">'+(TRDM?'DM mode on · lock again':'🔒 DM: change upgrades')+'</button></div>';
+  h+='</div><p class="sub" style="margin:8px 0 0">Equipment upgrades spend their material. <b>Taken upgrades are locked</b>: only the DM can refund or change them.</p></div></section>';}
+ chT.forEach(function(t){h+=trFoundryRanksHtml(t);});
  mine.forEach(function(t){h+=trTreeHtml(t,d);});
- if(T.log.length)h+='<section><h2>Upgrade log</h2><div class="card">'+T.log.slice(-12).reverse().map(function(x){return '<div class="sub" style="margin:2px 0">'+esc(x)+'</div>';}).join("")+'</div></section>';
+ if(mine.length&&T.log.length)h+='<section><h2>Upgrade log</h2><div class="card">'+T.log.slice(-12).reverse().map(function(x){return '<div class="sub" style="margin:2px 0">'+esc(x)+'</div>';}).join("")+'</div></section>';
  b.innerHTML=h;}
+/* Character upgrade trees moved to Foundry (Talents). The sheet only mirrors the ranks so kit mechanics and flat bonuses still apply. */
+function trFoundryRanksHtml(t){var own=trOwn(t),cols={};(t.cols||[]).forEach(function(c){cols[c.id]=c.name;});
+ var rows=t.nodes.filter(function(n){return !n.hidden;}).map(function(n){var rk=trRank(own,n.id),mx=Math.max(1,trNum(n.ranks,1)),o="";for(var i=0;i<=mx;i++)o+='<option value="'+i+'"'+(i===rk?' selected':'')+'>'+(i?i+' / '+mx:'—')+'</option>';
+  return '<tr><td>'+esc(n.n||"Upgrade")+'</td><td class="sub">'+esc(cols[n.col]||"")+(n.rung?' · rung '+n.rung:'')+'</td><td class="n"><select class="sel" data-b="tree.own.'+esc(t.id)+'.'+esc(n.id)+'">'+o+'</select></td></tr>';}).join("");
+ return '<section><h2>'+esc(t.name)+' <span class="sub2">character upgrades are spent in Foundry</span></h2><div class="card"><p class="sub" style="margin:0 0 8px">Spend upgrade points in Foundry (the Talents tree on the character). Copy the ranks you own here so this sheet\'s numbers and abilities match.</p><table><tr><th>Upgrade</th><th>Where</th><th class="n">Rank</th></tr>'+rows+'</table></div></section>';}
 function trDraught(){return (S.items||[]).filter(function(it){return /regression/i.test(it.name||"")&&!/greater|full/i.test(it.name||"")&&num(it.qty,1)>0;})[0]||null;}
 function trAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("data-n"));
  switch(a){
