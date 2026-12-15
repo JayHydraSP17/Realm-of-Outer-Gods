@@ -45,7 +45,7 @@ main{min-width:0;padding:0 22px 40px;}
   .shell{grid-template-columns:1fr;}
   #rail{position:sticky;top:0;z-index:40;height:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-right:none;border-bottom:1px solid var(--line);}
   .rail-name,.rail-ep,.rail-foot,.tab span{display:none;}
-  .tab{flex:0 0 auto;width:auto;padding:6px 12px;margin:0;}
+  .tab{flex:0 0 auto;width:auto;padding:6px 12px;margin:0;}.tab b{white-space:nowrap;}
   main{padding:0 12px 40px;}
 }
 
@@ -66,7 +66,11 @@ main{min-width:0;padding:0 22px 40px;}
 .round{font-family:'Cinzel',serif;font-size:14px;letter-spacing:.12em;color:var(--ac);margin-right:4px;}
 .split{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:20px;padding:3px 4px 3px 12px;background:#0b1720;}
 .split b{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#fff;font-weight:500;}
-.mini{display:none;}
+.minirow{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 8px;}.minirow b{color:#fff;font-weight:500;}
+.hpbar .mk{position:absolute;top:-2px;bottom:-2px;width:2px;background:#ffffff66;}
+.vt .ctl .num.big{width:68px;font-size:20px;}
+#bar .vt{flex:1 1 170px;min-width:0;}#bar .vt.hp{flex:1.3 1 240px;}
+#bar .vt .btn.sm{padding:2px 7px;}#bar .vt .num.w44{width:44px;padding:3px 4px;}
 
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#0f1f2b;border:1px solid var(--line2);color:var(--paper);border-radius:9px;padding:6px 12px;cursor:pointer;font-size:14.5px;line-height:1.2;transition:.12s;white-space:nowrap;}
@@ -888,7 +892,7 @@ var WEN_ADD={dex:6,str:5,con:10};
 function defaults(){
  var s={schema:5,seq:500,split:"sifu",stats:clone(C.stats),pb:C.pb||8,
   skills:{},skillMisc:clone(C.skillMisc||{}),initMisc:C.initMisc||0,speed:C.speed||60,
-  hp:{cur:-1,temp:0,lastMax:0},death:{s:0,f:0},exh:0,sit:{ac:0,speed:0},
+  hp:{cur:-1,temp:0,lastMax:0},death:{s:0,f:0},exh:0,sit:{ac:0,speed:0,adr:0},
   res:{},stance:"tide",phase:"",phaseRounds:0,eq:{mode:"base",reflect:"",rotate:[]},
   combo:{v:0,miss:0,last:"",lastT:"",streak:0,inf:{},beat:false,beatMiss:0,turnHit:false,saveUsed:false,armSwitch:false},
   pend:{},reso:{tide:false,wendigo:false,shaman:false,on:false,keepUsed:false},
@@ -985,7 +989,7 @@ function compute(){
  d.kosGround=!!(S.kos.mounted&&!S.kos.air);if(d.kosGround)d.speed=Math.floor(d.speed/2/5)*5;
  if(st.spdSet!=null)d.speed=Math.min(d.speed,st.spdSet);if(st.spdHalf)d.speed=Math.floor(d.speed/2);
  if(S.exh>=5||st.spd0)d.speed=0;else if(S.exh>=2)d.speed=Math.floor(d.speed/2);
- d.deflect=10+d.mod.dex+d.sifu;
+ d.deflect=10+d.mod.dex+d.sifu;d.adr=Math.max(0,num(S.sit.adr));
  var hp=num(S.hp.cur);d.hpPct=d.hpMax?hp/d.hpMax:1;d.eop=Math.min(5,Math.floor(Math.max(0,(1-d.hpPct))*100/20+1e-9));
  d.fatalOk=d.hpPct<=0.30||S.flags.drown;d.low25=d.hpPct<0.25;
  var v=S.combo.v;d.chain=(v>=10?1:0)+(v>=20?2:0);
@@ -1059,6 +1063,7 @@ function killTarget(t){if(t.down)return;t.down=true;S.flags.killReady=true;
 function takeDamage(n,how){var d=compute();n=Math.max(0,Math.floor(num(n)));var orig=n,parts=[];
  if(how==="deflect"){var r=Math.min(n,d.deflect);n-=r;parts.push(r+" deflected");}
  if(how==="half"){var h=n-Math.floor(n/2);n=Math.floor(n/2);parts.push(h+" resisted");}
+ if(how!=="self"&&d.adr&&n>0){var ad=Math.min(n,d.adr);n-=ad;parts.push(ad+" ADR");}
  if(num(S.hp.temp)>0&&n>0){var b=Math.min(num(S.hp.temp),n);S.hp.temp=num(S.hp.temp)-b;n-=b;parts.push(b+" temp");}
  if(n>0){S.hp.cur=Math.max(0,num(S.hp.cur)-n);parts.push(n+" health");}
  logline("Took "+orig+(parts.length?": "+parts.join(", "):""));
@@ -2147,22 +2152,42 @@ function renderRail(d){var h='<div class="rail-name">Aysu Harika</div><div class
   h+='<button class="tab'+(S.ui.tab===t[0]?' on':'')+'" style="--tc:'+t[3]+'"'+A_("tab",{id:t[0]})+'><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(bd?'<span class="bd">'+esc(bd)+'</span>':'')+'</button>';});
  h+='<div class="rail-foot">Nameless God rulings<br>Saves to this device<br>Max dice on every roll</div>';
  $("rail").innerHTML=h;}
-function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),v=S.combo.v,c=comboColor(v),stn=STANCE[S.stance],h='<div class="bar-row">';
- h+='<div class="vt hp"><div class="h"><span>Hit points</span><span>AC '+d.ac+' · speed '+d.speed+'</span></div><div class="v">'+hp+' <small>/ '+d.hpMax+(tmp?' · +'+tmp+' temp':'')+'</small></div>'+
-  '<div class="hpbar"><i style="width:'+clamp(hp/d.hpMax*100,0,100)+'%"></i></div><div class="ctl"><input class="num w80" type="number" id="hpIn" placeholder="amount" aria-label="HP amount">'+
-  btn("Hit","dmghp",{},"sm dgr","Take damage (temp first)")+btn("Deflect","dmghp",{k:"deflect"},"sm","Deflect Attacks: −"+d.deflect)+btn("Heal","healhp",{},"sm","Wendigo Strain halves above ½ HP, doubles below")+btn("Temp","temphp",{},"sm","Temp HP: the higher value stays")+(d.sifu>=21?btn("Hua Jin","sfhua",{},"sm","Reaction: release "+num(S.sf.hua)+" Coils to soak "+num(S.sf.hua)*d.mod.wis):"")+'</div></div>';
- h+='<div class="vt"><div class="h"><span>Ki</span><span>max '+d.kiMax+'</span></div><div class="v">'+resVal("ki")+'</div><div class="ctl">'+btn("−1","res",{id:"ki",n:-1},"sm")+btn("−5","res",{id:"ki",n:-5},"sm")+btn("+1","res",{id:"ki",n:1},"sm")+'</div></div>';
- h+='<div class="vt"><div class="h"><span>Combo</span><span>'+(tierOf(v)?"tier "+tierOf(v)[0]:"")+'</span></div><div class="v" style="color:'+c+'">'+v+'</div><div class="meter" style="margin:3px 0 0"><i style="width:'+v+'%;background:linear-gradient(90deg,#163a46,'+c+')"></i></div><div class="ctl">'+btn("−","combo",{n:-1},"sm")+btn("+","combo",{n:1},"sm")+btn("Miss","cmiss",{},"sm")+'</div></div>';
- h+='<div class="vt"><div class="h"><span>Coils</span><span>Sifu '+d.sifu+'</span></div><div class="v" style="color:var(--silk)">'+resVal("coil")+' <small>/ '+d.coilMax+'</small></div><div class="ctl">'+btn("+1","sfcoil",{n:1},"sm")+btn("−1","sfcoil",{n:-1},"sm")+(S.sf.empty?'<span class="tag" style="color:var(--silk)">Empty</span>':'')+'</div></div>';
- h+='<div class="vt"><div class="h"><span>Wild Shape</span><span>Nemeton '+d.nem+'</span></div><div class="v" style="color:var(--grove)">'+resVal("wild")+' <small>/ '+d.wildMax+'</small></div><div class="ctl">'+btn("−1","res",{id:"wild",n:-1},"sm")+btn("+1","res",{id:"wild",n:1},"sm")+'</div></div>';
- h+='</div><div class="turnrow"><span class="round">ROUND '+S.round+(S.turnOn?' · YOUR TURN':'')+'</span>'+
+function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.hpMax*100:0,v=S.combo.v,c=comboColor(v),tr=tierOf(v),nx=nextTier(v),stn=STANCE[S.stance],ki=resVal("ki"),fr=resVal("fr"),h='';
+ if(S.ui.fold){h+='<div class="minirow">HP <b>'+hp+'</b>/'+d.hpMax+(tmp?' +'+tmp:'')+' · Ki <b>'+ki+'</b> · Frust <b>'+fr+'</b> · Combo <b style="color:'+c+'">'+v+'</b> · Coils <b style="color:var(--silk)">'+resVal("coil")+'</b> · AC <b>'+d.ac+'</b> · Speed <b>'+d.speed+'</b>'+(d.adr?' · ADR <b>'+d.adr+'</b>':'')+' · '+esc(stn.name)+((S.status||[]).length?' · <span style="color:#ff8f9a">'+esc(S.status.map(function(x){return x.n+(num(x.stacks,1)>1?" ×"+x.stacks:"");}).join(", "))+'</span>':'')+'</div>';}
+ else{
+ h+='<div class="bar-row">';
+ /* hit points */
+ h+='<div class="vt hp"><div class="h"><span style="color:#ff8f9a">Hit points</span><span>'+(d.eop?'<span class="tag blood" title="Edge of Pain">+'+25*d.eop+'% dmg</span> ':'')+(d.fatalOk&&resVal("fatal")>0?'<span class="tag gold" title="At or below 30% HP">Fatal Blow</span>':'')+'</span></div>'+
+  '<div class="ctl" style="margin-top:2px">'+btn("−10","hpadj",{n:-10},"sm")+'<input class="num big" type="number" data-b="hp.cur" value="'+hp+'" aria-label="Current HP"><span class="sub" style="margin:0">/ '+d.hpMax+'</span>'+btn("+10","hpadj",{n:10},"sm")+btn("↻","hpfull",{},"sm","Full HP")+'</div>'+
+  '<div class="hpbar"><i style="width:'+clamp(hpP,0,100)+'%"></i><span class="mk" style="left:25%"></span><span class="mk" style="left:30%"></span><span class="mk" style="left:50%"></span></div>'+
+  '<div class="ctl"><input class="num w80" type="number" id="hpIn" placeholder="amount" aria-label="HP amount">'+btn("Hit","dmghp",{},"sm dgr","Take damage: ADR first, then temp HP")+btn("Deflect −"+d.deflect,"dmghp",{k:"deflect"},"sm","Deflect Attacks")+btn("½","dmghp",{k:"half"},"sm","Resisted: halve it")+btn("Heal","healhp",{},"sm")+(d.sifu>=21?btn("Hua Jin","sfhua",{},"sm","Reaction: "+num(S.sf.hua)+" Coils soak "+num(S.sf.hua)*d.mod.wis):"")+'</div>'+
+  '<div class="sub">temp <input class="num w44" type="number" data-b="hp.temp" value="'+tmp+'"> (higher kept) · heals '+(S.stance==="wendigo"?'<span class="amber">blocked (Scourge)</span>':hp>d.hpMax/2?'×½ (Strain)':'×2 (Strain)')+(S.sf.empty?' · <span style="color:var(--silk)">Empty: resist all</span>':'')+'</div></div>';
+ /* ki + frustration */
+ h+='<div class="vt"><div class="h"><span style="color:var(--turq)">Ki</span><span>'+btn("↻","resfull",{id:"ki"},"sm ghost","Refill")+'</span></div>'+
+  '<div class="ctl">'+btn("−3","res",{id:"ki",n:-3},"sm")+btn("−","res",{id:"ki",n:-1},"sm")+'<input class="num big" type="number" data-res="ki" value="'+ki+'" aria-label="Ki"><span class="sub" style="margin:0">/ '+d.kiMax+'</span>'+btn("+","res",{id:"ki",n:1},"sm")+'</div>'+
+  '<div class="meter"><i style="width:'+clamp(ki/Math.max(1,d.kiMax)*100,0,100)+'%;background:var(--turq)"></i><span class="mk" style="left:50%"></span></div>'+
+  '<div class="ctl"><span class="sub" style="margin:0;color:var(--copper)">FRUSTRATION '+fr+'/'+d.pb+'</span><div class="pips">'+pips("fr",d.pb,"var(--copper)")+'</div></div></div>';
+ /* ripping rapids */
+ h+='<div class="vt"><div class="h"><span>Ripping Rapids'+(S.combo.beat?' <span class="tag blood">Beatdown</span>':'')+'</span><b class="cz" style="font-size:20px;color:'+c+'">'+v+'</b></div>'+
+  '<div class="meter" style="height:10px"><i style="width:'+v+'%;background:linear-gradient(90deg,#163a46,'+c+')"></i>'+(C.thresholds||[]).map(function(t){return '<span class="mk" style="left:'+t[0]+'%"></span>';}).join("")+'</div>'+
+  '<div class="ctl">'+btn("hit +1","combo",{n:1},"sm","Same weapon as the last hit")+btn("switch +3","combo",{n:3},"sm","A different weapon")+btn("miss "+S.combo.miss+"/3","cmiss",{},"sm dgr")+btn("−1","combo",{n:-1},"sm")+btn("↺","comboreset",{},"sm","Reset")+'</div>'+
+  '<div class="sub" style="color:'+c+'">'+(tr?tr[0]+' · '+esc(tr[1].split(".")[0]):'Building the wave')+(nx?' <span style="color:var(--dimmer)">· next '+nx[0]+'</span>':'')+'</div></div>';
+ /* defense */
+ h+='<div class="vt" style="border-color:'+stn.color+'66"><div class="h"><span style="color:'+stn.color+'">'+esc(stn.name)+(S.stance==="praxis"?' · '+S.st.praxis+' rnd':'')+'</span><span>'+(S.phase?esc(phaseDef(S.phase).n):'')+'</span></div>'+
+  '<div class="ctl" style="gap:12px;align-items:baseline"><span><span class="sub" style="margin:0">AC </span><b class="cz" style="font-size:24px;color:#fff" title="'+esc(d.acBits)+'">'+d.ac+'</b></span><span><span class="sub" style="margin:0">Speed </span><b class="cz" style="font-size:19px;color:#fff">'+d.speed+'</b></span><span><span class="sub" style="margin:0">ADR </span><b class="cz" style="font-size:19px;color:#fff">'+d.adr+'</b></span><span><span class="sub" style="margin:0">Init </span><b class="cz" style="font-size:19px;color:#fff">'+sgn(d.init)+'</b></span></div>'+
+  '<div class="sub">DC '+d.dc+' · PB '+sgn(d.pb)+' · atk '+sgn(d.atk)+(S.reso.on?' · <span style="color:var(--ac)">Resonant</span>':'')+(d.strain?' · <span class="amber">Strain −'+d.strain+'</span>':'')+(d.kosGround?' · <span class="amber">KÖS grounded: ½ speed</span>':'')+'</div>'+
+  '<div class="ctl"><span class="sub" style="margin:0">±AC</span><input class="num w44" type="number" data-b="sit.ac" value="'+num(S.sit.ac)+'"><span class="sub" style="margin:0">±ft</span><input class="num w44" type="number" data-b="sit.speed" value="'+num(S.sit.speed)+'"><span class="sub" style="margin:0">ADR</span><input class="num w44" type="number" data-b="sit.adr" value="'+num(S.sit.adr)+'" title="Flat damage reduction per hit, taken off before temp HP"></div></div>';
+ /* prestige pools */
+ h+='<div class="vt"><div class="h"><span style="color:var(--silk)">Coils · Sifu '+d.sifu+'</span><span style="color:var(--grove)">Nemeton '+d.nem+'</span></div>'+
+  '<div class="ctl">'+btn("−","sfcoil",{n:-1},"sm")+'<b class="cz" style="font-size:22px;color:var(--silk)">'+resVal("coil")+'</b><span class="sub" style="margin:0">/ '+d.coilMax+'</span>'+btn("+","sfcoil",{n:1},"sm")+(S.sf.empty?'<span class="tag" style="color:var(--silk)">Empty</span>':'')+'</div>'+
+  '<div class="ctl"><span class="sub" style="margin:0;color:var(--grove)">Wild Shape</span>'+btn("−","res",{id:"wild",n:-1},"sm")+'<b style="color:var(--grove)">'+resVal("wild")+'</b><span class="sub" style="margin:0">/ '+d.wildMax+'</span>'+btn("+","res",{id:"wild",n:1},"sm")+'<span class="sub" style="margin:0 0 0 6px;color:var(--kos)">Swell <b style="color:#fff">'+resVal("swell")+'</b></span></div>'+
+  '<div class="sub">'+(S.nem.season?'<span style="color:'+SS[S.nem.season].c+'">'+SS[S.nem.season].ch+' '+SS[S.nem.season].n+'</span> · ':'')+((S.moon.layers.length||S.moon.age)?'<span style="color:var(--moon)">'+AGES[S.moon.age]+' moon</span> · ':'')+'Members '+membersOn()+'</div></div>';
+ h+='</div>';
+ h+=renderStatusRow(d);}
+ h+='<div class="turnrow"><span class="round">ROUND '+S.round+(S.turnOn?' · YOUR TURN':'')+'</span>'+
   btn("Start turn","turnstart",{},S.turnOn?"sm":"sm pri","The year turns, the moon wanes, Ki and healing at the start of your turn")+btn("End turn","endturn",{},S.turnOn?"sm pri":"sm","Effects tick, once-per-turn uses reset, Cavitation lands")+btn("End round","endround",{},"sm","Slack check, Po settle, actions refill, round +1")+
   '<span class="split"><b>'+esc(d.splitName)+'</b>'+(S.stance==="praxis"?'':btn("Swap ⇄","swap",{},"sm","Bonus action: Sifu 30 / Nemeton 22 ⇄ Sifu 22 / Nemeton 30"))+'</span>'+
-  '<span class="chip on" style="border-color:'+stn.color+';color:#fff">'+esc(stn.name)+(S.stance==="praxis"?' · '+S.st.praxis+' rnd':'')+'</span>'+
-  (S.nem.season?'<span class="chip" style="color:'+SS[S.nem.season].c+';border-color:'+SS[S.nem.season].c+'66">'+SS[S.nem.season].ch+' '+SS[S.nem.season].n+'</span>':'')+
-  (S.moon.layers.length||S.moon.age?'<span class="chip" style="color:var(--moon)">'+AGES[S.moon.age]+' moon</span>':'')+
-  (S.phase?'<span class="chip" style="color:var(--moon)">'+esc(phaseDef(S.phase).n)+' · '+S.phaseRounds+'</span>':'')+'</div>';
- var sum=statusSummary(d.stat);if((S.status||[]).length)h+='<div class="sub" style="color:#ffe0a0">Status: '+S.status.map(function(x){return esc(x.n)+(num(x.stacks,1)>1?" ×"+x.stacks:"");}).join(", ")+(sum.length?" · "+esc(sum.join(" · ")):"")+'</div>';
+  btn(S.ui.fold?"Show trackers":"Hide trackers","fold",{},"sm ghost")+'</div>';
  $("bar").innerHTML=h;}
 function renderPending(d){var P=S.pend,h="";
  if(P.drop&&S.combo.v>0){var canFr=resVal("fr")>=1&&!S.combo.saveUsed;
@@ -2189,7 +2214,7 @@ function renderFight(d){var h='<div class="ph"><h1>Fight</h1><p>'+(S.inCombat?'R
  $("pane-fight").innerHTML=h;}
 function renderEconomy(d){var h='<div class="card"><h2>This turn <span class="sub2">tap a pip to spend or restore it</span></h2><div class="grid3">';
  d.eco.forEach(function(e){h+='<div class="stat"><div class="k">'+esc(e.n)+' · '+num((S.eco[e.id]||{}).left)+'/'+e.mx+'</div><div class="pips" style="margin-top:5px">'+ecoPips(e)+'</div>'+(e.note?'<div class="s">'+esc(e.note)+'</div>':'')+'</div>';});
- h+='</div>'+renderStatusRow(d)+'</div>';return h;}
+ h+='</div></div>';return h;}
 function renderAttack(d){var D=S.dmg,o=dmgOpts(d),src=o.src,ov=o.ov,t=o.t,srcs=dmgSources(d),h='<div class="card ac" id="atkCard"><h2>Attack <span class="sub2">max dice · every hit logs, counts and builds by itself</span></h2>';
  /* step 1: what */
  h+='<div class="step"><div class="n">1</div><div class="b"><span class="lbl">What are you hitting with?</span>';
@@ -2374,6 +2399,10 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
  case "eco":var o=S.eco[id];if(!o)return;o.left=(n<o.left)?n:n+1;break;
  case "pipres":var cur=resVal(id);resSet(id,n<cur?n:n+1);break;
  case "res":resSet(id,resVal(id)+n);break;
+ case "resfull":resSet(id,9999);break;
+ case "hpadj":S.hp.cur=clamp(num(S.hp.cur)+n,0,d.hpMax);break;
+ case "hpfull":S.hp.cur=d.hpMax;break;
+ case "fold":S.ui.fold=!S.ui.fold;break;
  /* hp */
  case "dmghp":v=num(val("hpIn"));if(!(v>0)){flash("Type an amount first");return;}takeDamage(v,k||"");if(lvOf("sifu")>=21&&k!=="self"){}break;
  case "healhp":v=num(val("hpIn"));if(!(v>0)){flash("Type an amount first");return;}heal(v,false,"Healed");break;
@@ -2443,12 +2472,13 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
 /* ===================== BINDINGS ===================== */
 function setPath(obj,path,v){var p=path.split("."),o=obj;for(var i=0;i<p.length-1;i++){if(o[p[i]]==null)o[p[i]]={};o=o[p[i]];}o[p[p.length-1]]=v;}
 function readVal(el){return el.type==="checkbox"?el.checked:el.type==="number"?num(el.value):el.value;}
-var renderT=null;function renderSoon(){clearTimeout(renderT);renderT=setTimeout(function(){var fk=document.activeElement,b=fk&&fk.getAttribute&&fk.getAttribute("data-b");renderAll();if(b){var e=document.querySelector('[data-b="'+b+'"]');if(e&&e.type!=="checkbox"){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}}},450);}
+var renderT=null;function renderSoon(){clearTimeout(renderT);renderT=setTimeout(function(){var fk=document.activeElement,b=fk&&fk.getAttribute&&(fk.getAttribute("data-b")||fk.getAttribute("data-res")),attr=fk&&fk.getAttribute&&fk.getAttribute("data-b")?"data-b":"data-res";renderAll();if(b){var e=document.querySelector('['+attr+'="'+b+'"]');if(e&&e.type!=="checkbox"){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}}},450);}
 document.addEventListener("click",function(e){var el=e.target.closest("[data-a]");if(!el||el.disabled)return;var a=el.getAttribute("data-a");if(el.tagName==="INPUT"&&el.type==="checkbox"&&a!=="kwsel")return;act(a,el);});
 document.addEventListener("input",function(e){var el=e.target;
  if(el.id==="kxQ"){S.ui.kitQ=el.value;kxFilter();save();return;}
  if(el.id==="stQ"){S.ui.stQ=el.value;var sl=$("stList");if(sl)sl.innerHTML=stListHtml();return;}
  if(el.hasAttribute("data-st")){var sx=stById(el.getAttribute("data-st")),sf=el.getAttribute("data-f");if(!sx||!sf)return;var sv=readVal(el);if(el.type==="number"&&el.value==="")sv=null;setPath(sx,sf,sv);save();renderStatusSoon();return;}
+ if(el.hasAttribute("data-res")){resSet(el.getAttribute("data-res"),num(el.value));save();renderSoon();return;}
  if(el.hasAttribute("data-b")){setPath(S,el.getAttribute("data-b"),readVal(el));save();if(el.type==="checkbox"){renderAll();}else renderSoon();}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="tN"){act("tadd",e.target);}
  if(e.key==="Enter"&&e.target&&e.target.id==="hpIn"){act("dmghp",e.target);}});

@@ -51,11 +51,14 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
   - **Kit:** every ability as one searchable document, filterable by type and source.
   - **Character:** stats, the Equinox stat swaps, skills, defenses, rests, export and import, notes.
   - **How to use:** a plain-language guide.
-- **The top bar is always visible.** It shows:
-  - HP, with Hit, Deflect, Heal, Temp and Hua Jin buttons.
-  - Ki, Combo, Coils and Wild Shape.
-  - Start turn / End turn / End round.
-  - The level split with its Swap button, plus the current stance, season, moon and lunar phase.
+- **The top trackers are the original layout** (restored after feedback):
+  - **Hit points:** editable current HP, ±10, full, temp HP, Hit / Deflect / ½ / Heal / Hua Jin, Edge of Pain and Fatal Blow flags, and the Wendigo Strain heal note.
+  - **Ki** with **Frustration** pips.
+  - **Ripping Rapids:** hit +1, switch +3, miss, the current tier and the next tier.
+  - **Defense** in the stance's colour: **AC, Speed, ADR, Initiative**, DC, PB and attack, with ±AC, ±speed and **ADR** boxes. ADR comes off each hit before temp HP. Nameless God rulings give Aysu no armor ADR, so it starts at 0; enter one if the DM gives you a flat reduction.
+  - **Coils · Wild Shape · Swell**, plus the current season, moon and Members.
+  - **Status row:** active statuses, what they change, and + status.
+  - Start turn / End turn / End round, the level split with **Swap ⇄**, and **Hide trackers** (collapses the trackers to a one-line summary).
 - **The attack builder works in steps.** Pick what you hit with (big buttons showing max damage) → who → Sifu options on limb strikes (Phase, Fa Jin, Touch of the Long Death) → toggles → **Hit** or **Miss**. Automatic modifiers are listed and can be switched off.
 - **What happens on a hit, by itself:**
   - The Ripping Rapids combo, Erosion, Coils, the Phase chain and Great Circulation.
