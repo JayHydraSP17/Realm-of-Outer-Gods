@@ -236,6 +236,7 @@ details.kc summary{cursor:pointer;}.kn{font-family:'Cinzel',serif;color:#fff;mar
   <section class="pane" id="pane-fight"></section>
   <section class="pane" id="pane-sifu" hidden></section>
   <section class="pane" id="pane-nem" hidden></section>
+  <section class="pane" id="pane-rah" hidden></section>
   <section class="pane" id="pane-kos" hidden></section>
   <section class="pane" id="pane-kit" hidden></section>
   <section class="pane" id="pane-char" hidden></section>
@@ -254,7 +255,7 @@ window.CHAR={
  classes:[{id:"sifu",name:"Monk · Way of the Long Death → Sifu · Gate of the Long Dusk",short:"Sifu",die:10},
   {id:"nem",name:"Druid · Circle of the Moon → Nemeton · Aesa Éscai Ring",short:"Nemeton",die:10}],
  /* Level split: he cycles between these as a bonus action. Praxis gives 30 in both. */
- splits:{sifu:{sifu:30,nem:22,n:"Sifu 30 · Nemeton 22"},nemeton:{sifu:22,nem:30,n:"Sifu 22 · Nemeton 30"},praxis:{sifu:30,nem:30,n:"Sifu 30 · Nemeton 30 (Praxis)"}},
+ splits:{sifu:{sifu:30,nem:22,n:"Sifu 30 · Nemeton 22"},nemeton:{sifu:22,nem:30,n:"Sifu 22 · Nemeton 30"},praxis:{sifu:30,nem:30,n:"Sifu 30 · Nemeton 30 (Rahmet)"}},
  /* Sifu table (levels 21–30): Ki, Coil max, Limb dice. DM ruling: limb dice start from Aysu's old +5 and the Martial Arts Die Increase adds +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30). */
  sifuTable:{21:[52,10,5],22:[54,12,6],23:[56,14,6],24:[58,16,6],25:[60,18,7],26:[62,20,7],27:[64,22,7],28:[66,25,8],29:[68,28,8],30:[75,30,8]},
  /* Nemeton table: Wild Shape uses, Grove radius, Members */
@@ -288,7 +289,7 @@ window.CHAR={
   {id:"tempo",name:"Tempo",max:"pb",rest:"short",color:"#5fd2c0",note:"PB · Deflect and Feints · short rest (Nameless God uses Tempo)"},
   {id:"equinox",name:"Lunar Phases · Equinox",max:"wisMod",rest:"long",note:"uses = WIS mod"},
   {id:"echo",name:"Echo of the Hunter",max:"pb",rest:"long",note:"uses = PB"},
-  {id:"praxis",name:"Pilgrim's Praxis",max:1,rest:"long",note:"28 Ki activation · or Combo 40"},
+  {id:"praxis",name:"Pilgrim's Praxis · Rahmet",max:1,rest:"long",note:"24 Ki activation · or free at Combo 40"},
   {id:"wild",name:"Wild Shape",max:"wildMax",rest:"short",color:"var(--grove)",note:"Nemeton table · Year, Members, shapes"},
   {id:"meta",name:"Uncanny Metabolism",max:1,rest:"long",note:"on initiative"},
   {id:"feed",name:"Wendigo Strain · Feed",max:1,rest:"long",note:"on a melee kill"},
@@ -314,7 +315,7 @@ window.CHAR={
   [25,"Hits restore 1 Ki."],
   [30,"Extra turn (immediately after the current one, does not affect initiative). Target becomes Erosion Broken: prone and bleeding when launched, the next takedown is a guaranteed crit, and they cannot use reactions or resistance traits for one round after that takedown."],
   [36,"Beatdown. +3 AC, unstoppable movement against special-and-lower enemies. Aysu attacks until he misses. Erosion applies on every hit (−3 AC each). Weapon Trait Infusions trigger freely on every hit per weapon. Bonus force damage equal to current meter. Ends if hit, after 3 misses, or by choice."],
-  [40,"Praxis Auto-Trigger. Pilgrim's Praxis: The New Moon activates automatically at no Ki cost, standard 5-round duration. The meter keeps climbing into the Overflow tiers."],
+  [40,"Praxis Auto-Trigger. Pilgrim's Praxis · Rahmet activates automatically at no Ki cost, standard 5-round duration. The meter keeps climbing into the Overflow tiers."],
   [50,"Overflow. Hits now restore 2 Ki instead of 1. Vital Damage may be used twice per round against the same target."],
   [60,"Vital Damage's floor rises to 15% (20% against Erosion Broken or Weakened). The second Vital strike on a target no longer has to wait a round."],
   [70,"At the start of each of his turns, Aysu regains Ki equal to his proficiency bonus. Ki-Infused Strikes cost 1 less Ki (min 1)."],
@@ -331,7 +332,7 @@ window.CHAR={
   {id:"tide",name:"Crashing Tide",color:"#4fb0d6",role:"Default · trident · moon & cold water"},
   {id:"wendigo",name:"Desecration",color:"#cf4763",role:"Half Wendigo · blood & curses"},
   {id:"shaman",name:"Shaman",color:"#46c9b0",role:"The Lost Brother · spirit only"},
-  {id:"praxis",name:"Pilgrim's Praxis",color:"#ecdcae",role:"The New Moon · all three"}],
+  {id:"praxis",name:"Rahmet",color:"#ecdcae",role:"Pilgrim's Praxis · the mercy that falls · all three · the Four Gates"}],
  phases:[
   {id:"new",n:"New Moon",s:"The Hidden Tide",fx:"+1 reaction. Enemies have disadvantage on Perception to detect him. Reactions render him intangible until they resolve.",eq:"Equinox (Dex): Deflect inflicts Bleed and deals trident damage."},
   {id:"first",n:"First Quarter",s:"The Ascending Flow",fx:"+1 bonus action. Ki cost for movement and stance transitions reduced by 1 (min 1). First hit after each weapon switch deals +25%.",eq:"Equinox (Str): trident gains +5 ft reach, knockback +10 ft."},
@@ -391,7 +392,7 @@ A(s,"The Edge of Pain","passive","auto in calculator",`<p>He is dangerous when h
 A(s,"Wandering Fist","reaction","Reaction",`<p>When two or more hostiles team-attack Aysu, they suffer disadvantage on the rolls. If they miss, Aysu may use a reaction to strike both, triggering <b>Winter Solstice</b> on the first hit: the target is thrown back at twice the knockback distance, and Aysu may follow at 1.8x damage and use two maneuvers in the follow-up, immune to opportunity attacks during the dash.</p>`);
 A(s,"Forgotten Text","free","3 Ki",`<p>Spend 3 Ki on any attack to make it Undodgeable, Unparryable, or Unblockable (choose one).</p>`,{pay:{ki:3}});
 A(s,"Prideful","passive","",`<p>Aysu can never be forced into an Athletics check by any source, under any circumstance. Whenever a feature, effect, creature, or environment would require him to make or contest an Athletics check, he uses <b>Acrobatics</b> instead. This is absolute.</p>`);
-A(s,"Three-Step Resonance","passive","tracked on Turn",`<p>If Aysu has used at least one ability from each of his three stances in a single encounter, he becomes <b>Resonant</b>. While Resonant: +2 to all Wisdom saves and checks; once per round, shifting stance does not reset his Combo Meter; and at the start of each of his turns he regains 1 Ki. Resonance ends at 0 HP or on a long rest. Praxis auto-grants Resonance on activation.</p>`);
+A(s,"Three-Step Resonance","passive","tracked on Turn",`<p>If Aysu has used at least one ability from each of his three stances in a single encounter, he becomes <b>Resonant</b>. While Resonant: +2 to all Wisdom saves and checks; once per round, shifting stance does not reset his Combo Meter; and at the start of each of his turns he regains 1 Ki. <b>Mastery of Death preserves it:</b> dropping to 1 HP (or 0) does not end Resonance; only a long rest or an actual death does. While Resonant your <b>Flow Rate</b> rises and the lower class of your level split counts as <b>26</b>. Rahmet grants Resonance on activation.</p>`);
 A(s,"Student of Two Masters","passive","",`<p>When Aysu observes a creature use a distinctive technique, maneuver, spell, or ability (DM's ruling), he may attempt to learn it. At the end of the encounter, he makes a Wisdom check (DC 10 plus the technique's level or tier). On success, he may emulate that technique once per long rest at half its normal effect or duration.</p>`);
 
 s=S("rapids","Ripping Rapids","tech","the combo engine · full console on the Combo tab");
@@ -525,12 +526,14 @@ A(s,"Shoulder the Burden","reaction","Dynamic Reaction · 15 ft",`<p>Take an all
 A(s,"Sutra of Communion","action","Capstone · 10 Ki · Action",`<p>For 1 minute or 5 rounds: all allies within 30 ft heal 2d8 plus Wisdom at the start of each of his turns; advantage on all Wisdom checks and saves; one ally per round may use his Dynamic Reactions. When it ends, he gains 2 Frustration and his Combo Meter is set to 15.</p>`,{pay:{ki:10},fx:{name:"Sutra of Communion",rounds:5,note:"allies within 30 ft heal 2d8+WIS each turn · ends: +2 Frustration, Combo → 15"}});
 A(s,"Wrathful Awakening","action","Action + Bonus · shift to Crashing Tide",`<p>Takedown a vulnerable enemy. Shifts back to Crashing Tide.</p>`,{to:"tide"});
 
-s=S("st-praxis","Pilgrim's Praxis · The New Moon","stances","the convergence · 28 Ki or Combo 40 · 5 rounds · 1/long rest",{stance:"praxis",color:"#ecdcae"});
-A(s,"Perfect Equilibrium","passive","",`<p>Simultaneously in Crashing Tide, Desecration, and Shaman. Every passive from each. No restrictions from any. Hunger does not accumulate. Stance-exclusive ability Ki cost halved (min 1). Three-Step Resonance is granted automatically.</p>`);
+s=S("st-praxis","Pilgrim's Praxis · Rahmet","stances","the mercy that falls · four gates, forty stations · 24 Ki or free at Combo 40 · 5 rounds · 1/long rest",{stance:"praxis",color:"#ecdcae",
+ blurb:"In Turkish, rain is called <i>rahmet</i>, mercy. When it comes down you say <i>rahmet yağıyor</i>, mercy is falling. It arrives on everyone standing in it, and nobody has ever been able to refuse it. Rahmet is the state; Dört Kapı, the Four Gates, is what runs inside it. Trackers on the Rahmet tab."});
+A(s,"Rahmet","free","24 Ki · or free at Combo 40 · 5 rounds",`<p>Enter Rahmet. <b>Moon age on entry: Gibbous</b>, three layers, and the moon does not wane while Rahmet holds.</p>`);
+A(s,"Perfect Equilibrium · the floor","passive","",`<p>While Rahmet holds:</p><ul><li><b>All three stances run at once.</b> Crashing Tide, Desecration and the Stance of the Shaman are live together, so Monstrous Claws, Grievous Gore and Malignant Maw are all available and switching costs nothing. Every passive from each, no restrictions from any. Hunger does not accumulate. Stance-exclusive ability Ki cost halved (min 1).</li><li>You count as <b>Sifu 30 and Nemeton 30</b> for every feature, table and ring.</li><li><b>Resonance</b> is granted on activation and can't be lost for the duration.</li><li><b>Flow Rate does not apply.</b></li></ul>`);
 A(s,"Stillness of the New Moon","passive","",`<p>A 60 ft radius domain. Every hostile creature has its highest ability score reduced by Aysu's Wisdom modifier. Every ally has their highest increased by the same. Adjustments propagate to all derived numbers.</p>`);
 A(s,"Balance of the Tides","passive","",`<p>Whenever an enemy or ally in the domain gains or loses HP, Aysu regains HP equal to half the amount changed.</p>`);
 A(s,"Phase Harmony","passive","",`<ul><li>Crashing Tide ability spawns an Ice Clone.</li><li>Desecration ability makes existing clones drip blood, terrain radius +5 ft, and Blood Port may target them.</li><li>Shaman ability sanctifies the terrain, healing allies 1d8 per round.</li></ul>`);
-A(s,"The Creed Made Flesh","free","Start of each turn · choose on Turn",`<ul><li><b>Ebb.</b> Enemies within 30 ft pushed 15 ft, take 2 Martial Arts dice cold plus force.</li><li><b>Flow.</b> Allies within 30 ft regain 10 HP and may move 15 ft without provoking.</li></ul>`);
+A(s,"Dört Kapı · The Four Gates","passive","each season you enter",`<p>The Year still turns in your Grove at the start of each of your turns. Every season you enter opens a Gate: the season's Node fires as normal, then the Gate adds its weather and one effect for each half of your build. The full Gates are on the Rahmet tab and in the Half Transcendence section of the Kit.</p><p><i>Retired:</i> Creed: Ebb and Creed: Flow. Ebb's push lives on in Şeriat's soft ground and the Tarikat Shockwave rider; Flow's healing lives on in Şeriat's inverted rain.</p>`);
 
 /* ===== TRAITS ===== */
 s=S("genetic","Genetic Traits","traits","what he was born as · always on, never spent");
@@ -711,8 +714,8 @@ A(s,"Cavitation","passive","end of turn",`<p>Each Kös hit and each Shockwave th
 A(s,"Ground and Sky","passive","",`<p>While mounted and touching the ground: speed halved, no Dash, disadvantage on Stealth. Airborne: none of these. You take no falling damage, falling doesn't use movement, you can fall up to 200 feet a turn at up to 45° from vertical.</p>`);
 A(s,"The Set","passive","willing allies in the arc",`<p>An ally caught in the arc takes no damage; move them up to 60 feet in any direction without provoking, ignoring terrain and barriers. They gain 3 Momentum and advantage on their first attack before the end of their next turn. Moved upward, they are airborne under their own control and take no landing damage. Still costs two attacks.</p>`);
 A(s,"Cloudbreak","bonus","Bonus · airborne · free after Launch",`<p>Each creature within 20 feet of your impact makes a DEX save: 10d12 bludgeoning + 10% of its maximum, half on a success. Create four Shockwaves. The ground within 20 feet becomes difficult terrain and standing water, where Shockwaves move at double speed. For each of the four that damages a creature, you're thrown 30 feet back into the air.</p>`);
-A(s,"The Rain","passive","first Cloudbreak of a combat",`<p>Rain for the rest of the combat: every surface counts as water for Crashing Tide, Shockwaves move at double speed, water features have no range limit. As a bonus action, ascend into the cloud and descend anywhere. Allies in the rain regain HP equal to your Swell at the start of their turns; hostile creatures take 2% of their maximum at the start of theirs, have disadvantage on Perception, and can't use fire, smoke, gas, dust or spore effects. Each further Cloudbreak advances it to <b>downpour</b>, then <b>flooding</b> (all ground standing water, non-aquatic hostiles at half speed). Each stage beyond the first gives you a level of Strain until a long rest, and at flooding you take 5% of your maximum at the start of each of your turns.</p>`);
-A(s,"Strain","passive","−1 attacks and saves per level",`<p>Each level gives a cumulative −1 to attack rolls and saving throws. Strain from the Kös ends on a short rest; Strain from the rain and from the Turning Year ends only on a long rest.</p>`);
+A(s,"The Rain","passive","first Cloudbreak of a combat",`<p>Rain for the rest of the combat: every surface counts as water for Crashing Tide, Shockwaves move at double speed, water features have no range limit. As a bonus action, ascend into the cloud and descend anywhere. Hostiles have disadvantage on Perception and can't use fire, smoke, gas, dust or spore effects. Each further Cloudbreak advances the stage:</p><ul><li><b>Rain</b> · hostiles take 2% of their maximum at the start of their turn. Allies regain your Swell. No cost to you.</li><li><b>Downpour</b> · hostiles take 4%. Allies regain Swell + WIS. Costs you 1 Strain.</li><li><b>Flooding</b> · hostiles take 7%. Allies regain Swell + WIS. Costs you 2 Strain and Mortal Damage equal to 5% of your maximum at the start of each of your turns. All ground floods; non-aquatic hostiles at half speed.</li></ul><p>Outside the Praxis, rain is only water. Inside Rahmet, the Gate decides what is falling (Rain by Gate, Rahmet tab).</p>`);
+A(s,"Strain","passive","−1 attacks and saves per level · halves healing",`<p>Strain is what it costs you to make weather. Every level gives a cumulative −1 to attack rolls and saving throws, and <b>halves all healing you receive</b>. On top of that:</p><ul><li><b>3 or more</b> · your Flow Rate drops by 1 for every level past the second, and Hua Jin converts at half even under Şeriat.</li><li><b>5 or more</b> · you can't gain temporary hit points, and Mortal Damage stops healing back on its own.</li><li><b>7 or more</b> · at the start of each of your turns you take Mortal Damage equal to 2% of your maximum per level.</li></ul><p><b>Sources.</b> KÖS: clears on a short rest. The Rain: each stage past the first, clears on a long rest. The Turning Year: holding the same season for a third turn in a row (one Hold is free), clears on a long rest. A Leap gives no Strain.</p>`);
 A(s,"The Narrows","action","6 Swell · Action",`<p>Melee attack with the trident against one creature. On a hit it is impaled: speed 0, no teleport or plane travel, can't be moved. The head launches up to 60 feet beyond it. While In The Narrows it takes 8d12 + 10% of its maximum at the start of each of its turns (no save), +1d12 and +2% each round; it is vulnerable to all damage, AC −5, attacked as though restrained and prone, can't be healed or helped, and every Shockwave you create routes through it first. You can't use other techniques and make a concentration check (Ki save DC) each time you're hit.</p>`,{pay:{swell:6}});
 A(s,"The Closing","action","Action · ends The Narrows",`<p>CON save: 30d12 + 25% of its maximum, half on a success. If that leaves it below a quarter of its maximum, it drops to 0. Create eight Shockwaves radiating outward, which interfere normally. Each ally who can hear it can immediately take one action.</p>`);
 A(s,"The Anchor","bonus","2 Swell · Bonus",`<p>Throw the head up to 90 feet to set in a surface, object or creature, then pull yourself to it or it to you. Creatures in its path make a STR save or are dragged along and knocked prone.</p>`,{pay:{swell:2}});
@@ -796,7 +799,7 @@ A(s,"Autumn 秋 · Autumnal Equinox","passive","",`<p>While it lasts: when an en
 A(s,"Winter 冬 · Winter Solstice","passive","",`<p>While it lasts: enemies' speed is halved and they can't Dash; allies resist cold. <b>Node:</b> the longest night, every enemy in the Grove loses its Dynamic Reactions until the start of your next turn, which leaves it Vulnerable.</p>`);
 
 s=S("nem-body","Pangu's Body 盤古","nem","Nemeton 22 · make the world out of yourself",{src:"prestige",color:"#6fcf8f",req:{c:"nem",lv:22}});
-A(s,"Members","bonus","Bonus · 1 Wild Shape use each · 10 minutes",`<p>Turn one part of your body into a part of the world. You can hold Members up to the table (2 at 22, 3 at 25, 4 at 28, all 6 at 30) and keep casting while they're active. Damage a Member takes is dealt to you. Enemies can target a Member like a limb; if it's disabled it reverts and you take Mortal Damage equal to 10% of your HP maximum. With three or more active you are Gargantuan.</p>`);
+A(s,"Members","bonus","Bonus · 1 Wild Shape use each · 10 minutes",`<p>Turn one part of your body into a part of the world. You can hold Members up to the table (2 at 22, 3 at 25, 4 at 28, all 6 at 30) and keep casting while they're active. Damage a Member takes is dealt to you. Enemies can target a Member like a limb; if it's disabled it reverts and you take Mortal Damage equal to 10% of your HP maximum. <b>Gargantuan, unified:</b> layers, resonances and Members all count together; at three or more in total you are Gargantuan and can't hide or squeeze.</p>`);
 A(s,"Limbs → Mountains","attack","Member",`<p>Reach 30 ft. Replace attacks with Mountain slams, each 6d12 + WIS bludgeoning, hurling the target 30 ft or knocking it prone. You can't be moved against your will.</p>`,{dmg:"6d12+WIS",t:"bludgeoning",member:"limbs",noCombo:true});
 A(s,"Blood → Rivers","passive","Member",`<p>Open a river 10 ft wide, up to 300 ft long, with the current you choose. A creature that enters or starts its turn in it makes a STR save or is carried to its end (maybe into a hazard and an Environmental Takedown). Allies ride it freely.</p>`);
 A(s,"Breath → Wind and Cloud","action","Member · Action",`<p>Exhale a storm in a 60-ft cone: STR save or pushed 60 ft; flyers are forced down. The cone is heavily obscured and ranged weapon attacks through it fail.</p>`);
@@ -848,7 +851,7 @@ A(s,"The Waning · The Pack","passive","start of turn",`<p>Once Full, the moon w
 A(s,"The Full Moons","passive","Moon Node",`<p><b>Worm Moon</b> (Spring): regain 10% of your HP maximum per layer; each layer that steps out this waning becomes two pack-beasts. <b>Buck Moon</b> (Summer): until it wanes, each layer makes two Moon-weapon attacks. <b>Harvest Moon</b> (Autumn): stays Full through your next turn; each enemy you drop while Full returns 1 Wild Shape use. <b>Wolf Moon</b> (Winter): every enemy that hears the howl makes a WIS save or is frightened of you and your pack (repeats each turn) and can't react against your pack. <b>Blue Moon:</b> inserting the Intercalary Month while Full fires all four Moon Nodes. Hold and Leap never move the moon.</p>`);
 
 s=S("moon-taliesin","Hanes Taliesin","moon","Ring 24 · taste it, then hunt it down",{src:"prestige",color:"#ecdcae",req:{c:"nem",lv:24}});
-A(s,"The Three Drops","passive","3 Moon-weapon hits on one creature in a turn",`<p>You taste it: the DM tells you its resistances, immunities, vulnerabilities, legendary resistances left and its next-turn plan. Until a long rest you can wear its shape as a layer, whatever its type: its traits, plus one of its attacks or actions as the Moon-weapon (own damage and recharge, your WIS for attacks and DCs). Bosses keep their legendary and unique features. <b>The poison:</b> at the start of each of your turns, take poison damage equal to 5% of your HP maximum per tasted layer you wear, which nothing reduces.</p>`);
+A(s,"The Three Drops","passive","3 Moon-weapon hits on one creature in a turn",`<p>You taste it: the DM tells you its resistances, immunities, vulnerabilities, legendary resistances left and its next-turn plan. Until a long rest you can wear its shape as a layer, whatever its type: its traits, plus one of its attacks or actions as the Moon-weapon (own damage and recharge, your WIS for attacks and DCs). Bosses keep their legendary and unique features. <b>The poison:</b> at the start of each of your turns, take poison damage equal to 5% of your HP maximum per tasted layer you wear. <i>Clarified:</i> “nothing can reduce or prevent it” means damage reduction, resistance and ADR; temporary HP (Hua Jin's included) still absorbs it, because temp HP is not a reduction. It does not apply to resonances.</p>`);
 A(s,"The Chase","reaction","Reaction · 1 Wild Shape use",`<p>When a creature in your Grove tries to get away, wear the shape that hunts it (a layer, or replacing your newest while waning). <b>Greyhound</b> (moves away, Dashes, Disengages): run with it, end adjacent, one Moon-weapon attack. <b>Otter</b> (water, burrow, stone): follow it in; it can't leave that medium while you're adjacent. <b>Hawk</b> (flies, leaps, Launched): stoop with one Moon-weapon attack; on a hit it falls, takes falling damage and lands prone. <b>Black hen</b> (hides, invisible, shrinks, teleports, ethereal, escape spell): it's revealed, appears next to you if it teleported, and if it's your size or smaller you can swallow it.</p>`);
 A(s,"Swallowed","passive","",`<p>Blinded and restrained, can't teleport or leave by magic, and takes 4d12 + WIS acid at the start of each of your turns. A Grunt is digested at the end of its next turn; a Special after three failed CON saves; a boss can't be digested and tears free by dealing 10% of your maximum from inside in one turn. Digested creatures count as tasted. While carrying one your speed is halved and it attacks you from inside with advantage.</p>`);
 
@@ -859,6 +862,93 @@ s=S("moon-hound","Mánagarmr","moon","Ring 30 · the hound that swallows the moo
 A(s,"The Hound","free","1/long rest · when the moon rises Full · 1 minute",`<p>Every layer, surviving pack-beast and tasted shape joins your body; you are Gargantuan and the moon stays Full. Each time the year turns, that season's Moon Node fires with its season Node. When any creature dies in your Grove the hound eats it: regain 5% of your maximum, gain one more Moon-weapon attack for the minute, and taste its shape.</p>`);
 A(s,"He Shall Swallow the Moon","action","Action · once during the minute",`<p>Every enemy in the Grove takes Mortal Damage equal to 2% of its HP maximum for each creature the hound has eaten (a boss can spend a legendary resistance for half), and until the start of your next turn each enemy loses its Dynamic Reactions and can't see beyond 10 ft. For the rest of the minute every Summer Solstice also fires the Winter Solstice.</p>`);
 A(s,"The Hound Has to Be Fed","passive","end of each round",`<p>At the end of each round in which nothing died in your Grove, you take Mortal Damage equal to 10% of your HP maximum. Allies who die in your Grove are eaten (only <i>wish</i> or <i>true resurrection</i> returns them). When the minute ends your moon stays New until a long rest: no shapes, and your pack is lost.</p>`);
+})();
+</script>
+<script>
+/* ================== AYSU HALF TRANSCENDENCE (DM patch, Dec 2026) ==================
+   Rahmet · Dört Kapı · Rain by stage and Gate · Strain · Flow Rate · Mortal Damage · Resonant Shape · Desire of the Djinn */
+(function(){var C=window.CHAR,K=C.kit;
+function S(id,title,pane,sub,opts){var s={id:id,title:title,pane:pane,sub:sub||"",items:[]};for(var k in (opts||{}))s[k]=opts[k];K.push(s);return s;}
+function A(sec,n,k,cost,text,x){var a={n:n,k:k,cost:cost||"",text:text};for(var q in (x||{}))a[q]=x[q];sec.items.push(a);return a;}
+var s;
+
+/* Gate data, used by the engine: season id → gate */
+C.gates={
+ spring:{n:"Şeriat",roman:"I",en:"the Law",color:"#8fe3a8",
+  weather:"Rain breaks and clears, and the ground goes soft. Enemy Dash and Charge provoke.",
+  sifu:"Coils +5 on entry. Hua Jin converts at full value instead of half.",
+  nem:"Your Grove advances two Succession stages at once.",
+  rain:"The percent inverts: allies regain it instead of taking it. Any enemy that regained hit points since its last turn takes double the percent and loses every hit point it regained. The first time each round an ally would drop to 0, the rain holds them at 1 and the nearest enemy takes the damage that would have killed them.",
+  kos:"A Shockwave leaves standing water: the lane is difficult terrain for enemies until your next turn.",type:"healing",djinn:"ruzgar"},
+ summer:{n:"Tarikat",roman:"II",en:"the Path",color:"#ffcf6a",
+  weather:"Dry heat, and lightning out of a clear sky.",
+  sifu:"Your first Fa Jin this round costs no Coils. Your Phase rider lands on every creature a single Shockwave passes through.",
+  nem:"Members cost no Wild Shape uses this round. Moon-weapons deal +2 dice.",
+  rain:"The percent becomes lightning and ignores resistance and immunity. Each enemy it damages makes a Wisdom save; on a failure it loses one Dynamic Reaction until the end of its next turn, and you take that reaction for yourself, which can carry you above your maximum. Stolen reactions stack and last until Rahmet ends.",
+  kos:"Swell costs nothing this round.",type:"lightning",djinn:"cyra"},
+ autumn:{n:"Marifet",roman:"III",en:"the Gnosis",color:"#e0884a",
+  weather:"Fog, no wind, and sound carries. You know where any creature in the Grove is the moment it speaks, casts with a verbal component, or takes a reaction.",
+  sifu:"Student of Two Masters fires free, no check.",
+  nem:"You name the Keystone without spending a use, and you are always told correctly.",
+  rain:"The percent becomes necrotic and counts as Deducted Years for the Ledger. Nothing in the rain can regain hit points. Each time the percent lands, the DM names one of that creature's resistances, immunities, or remaining legendary resistances; say it out loud to strip it until your next turn.",
+  kos:"A Shockwave locates every creature it passes through and denies them cover until your next turn.",type:"necrotic",djinn:"mountain"},
+ winter:{n:"Hakikat",roman:"IV",en:"the Truth",color:"#9fd8ff",
+  weather:"Snow, then black ice under it, then silence. Nothing in the Grove can speak and verbal components fail.",
+  sifu:"Hour of the Long Dusk costs no Ki and allows no save.",
+  nem:"Interdict costs no use and needs no charge named. At Flooding, you may insert the Intercalary Month without spending its long-rest use, once per Praxis.",
+  rain:"The percent becomes cold. Non-aquatic hostile speed is halved at Rain, quartered at Downpour, and 0 at Flooding, with no save. A creature at speed 0 in the ice is frozen into it: nothing moves it, teleportation and forced relocation included, and the first attack against it each round is a critical hit.",
+  kos:"A Shockwave freezes its lane solid: creatures in it have speed 0 until your next turn, and the ice counts as a barrier that has to be broken.",type:"cold",djinn:"tide"}};
+C.rainPct=[0,2,4,7];
+
+/* Resonant Shape: one entry per resonance. Desire set by Aysu and the DM when the bond forms. */
+C.resonances=[
+ {id:"natalie",n:"Natalie Bellator",season:"spring",color:"#ffd84a",
+  desire:"To be in tune with you, and to carry what you carry.",
+  trait:"Shared Current · immune to lightning and thunder. Your Dynamic Reactions can't be taken from you or denied. Strain doesn't halve your healing while you wear this layer.",
+  weapon:{n:"Raijin's Drum",e:"4d12+WIS",t:"lightning",rider:"arcs to a second creature within 30 ft for half"},
+  bloom:"Spring, the Pact · the weight gets shared instead of moved. Every level of Strain you carry transfers to her, and she carries all of it with no penalty. Mortal Damage from your own features splits evenly between you, rounding in your favor, with her half coming off her hit points.",
+  dbl:"She fights as you · she stands in your space rather than beside you and shares your Dynamic Reactions. The real Natalie gains access to your Sifu features and can use your stats when using them.",
+  cost:"If her Double drops to 0, the pact breaks at once: every level of Strain comes back to you, you take the full sum of the Mortal Damage she absorbed (ignoring the round cap), and she can't be worn again until a long rest. If the Bloom just ends because the season moved on, she hands the Strain back and nothing else happens."},
+ {id:"celeste",n:"Celeste",season:"summer",color:"#fff1b0",
+  desire:"That you shine brightly, and that nobody around her be lost.",
+  trait:"The Watched · at the start of your turn the DM tells you one creature's intended turn. Allies within 30 ft can't be surprised.",
+  weapon:{n:"Moonlight",e:"4d12+WIS",t:"radiant",rider:"an ally within 30 ft regains half the damage dealt"},
+  bloom:"Summer, the Longest Day · you shed sunlight to 60 ft. Every enemy inside it is revealed and loses invisibility, concealment and cover of every kind. Your radiant damage ignores resistance and immunity, and every ally standing in the light adds your Wisdom modifier to their damage.",
+  dbl:"It does not attack · it takes no attack action at all. It walks to whichever ally is nearest death and takes every attack and every effect aimed at that ally, resolving all of it against itself.",
+  cost:"Her fear is the rule. The moment an ally actually drops to 0 while she is out, the Bloom ends, the light goes, and she can't be worn again for the rest of the encounter."}];
+
+/* Desire of the Djinn: one Genasi boss per tribe, each deepens a Gate */
+C.djinn=[
+ {id:"tide",tribe:"Water",n:"The Tide",gate:"winter"},
+ {id:"cyra",tribe:"Fire",n:"Cyra Blackwell",gate:"summer"},
+ {id:"ruzgar",tribe:"Air",n:"Ruzgar",gate:"spring"},
+ {id:"mountain",tribe:"Earth",n:"The Mountain",gate:"autumn"}];
+
+/* ---------- Kit text ---------- */
+s=S("ht-gates","Dört Kapı · The Four Gates","rah","Rahmet · each season you enter opens a Gate",{src:"transcend",color:"#ecdcae",
+ blurb:"The Year still turns in your Grove at the start of each of your turns. Inside Rahmet every season you enter opens a Gate: the season's Node fires as normal, then the Gate adds its weather and one effect for each half of your build. Outside the Praxis, rain is only water; inside it, the stage percent changes damage type and picks up a rider. KÖS answers to the Gate too: it was your father's attachment, and a Harika weapon is a weather weapon."});
+["spring","summer","autumn","winter"].forEach(function(id){var g=C.gates[id],sn={spring:"Spring",summer:"Summer",autumn:"Autumn",winter:"Winter"}[id];
+ A(s,g.roman+" · "+g.n+", "+g.en,"passive",sn,`<p><b>Weather.</b> ${g.weather}</p><p><b>Sifu.</b> ${g.sifu}</p><p><b>Nemeton.</b> ${g.nem}</p><p><b>The Rain under ${g.n}.</b> ${g.rain}</p><p><b>KÖS.</b> ${g.kos}</p>`);});
+
+s=S("ht-cost","Strain · Mortal Damage · Ki","rah","what weather costs you",{src:"transcend",color:"#ecdcae"});
+A(s,"Mortal Damage","passive","one rule · capped at 30% per round",`<p>Mortal Damage from your own features can't be reduced, resisted, prevented or absorbed by temporary hit points, and it lowers your maximum hit points. It is capped at 30% of your maximum per round from all sources combined.</p><p><b>Recovery.</b> After three full rounds in which you take no new Mortal Damage, your maximum returns to normal and you can be healed up into the space it gave back. Any new instance resets the count to zero. Two things switch recovery off: Strain at 5 or more, and a broken pact with Natalie.</p><p><i>Sources on this sheet:</i> a Member disabled (10%), a layer torn away (5%), the hound not fed (10%), Flooding (5% each turn), Strain 7+ (2% per level each turn), tearing off a resonance (10%), Natalie's broken pact.</p>`);
+A(s,"Flow Rate","passive","PB + 2 Ki per turn",`<p>Maximum Ki stays 75. You can spend at most <b>PB + 2 Ki in a single turn (10)</b>. Each resonant layer you wear raises it by 1. Strain at 3+ lowers it by 1 per level past the second. Rahmet removes it. The Ledger obeys it (a full 20-Ki Ledger needs Rahmet or resonant layers behind it), and so does Tidepalm.</p><p>Combo 70 is unchanged: it hands back your proficiency bonus in Ki each turn, refilling rather than escalating.</p>`);
+A(s,"Ki ⇄ Wild Shape","free","Free · once per turn",`<p>5 Ki becomes 1 Wild Shape use, or 1 use becomes 5 Ki.</p>`);
+A(s,"The level split","free","Free action at the start of your turn",`<p>Swapping Sifu 30 / Nemeton 22 ⇄ Sifu 22 / Nemeton 30 is now a free action at the start of your turn (it was a bonus action). <b>While Resonant</b>, the lower class counts as 26. <b>Wild Shape on a swap:</b> the maximum moves, your current total does not. Swapping up raises your ceiling without handing you uses; swapping down caps your current total at the new maximum and the excess is gone.</p>`);
+A(s,"Gargantuan, unified","passive","",`<p>Layers, resonances and Members all count together. At three or more in total you are Gargantuan and can't hide or squeeze.</p>`);
+
+s=S("ht-reso","Resonant Shape","rah","wear the people you love",{src:"transcend",color:"#ffd84a",
+ blurb:"What you get is not a copy of the person. It is a double of them made of resonant ki and moonlight, wearing their face, fighting like the thing they want to be rather than the thing they are."});
+A(s,"Resonant Shape","bonus","Bonus · 1 Wild Shape use",`<p>You wear someone you resonate with as a layer, the same way Song of Amergin wears a beast. Every resonance has one <b>Desire</b> written on your sheet, set by you and the DM when the bond forms, and the layer expresses that and nothing else.</p><p>Each resonance carries five lines: the Desire, a <b>Trait</b> while you wear it, a <b>Moon-weapon</b> at 4d12 + WIS, a <b>Bloom</b> for the one season where their want and the year agree, and what the <b>Double</b> does when it steps out during the waning. A Bloom lasts as long as its season holds and fires again each time that Gate comes round.</p><ul><li><b>Layers at once:</b> four, capped by the moon. Resonances compete with beasts and tasted shapes for the slots.</li><li><b>Blooms at once:</b> one. Only the resonance whose season is holding blooms.</li><li><b>Doubles on the field:</b> two. Anything past the second leaves instead of becoming a Double. Bhana is where that cap comes off.</li><li><b>Presence:</b> they don't need to be there, awake, or alive.</li><li><b>Not tasted:</b> Hanes Taliesin's poison doesn't touch a resonance.</li></ul><p><b>Cost.</b> You can't act against a Desire while wearing it. If you do, the layer tears off, you take Mortal Damage equal to 10% of your maximum, and that person can't be worn again until a long rest.</p>`);
+C.resonances.forEach(function(r){var sn={spring:"Spring",summer:"Summer"}[r.season];
+ A(s,r.n+" · "+sn,"passive","Resonance · Bloom in "+sn,`<p><b>Desire.</b> ${r.desire}</p><p><b>Trait.</b> ${r.trait}</p><p><b>Moon-weapon · ${r.weapon.n}.</b> ${r.weapon.e.replace("+"," + ")} ${r.weapon.t}, ${r.weapon.rider}.</p><p><b>Bloom.</b> ${r.bloom}</p><p><b>Double.</b> ${r.dbl}</p><p><b>Cost.</b> ${r.cost}</p>`);});
+
+s=S("ht-djinn","Desire of the Djinn","rah","four Genasi bosses stand between you and Bhana",{src:"transcend",color:"#9fd8ff",
+ blurb:"Harika asks before he gives. Each boss you put down deepens that tribe's Gate and unlocks a step of the Transcendence. By hearing their desires at their defeat you gain a deeper understanding of what it means to be Bhana. Defeating all four is key to unlocking the final steps towards your transcendence."});
+C.djinn.forEach(function(j){var g=C.gates[j.gate];A(s,j.tribe+" · "+j.n,"passive","deepens "+g.roman+" · "+g.n,`<p>Locked. Defeating ${j.n} deepens ${g.n} (${g.en}). The DM hasn't written the deepened Gate yet.</p>`);});
+
+s=S("ht-notes","Patch notes · what changed","rah","Half Transcendence, for reference",{src:"transcend",color:"#9aa3ad"});
+A(s,"Retired and narrowed","passive","",`<ul><li><b>Removed:</b> Creed: Ebb and Creed: Flow (the Gates do both jobs).</li><li><b>Removed:</b> Tarikat's “Phases ignore the save” (replaced with the Shockwave-wide Phase rider).</li><li><b>Removed:</b> Hakikat firing the Winter Solstice twice (replaced with the free Intercalary Month at Flooding).</li><li><b>Narrowed:</b> Marifet's weather to sound, so the Half Moon keeps sight and Celeste keeps foresight.</li><li><b>Removed:</b> Flooding holding an ally at 1 (Şeriat and Celeste's Double cover it).</li><li><b>Changed:</b> Celeste's Bloom is light and offense; her Double is the shield.</li><li><b>Removed:</b> Şeriat waxing the moon an age (Rahmet holds the moon at Gibbous); replaced with two Succession stages.</li><li><b>Kept:</b> Hakikat's silence alongside the Metal Phase: the Phase silences one creature, the Gate silences the Grove. Don't apply both to the same target.</li></ul>`);
 })();
 </script>
 <script>
@@ -882,7 +972,7 @@ var STATS=[["str","Strength"],["dex","Dexterity"],["con","Constitution"],["int",
 var SKILLS=[["Acrobatics","dex"],["Animal Handling","wis"],["Arcana","int"],["Athletics","str"],["Deception","cha"],["History","int"],["Insight","wis"],["Intimidation","cha"],["Investigation","int"],["Medicine","wis"],["Nature","int"],["Perception","wis"],["Performance","cha"],["Persuasion","cha"],["Religion","int"],["Sleight of Hand","dex"],["Stealth","dex"],["Survival","wis"]];
 var EXH=["None","Disadvantage on ability checks","Speed halved","Disadvantage on attacks and saves","HP maximum halved","Speed 0","Death"];
 /* statuses you can mark on a target (the DM keeps its real numbers) */
-var TSTAT=[["bleed","Bleeding"],["frozen","Frozen Solid"],["broken","Erosion Broken"],["weak","Weakened"],["weak2","Weakened ×2"],["vuln","Vulnerable"],["air","Airborne"],["prone","Prone"],["stun","Stunned"],["para","Paralyzed"],["soak","Soaked"],["deaf","Deafened"],["fright","Frightened"],["desec","Desecrated"],["mark","Marked (Echo)"],["cut","Interdicted"],["beast","Wearing your beast"]];
+var TSTAT=[["bleed","Bleeding"],["frozen","Frozen Solid"],["broken","Erosion Broken"],["weak","Weakened"],["weak2","Weakened ×2"],["vuln","Vulnerable"],["air","Airborne"],["prone","Prone"],["stun","Stunned"],["para","Paralyzed"],["soak","Soaked"],["deaf","Deafened"],["fright","Frightened"],["desec","Desecrated"],["mark","Marked (Echo)"],["cut","Interdicted"],["beast","Wearing your beast"],["noheal","Can't regain HP (rain)"],["ice","Frozen into the ice"]];
 var TKIND=[["grunt","Grunt"],["special","Special"],["boss","Boss"]];
 var STANCE={};(C.stances||[]).forEach(function(s){STANCE[s.id]=s;});
 var LIMBS_INF={fist:1,kick:1,knee:1,elbow:1};
@@ -920,7 +1010,7 @@ function sanitize(){
  (C.resources||[]).forEach(function(r){if(typeof S.res[r.id]!=="number")S.res[r.id]=-1;});
  S.targets.forEach(tFix);
  if(!STANCE[S.stance])S.stance="tide";
- sfSanitize();nemSanitize();kosSanitize();}
+ sfSanitize();nemSanitize();kosSanitize();rahSanitize();}
 var hintT=null;
 function save(){S.schema=5;store.set(KEY,JSON.stringify(S));}
 function uid(p){S.seq=(S.seq||500)+1;return (p||"x")+S.seq;}
@@ -930,14 +1020,15 @@ function flash(msg){var b=$("bar");if(b){b.style.borderTopColor="#cf4763";setTim
 
 /* ===================== LEVEL SPLIT ===================== */
 /* Sifu 30 / Nemeton 22 or Sifu 22 / Nemeton 30, swapped as a bonus action. Praxis gives 30 in both. */
-function splitNow(){return S.stance==="praxis"?C.splits.praxis:C.splits[S.split]||C.splits.sifu;}
+function splitNow(){if(S.stance==="praxis")return C.splits.praxis;var sp=C.splits[S.split]||C.splits.sifu;
+ if(S.reso&&S.reso.on)return {sifu:Math.max(26,sp.sifu),nem:Math.max(26,sp.nem),n:sp.n+" · Resonant (lower counts as 26)",lv:sp.sifu+sp.nem,raw:sp};return sp;}
 function lvOf(c){var sp=splitNow();return c==="sifu"?sp.sifu:sp.nem;}
 function reqOk(r){return !r||lvOf(r.c)>=r.lv;}
 function reqTxt(r){return r?(r.c==="sifu"?"Sifu ":"Nemeton ")+r.lv:"";}
 function secOk(sec){return reqOk(sec&&sec.req);}
-function swapSplit(){var from=splitNow().n;S.split=S.split==="sifu"?"nemeton":"sifu";
- if(S.eco.bon&&S.turnOn)S.eco.bon.left=Math.max(0,S.eco.bon.left-1);
- var d=compute();ensureRes(d);logline("Level split (bonus action): "+from+" → "+splitNow().n+(S.stance==="praxis"?" (Praxis keeps 30/30 until it ends)":""));}
+function swapSplit(){if(S.inCombat){if(!S.turnOn){flash("Swap at the start of your turn (free action)");return false;}if(S.rah.swapUsed){flash("One swap per turn");return false;}S.rah.swapUsed=true;}
+ var from=splitNow().n;S.split=S.split==="sifu"?"nemeton":"sifu";
+ var d=compute();ensureRes(d);logline("Level split (free action): "+from+" → "+splitNow().n+" · Wild Shape and Ki maximums move, current totals don't rise"+(S.stance==="praxis"?" (Rahmet keeps 30/30 until it ends)":""));return true;}
 
 /* ===================== DERIVED ===================== */
 function highestKey(o){var hk="str",hv=-Infinity;STATS.forEach(function(s){if(num(o[s[0]])>hv){hv=num(o[s[0]]);hk=s[0];}});return hk;}
@@ -960,10 +1051,10 @@ function compute(){
  d.pb=num(S.pb,8);d.hm=-99;STATS.forEach(function(s){if(d.mod[s[0]]>d.hm)d.hm=d.mod[s[0]];});
  var st=d.stat=statusAgg();
  /* HP: one d10 per level (max die) plus CON per level. 52 levels normally; Praxis 30/30 is 60 levels (DM: Praxis swaps everything, hit dice and HP included). HP follows effective CON. */
- d.level=sp.sifu+sp.nem;d.hpFull=d.level*10+d.level*d.mod.con;
- d.husks=num(S.dusk.husks);d.hpCut=num(S.sf.burnHP)+num(S.dusk.self)+Math.floor(d.hpFull*0.1*d.husks);
+ d.level=sp.lv||sp.sifu+sp.nem;d.hpFull=d.level*10+d.level*d.mod.con;
+ d.husks=num(S.dusk.husks);d.mortal=num(S.rah.mortal);d.hpCut=num(S.sf.burnHP)+num(S.dusk.self)+Math.floor(d.hpFull*0.1*d.husks)+d.mortal;
  d.hpMax=Math.max(1,d.hpFull-d.hpCut);if(S.exh>=4)d.hpMax=Math.floor(d.hpMax/2);if(st.hpPct)d.hpMax=Math.max(1,Math.floor(d.hpMax*(1-st.hpPct/100)));
- d.strain=num(S.kos.strainK)+num(S.kos.strainR)+num(S.kos.strainY);
+ d.strainRaw=strainRaw();d.strain=strainEff();d.flow=flowRate({pb:num(S.pb,8)});
  STATS.forEach(function(s){d.save[s[0]]=d.mod[s[0]]+d.pb+(s[0]==="wis"&&S.reso.on?2:0)+st.sv+(st.svStat[s[0]]||0)-d.strain;});
  SKILLS.forEach(function(k){var l=S.skills[k[0]]||0;d.skill[k[0]]=d.mod[k[1]]+(l===1?d.pb:l===2?d.pb*2:0)+num(S.skillMisc[k[0]]);});
  d.passive=10+d.skill.Perception;d.dc=8+d.pb+d.mod.wis;d.spellAtk=d.pb+d.mod.wis;d.atk=d.pb+d.mod.dex-d.strain;
@@ -997,7 +1088,7 @@ function compute(){
  d.eco=[{id:"act",n:"Action",max:1+(S.nem.extraAct?1:0),note:S.nem.extraAct?"+1 Summer Solstice":""},
   {id:"bon",n:"Bonus action",max:st.noBonus?0:1+(S.phase==="first"?1:0)},
   {id:"atk",n:"Attacks",max:(S.stance==="shaman"?4:2)+d.chain+(S.phase==="full"?1:0),note:"Extra Attack 2"+(d.chain?" · combo chain +"+d.chain:"")+(S.phase==="full"?" · Full Moon +1":"")},
-  {id:"rx",n:"Dynamic Reactions",max:st.noRx?0:Math.max(0,3+(inStance("shaman")?1:0)+(S.phase==="new"?1:0)+st.dr)},
+  {id:"rx",n:"Dynamic Reactions",max:st.noRx?0:Math.max(0,3+(inStance("shaman")?1:0)+(S.phase==="new"?1:0)+st.dr+(S.stance==="praxis"?num(S.rah.stolen):0)),note:S.stance==="praxis"&&num(S.rah.stolen)?"+"+S.rah.stolen+" stolen (Tarikat rain)":""},
   {id:"leg",n:"Legendary Reaction",max:v>=15?1:0,note:"Combo 15+"}];
  d.vitCap=S.flags.drown?99:v>=80?3:v>=50?2:1;
  return d;}
@@ -1011,8 +1102,8 @@ function nextTier(v){var t=null;(C.thresholds||[]).some(function(x){if(x[0]>v){t
 function comboSet(nv,why){var old=S.combo.v;nv=clamp(Math.round(nv),0,100);S.combo.v=nv;
  if(nv>old){
   if(old<40&&nv>=40&&S.stance!=="praxis"){
-   if(resVal("praxis")>0){S.res.praxis--;praxisStart(true);logline("Combo 40: Pilgrim's Praxis auto-triggers (no Ki) · levels 30/30");}
-   else logline("Combo 40 reached, Praxis already used this long rest");}
+   if(resVal("praxis")>0){S.res.praxis--;praxisStart(true);logline("Combo 40: Rahmet falls on its own (no Ki) · levels 30/30");}
+   else logline("Combo 40 reached, Rahmet already used this long rest");}
   if(old<100&&nv>=100){var d=compute();S.res.ki=d.kiMax;S.flags.drown=true;S.pend.drown=true;logline("THE DROWNED MOON: Ki refilled, Vital uncapped this round, free maximized Fatal Blow");}}
  if(why)logline("Combo "+sgn(nv-old)+" ("+why+") → "+nv);}
 function comboReset(){S.combo.v=0;S.combo.miss=0;S.combo.last="";S.combo.lastT="";S.combo.streak=0;S.combo.inf={};S.combo.beat=false;S.combo.beatMiss=0;S.combo.armSwitch=false;S.pend.drop=null;}
@@ -1064,17 +1155,18 @@ function killTarget(t){if(t.down)return;t.down=true;S.flags.killReady=true;
 function takeDamage(n,how){var d=compute();n=Math.max(0,Math.floor(num(n)));var orig=n,parts=[];
  if(how==="deflect"){var r=Math.min(n,d.deflect);n-=r;parts.push(r+" deflected");}
  if(how==="half"){var h=n-Math.floor(n/2);n=Math.floor(n/2);parts.push(h+" resisted");}
- if(how!=="self"&&d.adr&&n>0){var ad=Math.min(n,d.adr);n-=ad;parts.push(ad+" ADR");}
+ var selfish=how==="self"||how==="poison";if(!selfish&&d.adr&&n>0){var ad=Math.min(n,d.adr);n-=ad;parts.push(ad+" ADR");}
  if(num(S.hp.temp)>0&&n>0){var b=Math.min(num(S.hp.temp),n);S.hp.temp=num(S.hp.temp)-b;n-=b;parts.push(b+" temp");}
  if(n>0){S.hp.cur=Math.max(0,num(S.hp.cur)-n);parts.push(n+" health");}
  logline("Took "+orig+(parts.length?": "+parts.join(", "):""));
- if(orig>0&&how!=="self"&&S.kos.mounted!==undefined&&how!=="nosw"){/* Swell: +1 when damaged and not dropped */ if(num(S.hp.cur)>0&&resVal("swell")<10&&S.kos.autoSwell)resSet("swell",resVal("swell")+1);}
- if(num(S.hp.cur)<=0&&orig>0){S.pend.zero=true;comboWouldDrop("dropped to 0 HP");S.reso.on=false;}}
+ if(orig>0&&!selfish&&S.kos.mounted!==undefined&&how!=="nosw"){/* Swell: +1 when damaged and not dropped */ if(num(S.hp.cur)>0&&resVal("swell")<10&&S.kos.autoSwell)resSet("swell",resVal("swell")+1);}
+ if(num(S.hp.cur)<=0&&orig>0){S.pend.zero=true;comboWouldDrop("dropped to 0 HP");}}
 function heal(n,raw,what){var d=compute();n=Math.max(0,Math.floor(num(n)));var cur=num(S.hp.cur),note="";
  if(!raw){if(S.stance==="wendigo"){logline((what||"Healing")+" blocked: Scourge Against Flesh (no normal healing in Desecration)");return 0;}
-  if(cur>d.hpMax/2){n=Math.floor(n/2);note=" (Wendigo Strain ½)";}else{n=n*2;note=" (Wendigo Strain ×2)";}}
+  if(cur>d.hpMax/2){n=Math.floor(n/2);note=" (Wendigo Strain ½)";}else{n=n*2;note=" (Wendigo Strain ×2)";}
+  if(d.strain>0&&!resoWorn("natalie")){n=Math.floor(n/2);note+=" (Strain ½)";}}
  var before=cur;S.hp.cur=Math.min(d.hpMax,cur+n);var got=S.hp.cur-before;logline((what||"Healed")+" +"+got+note);return got;}
-function giveTemp(v,what){v=Math.floor(num(v));if(v>num(S.hp.temp)){S.hp.temp=v;logline((what||"Temp HP")+": "+v+" (higher kept)");return true;}logline((what||"Temp HP")+": "+v+" (you already have "+S.hp.temp+", higher kept)");return false;}
+function giveTemp(v,what){v=Math.floor(num(v));if(strainEff()>=5){logline((what||"Temp HP")+": none (Strain 5+: no temp HP)");return false;}if(v>num(S.hp.temp)){S.hp.temp=v;logline((what||"Temp HP")+": "+v+" (higher kept)");return true;}logline((what||"Temp HP")+": "+v+" (you already have "+S.hp.temp+", higher kept)");return false;}
 /* max HP follows effective CON (Wendigo, Equinox): current HP moves with it */
 function hpSync(d){if(num(S.hp.cur)<0)S.hp.cur=d.hpMax;var lm=num(S.hp.lastMax);
  if(lm&&lm!==d.hpMax){var delta=d.hpMax-lm;if(delta>0)S.hp.cur=num(S.hp.cur)+delta;}
@@ -1082,13 +1174,13 @@ function hpSync(d){if(num(S.hp.cur)<0)S.hp.cur=d.hpMax;var lm=num(S.hp.lastMax);
 
 /* ===================== STANCE · PRAXIS · LUNAR PHASE ===================== */
 function setStance(id){if(id===S.stance)return;var from=S.stance;
- if(id==="praxis"){if(resVal("praxis")<1){flash("Praxis is once per long rest");return;}if(resVal("ki")<28){flash("Praxis costs 28 Ki (or reaches Combo 40)");return;}S.res.ki-=28;S.res.praxis--;praxisStart(false);return;}
+ if(id==="praxis"){if(resVal("praxis")<1){flash("Rahmet is once per long rest");return;}if(resVal("ki")<24){flash("Rahmet costs 24 Ki (or free at Combo 40)");return;}S.res.ki-=24;S.res.praxis--;praxisStart(false);return;}
  if(from==="wendigo"&&S.st.hunger){logline("Hunger "+S.st.hunger+" resets on leaving Desecration");S.st.hunger=0;}
- if(from==="praxis")S.st.praxis=0;
+ if(from==="praxis"){S.st.praxis=0;var pe=[];rahEnd(pe);if(pe.length)logline(pe.join(" · "));}
  S.stance=id;logline("Stance → "+STANCE[id].name);markReso(id);
  var d=compute();ensureRes(d);}
-function praxisStart(auto){if(S.stance==="wendigo")S.st.hunger=0;S.stance="praxis";S.st.praxis=5;S.st.creed="";S.reso.on=true;
- var d=compute();ensureRes(d);if(!auto)logline("Pilgrim's Praxis: The New Moon (5 rounds) · 28 Ki · levels 30/30");}
+function praxisStart(auto){if(S.stance==="wendigo")S.st.hunger=0;S.stance="praxis";S.st.praxis=5;S.st.creed="";S.reso.on=true;var add=rahStart();
+ var d=compute();ensureRes(d);var g=gateNow();logline("RAHMET, the mercy that falls (5 rounds)"+(auto?" · free at Combo 40":" · 24 Ki")+" · Sifu 30 · Nemeton 30 · all three stances · Resonant · the moon held at "+AGES[S.moon.age]+(add?" ("+add+" moonlight layer"+(add>1?"s":"")+")":"")+" · no Flow Rate"+(g?" · the open Gate: "+gateDef(g).n:""));}
 function markReso(st){if(!st||st==="praxis"||S.reso[st])return;S.reso[st]=true;
  if(S.reso.tide&&S.reso.wendigo&&S.reso.shaman&&!S.reso.on){S.reso.on=true;logline("Three-Step Resonance: Resonant");}}
 function phaseDef(id){return (C.phases||[]).filter(function(p){return p.id===id;})[0];}
@@ -1103,7 +1195,7 @@ function fxEnd(e,parts){if(e.name==="Boiling Point"){S.res.fr=0;if(S.combo.v>8)S
  if(e.name==="Tideturn")parts.push("Tideturn collapses: 6d10 cold burst, DEX half, push 20 ft");}
 /* Start turn → act → End turn → (everyone else) → End round */
 function startTurn(){var d=compute(),parts=[];S.turnOn=true;S.inCombat=true;
- nemStartTurn(d,parts);moonStartTurn(d,parts);
+ rahStartTurn(d,parts);nemStartTurn(d,parts);moonStartTurn(d,parts);
  d=compute();
  if(S.reso.on){S.res.ki=Math.min(d.kiMax,resVal("ki")+1);parts.push("Resonant +1 Ki");}
  if(S.combo.v>=70){S.res.ki=Math.min(d.kiMax,resVal("ki")+d.pb);parts.push("Combo 70+: +"+d.pb+" Ki");}
@@ -1116,15 +1208,15 @@ function endTurn(){var d=compute(),parts=[];
  if(S.combo.v>0&&!S.combo.turnHit&&!S.pend.drop)comboWouldDrop("ended the turn without a hit");
  tickEffects(parts);statusTick(parts);
  if(S.stance==="wendigo"){S.st.hunger=num(S.st.hunger)+1+num(S.flags.pactHunger);S.flags.pactHunger=0;parts.push(S.st.hunger>=5?"Hunger "+S.st.hunger+": WIS save DC "+(22+S.st.hunger-5):"Hunger "+S.st.hunger);}
- if(S.stance==="praxis"){S.st.praxis=num(S.st.praxis)-1;S.st.creed="";if(S.st.praxis<=0){S.stance="tide";S.st.praxis=0;parts.push("Praxis ends: back to Crashing Tide and "+splitNow().n);}}
+ if(S.stance==="praxis"){S.st.praxis=num(S.st.praxis)-1;if(S.st.praxis<=0){S.stance="tide";S.st.praxis=0;rahEnd(parts);parts.push("Rahmet ends: back to Crashing Tide and "+splitNow().n);}}
  if(S.phase){S.phaseRounds=num(S.phaseRounds)-1;if(S.phaseRounds<=0){parts.push(phaseDef(S.phase).n+" fades");S.phase="";S.eq.mode="base";}}
- nemEndTurn(d,parts);sfEndTurn(d,parts);tideEndTurn(d,parts);kosEndTurn(d,parts);
+ nemEndTurn(d,parts);sfEndTurn(d,parts);tideEndTurn(d,parts);kosEndTurn(d,parts);rahEndTurn(d,parts);
  S.flags.savageUsed=false;S.flags.drown=false;S.combo.saveUsed=false;S.reso.keepUsed=false;S.combo.turnHit=false;
  S.targets.forEach(function(t){t.vit=0;});S.turnOn=false;
  ensureRes(compute());
  logline("End turn"+(parts.length?": "+parts.join(" · "):""));}
 function endRound(){var d=compute(),parts=[];
- sfEndRound(d,parts);nemEndRound(d,parts);kosEndRound(d,parts);tideEndRound(d,parts);
+ sfEndRound(d,parts);nemEndRound(d,parts);kosEndRound(d,parts);tideEndRound(d,parts);rahEndRound(d,parts);
  d=compute();ensureRes(d);d.eco.forEach(function(e){var o=S.eco[e.id];if(o)o.left=Math.max(0,e.max+num(o.adj));});
  parts.push("Dynamic Reactions refreshed");S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  S.round++;logline("End round → round "+S.round+(parts.length?": "+parts.join(" · "):""));}
@@ -1135,7 +1227,7 @@ function endEncounter(){var d=compute();
  (C.resources||[]).forEach(function(r){if(r.rest==="enc")S.res[r.id]=resMax(r,d);if(r.rest==="encEmpty")S.res[r.id]=0;});
  comboReset();S.st.hunger=0;S.st.adapt={};S.st.echo=0;S.st.clones=0;S.st.shattered=0;S.st.tideHits=0;
  S.reso.tide=S.reso.wendigo=S.reso.shaman=false;S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.flags.killReady=false;S.flags.revolt=false;S.flags.ebb=false;S.pend={};
- if(S.stance==="praxis"){S.stance="tide";S.st.praxis=0;}
+ if(S.stance==="praxis"){S.stance="tide";S.st.praxis=0;}rahEndEncounter();
  S.targets=S.targets.filter(function(t){return !t.down;});S.targets.forEach(function(t){t.st={};t.vit=0;t.markHits=0;});
  S.dmg.lines=[];S.dmg.last=null;sfEndEncounter();nemEndEncounter();kosEndEncounter();tideEndEncounter();
  logline("Encounter ended: Frustration and Coils 0, per-encounter uses back, combo reset, year and moon reset");}
@@ -1144,7 +1236,7 @@ function shortRest(){var d=compute();(C.resources||[]).forEach(function(r){if(r.
 function longRest(){S.stance="tide";S.phase="";S.phaseRounds=0;S.eq={mode:"base",reflect:"",rotate:[]};S.st={echo:0,tideHits:0,clones:0,shattered:0,hunger:0,adapt:{},praxis:0,creed:""};
  S.reso={tide:false,wendigo:false,shaman:false,on:false,keepUsed:false};
  comboReset();S.pend={};S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.flags.killReady=false;S.flags.revolt=false;S.flags.ebb=false;S.flags.drown=false;
- sfLongRest();nemLongRest();kosLongRest();S.spells.used={};if(S.exh>0)S.exh--;
+ sfLongRest();nemLongRest();kosLongRest();rahLongRest();S.spells.used={};if(S.exh>0)S.exh--;
  var d=compute();S.hp.cur=d.hpMax;S.hp.temp=0;S.hp.lastMax=d.hpMax;S.death={s:0,f:0};
  (C.resources||[]).forEach(function(r){S.res[r.id]=(r.rest==="encEmpty"||r.rest==="restEmpty")?0:resMax(r,d);});
  logline("Long rest: HP, Ki, slots and every use restored");}
@@ -1184,7 +1276,7 @@ function canPay(p){for(var r in p){if(resVal(r)<p[r]){var def=resDef(r);return "
 function doPay(p){for(var r in p)S.res[r]=resVal(r)-p[r];}
 function setTStat(t,k,on){if(!t)return;if(k==="weak"&&on&&t.st.weak)t.st.weak2=true;t.st[k]=on;}
 function pay(key){var k=findKit(key);if(!k)return false;if(!secOk(k.sec)){flash(k.a.n+" needs "+reqTxt(k.sec.req)+" (swap your level split or use Praxis)");return false;}
- var p=payParts(k),err=canPay(p);if(err){flash(err);return false;}
+ var p=payParts(k);if(p.swell&&gateNow()==="summer")delete p.swell;var err=canPay(p);if(err){flash(err);return false;}
  if(k.a.once){var u=S.sf.used||(S.sf.used={}),ok=k.a.once+":"+key;if(u[ok]){flash(k.a.n+": already used this "+k.a.once);return false;}u[ok]=true;}
  doPay(p);var a=k.a,d=compute(),bits=[];
  if(a.fx)S.effects.push({id:uid("e"),name:a.fx.name,rounds:a.fx.rounds||0,note:a.fx.note||""});
@@ -1224,11 +1316,10 @@ function dmgSources(d){var out=[];
   if(a.member&&!S.nem.members[a.member])why=(why?why+" · ":"")+"Member not active";
   var rq=/combo (\d+)/.exec(a.req||"");if(rq&&S.combo.v<+rq[1])why=(why?why+" · ":"")+"needs Combo "+rq[1];
   out.push({key:"k:"+k.key,g:a.member?"moon":"tech",n:a.n,e:a.dmg,t:a.t||"",limb:a.limb||("special:"+a.n),sm:!!a.sm,sw:!!a.sw,hm2:a.hm||0,kit:k,noCombo:!!a.noCombo,comboSet:a.comboSet,vuln:a.vuln,why:why,note:a.cost,member:a.member});});
- (S.moon.layers||[]).forEach(function(L,i){out.push({key:"mw:"+L.id,g:"moon",n:"Moon-weapon · "+(L.name||"layer "+(i+1)),e:L.dmg||"4d12+WIS",t:L.type||"",limb:"moon",noCombo:true,moon:true,layer:L,note:(L.rider||"")+(L.tasted?" · tasted shape":"")});});
- (S.moon.pack||[]).forEach(function(P){out.push({key:"pk:"+P.id,g:"moon",n:"Pack · "+P.name,e:P.dmg||"4d12+WIS",t:P.type||"",limb:"pack",noCombo:true,moon:true,pack:true,note:"pack-beast attack"+(S.moon.age===0?" · New: advantage":"")});});
+ (S.moon.layers||[]).forEach(function(L,i){out.push({key:"mw:"+L.id,g:"moon",n:(L.reso?"Resonance · ":"Moon-weapon · ")+(L.name||"layer "+(i+1)),e:moonExpr(L.dmg||"4d12+WIS"),t:L.type||"",limb:"moon",noCombo:true,moon:true,layer:L,note:(L.rider||"")+(L.tasted?" · tasted shape":"")});});
+ (S.moon.pack||[]).forEach(function(P){out.push({key:"pk:"+P.id,g:"moon",n:"Pack · "+P.name,e:moonExpr(P.dmg||"4d12+WIS"),t:P.type||"",limb:"pack",noCombo:true,moon:true,pack:true,note:"pack-beast attack"+(S.moon.age===0?" · New: advantage":"")});});
  out.push({key:"c:echo",g:"class",n:"Moonlight Echo detonation",e:String(num(S.st.echo)*Math.floor(d.mod.wis/2)||0),t:"cold + force",noCombo:true,why:num(S.st.echo)?"":"no echoes stacked",note:S.st.echo+" stack(s) × ½ WIS"});
  out.push({key:"c:shatter",g:"class",n:"Ice Clone shatter",e:"2d8",t:"cold",noCombo:true,why:num(S.st.clones)?"":"no clones up",note:"10 ft · +1 AC per shattered clone"});
- out.push({key:"c:ebbflow",g:"class",n:"Creed: Ebb (Praxis)",e:"2d12",t:"cold + force",noCombo:true,why:S.stance==="praxis"?"":"Praxis only",note:"2 Martial Arts dice to enemies within 30 ft"});
  out.push({key:"c:impale",g:"class",n:"Impale (Fighting Style)",e:"1d12",t:"piercing",noCombo:true,note:"extra d12 + heavy bleed on hit"});
  var rp=S.sf.rep||{},rw=rp.limb?limbWeapon(rp.limb):null;
  out.push({key:"c:onekick",g:"class",n:"One Kick, Ten Thousand Times",e:rw?(function(){var p=parseExpr(weaponExpr(rw,d),d),m=Math.max(1,num(rp.n));return p.dice.map(function(x){return (x.n*m)+"d"+x.m;}).join("+")+(p.flat?"+"+(p.flat*m):"");})():"0",t:rw?rw.t:"",limb:rp.limb||"",unarmedForce:true,onekick:true,
@@ -1350,7 +1441,9 @@ function dmgAdd(){var d=compute(),D=S.dmg,o=dmgOpts(d);if(!o.src){flash("Pick an
   if(num(S.st.tideHits)>=2)S.pend.cycle=true;}
  if(src.comboSet!=null)comboSet(src.comboSet,src.n);
  if(o.on.inf&&LIMBS_INF[limbOf(o)])S.combo.inf[limbOf(o)]=true;
- sfAfterStrike(d,o,r,n,t,extra);moonAfterStrike(d,o,r,n,t,extra);tideAfterStrike(o,t,extra);nemAfterDamage(total,t,extra);
+ sfAfterStrike(d,o,r,n,t,extra);moonAfterStrike(d,o,r,n,t,extra);
+ if(src.layer&&src.layer.reso==="celeste")extra.push("Moonlight: an ally within 30 ft regains "+Math.floor(total/2)+(bloomNow()==="celeste"?" · Longest Day: radiant ignores resistance and immunity":""));
+ if(src.layer&&src.layer.reso==="natalie")extra.push("Raijin's Drum arcs to a second creature within 30 ft for "+Math.floor(r.each/2));tideAfterStrike(o,t,extra);nemAfterDamage(total,t,extra);
  if(Object.keys(cost).length)extra.push("paid "+payLabel(cost));
  var line={id:uid("d"),label:label,target:t?t.name:"",n:n,each:r.each,total:total,pct:r.pct*n,how:r.how,tags:r.tags.join(", "),round:S.round,extra:extra.join(" · ")};
  D.lines.push(line);D.last=line;
@@ -1424,7 +1517,7 @@ function sfAfterStrike(d,o,r,n,t,extra){var parts=[];S.sf.act.hit=true;var lv=sf
   if(lv>=28&&r.limb){if(o.src.onekick){S.sf.rep={limb:"",n:0};S.res.onekick=0;parts.push("Repetition spent");}
    else{if(S.sf.rep.limb===r.limb)S.sf.rep.n=num(S.sf.rep.n)+n;else S.sf.rep={limb:r.limb,n:n};parts.push("Repetition "+S.sf.rep.n+" ("+r.limb+")");}}
   var g=coilAdd(n);if(g)parts.push("+"+g+" Coil");else if(S.sf.empty)parts.push("Empty: no Coils");
-  if(r.fa){coilSpend(r.fa,"Fa Jin");if(lv<30){if(S.sf.faUsed&&S.sf.gcFa)S.sf.gcFa=false;else S.sf.faUsed=true;}
+  if(r.fa){if(S.rah.faFree&&gateNow()==="summer"){S.rah.faFree=false;parts.push("Tarikat: this Fa Jin costs no Coils");}else coilSpend(r.fa,"Fa Jin");if(lv<30){if(S.sf.faUsed&&S.sf.gcFa)S.sf.gcFa=false;else S.sf.faUsed=true;}
    parts.push("Fa Jin "+r.fa+" Coils"+(S.sf.ldRel?" (Long Death)":" · hurl up to "+5*r.fa+" ft"));
    if(t&&lv>=25){t.seams=Math.min(5,num(t.seams)+1);parts.push("Seams: crit "+(20-t.seams)+"–20");}
    if(t&&S.sf.ldRel)yearsDeducted(t,r.faAmt,parts,"Deduct Years");
@@ -1470,7 +1563,8 @@ function sfAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("
  case "sfhua":v=num((document.getElementById("hpIn")||{}).value);var hc=clamp(Math.round(num(S.sf.hua)),0,resVal("coil"));if(!hc){flash("No Coils to release");return false;}
   if(!(v>0)){flash("Type the incoming damage in the HP box first");return false;}
   var red=hc*d.mod.wis;coilSpend(hc,"Hua Jin");ecoUse("rx");S.sf.act.took=true;
-  logline("Hua Jin: "+hc+" Coils soak "+Math.min(v,red)+" (reaction)");takeDamage(Math.max(0,v-red));(document.getElementById("hpIn")||{}).value="";return true;
+  var over=Math.max(0,red-v),full=gateNow()==="spring"&&strainEff()<3,conv=full?over:Math.floor(over/2);
+  logline("Hua Jin: "+hc+" Coils soak "+Math.min(v,red)+" (reaction)"+(over?" · "+over+" left over converts at "+(full?"full value (Şeriat)":"half")+": "+conv+" temp HP":""));takeDamage(Math.max(0,v-red));if(conv)giveTemp(conv,"Hua Jin");(document.getElementById("hpIn")||{}).value="";return true;
  case "sfspellfail":S.res.coil=0;logline("Parry against a spell failed: it lands with +20% and every Coil is stripped");return true;
  case "sfredirect":var rd=num(S.sf.redDmg),rc=clamp(Math.round(num(S.sf.redC)),0,resVal("coil"));if(!(rd>0)){flash("Type the caught damage");return false;}
   v=Math.floor(rd*(1+0.1*rc));coilSpend(rc,"A Thousand Pounds");S.sf.act.parry=true;t=tById(S.dmg.tgt);if(t)tHit(t,v,0);
@@ -1521,9 +1615,10 @@ function sfAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("
  case "dded":if(!t)return false;t.ded=Math.max(0,num(t.ded)+n);return true;
  case "dself":S.dusk.self=Math.max(0,num(S.dusk.self)+n);return true;
  case "dhour":if(n){if(!S.sf.hourFree){flash("No free Hour: needs a Great Circulation this turn");return false;}S.sf.hourFree=false;}
+  else if(gateNow()==="winter"){ecoUse("bon");}
   else{if(resVal("ki")<5){flash("Hour of the Long Dusk costs 5 Ki");return false;}S.res.ki=resVal("ki")-5;ecoUse("bon");}
-  S.sf.hour=true;var auto=[];S.targets.forEach(function(x){if(!x.down&&x.st.desec){x.st.para=true;x.hourPara=true;auto.push(x.name);}});
-  logline("Hour of the Long Dusk"+(n?" (free · Great Circulation)":" · 5 Ki")+(auto.length?" · Desecrated fail: "+auto.join(", "):""));return true;
+  var hak=!n&&gateNow()==="winter";S.sf.hour=true;var auto=[];S.targets.forEach(function(x){if(!x.down&&(x.st.desec||hak)){x.st.para=true;x.hourPara=true;auto.push(x.name);}});
+  logline("Hour of the Long Dusk"+(n?" (free · Great Circulation)":hak?" (Hakikat: no Ki, no save)":" · 5 Ki")+(auto.length?" · "+(hak?"paralyzed":"Desecrated fail")+": "+auto.join(", "):""));return true;
  case "dhourres":if(!t)return false;if(k==="fail"){t.st.para=true;t.hourPara=true;logline(t.name+" fails: paralyzed, can't regain HP");}else{t.hourImm=true;logline(t.name+" endures the dusk: immune for 24 h, advantage on its next attack against you");}return true;
  case "dhourdone":S.sf.hour=false;return true;
  case "dpo":if(!t)return false;var np=clamp(n,0,7);t.po=np===num(t.po)?np-1:np;t.st.desec=t.po>=7;return true;
@@ -1654,15 +1749,18 @@ function fireNode(sid,parts){var N=S.nem;N.nodes=[sid];parts.push(SS[sid].ch+" "
  if(sid==="autumn")N.choose=true;
  if((sid==="summer"||sid==="winter")&&nemLv()>=24&&N.stage<4){N.stage++;parts.push("Succession → "+STAGES[N.stage][0]);}
  if(sid==="summer"&&S.moon.hound.on&&S.moon.hound.swallowed){parts.push("the swallowed moon: the Winter Solstice fires too");N.nodes.push("winter");}
- if(S.moon.hound.on){var mn=MOONS[sid];parts.push("Mánagarmr: "+mn[1]+" fires ("+MOONFX[mn[0]]+")");moonNodeFx(mn[0],parts);}}
+ if(S.moon.hound.on){var mn=MOONS[sid];parts.push("Mánagarmr: "+mn[1]+" fires ("+MOONFX[mn[0]]+")");moonNodeFx(mn[0],parts);}
+ gateEnter(sid,parts);}
 function turnYear(parts,second){var N=S.nem;if(nemLv()<21)return;
  if(!N.season){parts.push("Pick a starting season (Nemeton tab)");return;}
  if(N.month){N.month=false;N.stage=0;N.noNode=true;parts.push("The Intercalary Month ends: Grove resets to Pioneer");}
  var plan=second?"turn":N.plan;
- if(plan==="month"){if(resVal("month")<1){parts.push("Intercalary Month already used this long rest");plan="turn";}
-  else{S.res.month=0;N.month=true;N.plan="turn";parts.push("THE INTERCALARY MONTH: every enemy in the Grove is outside of time for one round");
+ var freeMonth=plan==="month"&&gateNow()==="winter"&&num(S.kos.rain)>=3&&!S.rah.monthFree&&nemLv()>=25;
+ if(plan==="month"){if(resVal("month")<1&&!freeMonth){parts.push("Intercalary Month already used this long rest");plan="turn";}
+  else{if(freeMonth){S.rah.monthFree=true;parts.push("Hakikat at Flooding: the Intercalary Month costs nothing (once per Praxis)");}else S.res.month=0;N.month=true;N.plan="turn";parts.push("THE INTERCALARY MONTH: every enemy in the Grove is outside of time for one round");
    if(S.moon.age===4){parts.push("Blue Moon: all four Moon Nodes fire");["worm","buck","harvest","wolf"].forEach(function(m){moonNodeFx(m,parts);});}return;}}
- if(plan==="hold"&&useWild(1,"Hold")){parts.push(SS[N.season].n+" holds (1 use) · no Node");if(N.plan==="hold")N.plan="turn";return;}
+ if(plan==="hold"&&useWild(1,"Hold")){S.rah.holdRun=num(S.rah.holdRun)+1;parts.push(SS[N.season].n+" holds (1 use) · no Node"+(S.rah.holdRun>=2?" · third turn in a row: +1 Strain (Turning Year)":S.rah.holdRun===1?" · this Hold is free of Strain":""));if(S.rah.holdRun>=2)S.kos.strainY=num(S.kos.strainY)+1;if(N.plan==="hold")N.plan="turn";return;}
+ S.rah.holdRun=0;
  var steps=(plan==="leap"||plan==="loop")&&resVal("wild")>0?2:1;if(steps===2){S.res.wild=resVal("wild")-1;}
  var from=N.season;N.season=seasonNext(from,steps);if(N.plan==="leap")N.plan="turn";
  N.pent={};parts.push((steps===2?"Leap (1 use): ":"The year turns: ")+SS[from].n+" → "+SS[N.season].ch+" "+SS[N.season].n);
@@ -1675,7 +1773,7 @@ function nemEndTurn(d,parts){var N=S.nem;if(N.world){var p2=[];turnYear(p2,true)
  N.extraAct=false;S.moon.layerTurn=false;S.moon.drops={};}
 function nemEndRound(d,parts){var N=S.nem,M=S.moon;
  if(N.world){N.world--;if(N.world<=0){S.exh=Math.min(6,num(S.exh)+2);N.members={};N.rooted={};parts.push("Pangu's Death ends: your body re-forms · +2 exhaustion");}}
- if(M.hound.on){if(!N.deathThisRound){var v=Math.floor(compute().hpMax*0.10);takeDamage(v,"self");parts.push("The hound is not fed: you take "+v+" (10% Mortal Damage)");}
+ if(M.hound.on){if(!N.deathThisRound){var v=Math.floor(compute().hpMax*0.10);v=mortal(v,"The hound is not fed");parts.push("The hound is not fed: "+v+" Mortal Damage (10%)");}
   M.hound.rounds--;if(M.hound.rounds<=0){M.hound={on:false,rounds:0,eaten:0,swallowed:false,death:false};M.locked=true;M.layers=[];M.pack=[];M.age=0;M.waning=false;M.full="";parts.push("Mánagarmr ends: the swallowed moon is gone. Your moon stays New until a long rest");}}
  N.deathThisRound=false;
  S.targets.forEach(function(t){if(t.cutR){t.cutR--;if(!t.cutR){t.st.cut=false;parts.push(t.name+" is no longer Interdicted");}}});}
@@ -1702,13 +1800,17 @@ function addLayer(o,parts){var M=S.moon;if(M.locked){flash("Your moon stays New 
  M.worn.push(o.name.toLowerCase());var before=M.age;moonAgeSync();
  if(M.age===4&&before<4&&!M.waning)moonRise(parts);return true;}
 function moonStartTurn(d,parts){var M=S.moon;if(nemLv()<21)return;
- var tl=M.layers.filter(function(x){return x.tasted;}).length;if(tl&&nemLv()>=24){var pv=Math.floor(d.hpMax*0.05*tl);takeDamage(pv,"self");parts.push("The cauldron's poison: "+pv+" ("+tl+" tasted layer"+(tl>1?"s":"")+", can't be reduced)");}
+ var tl=M.layers.filter(function(x){return x.tasted;}).length;if(tl&&nemLv()>=24){var pv=Math.floor(d.hpMax*0.05*tl);takeDamage(pv,"poison");parts.push("The cauldron's poison: "+pv+" ("+tl+" tasted layer"+(tl>1?"s":"")+", can't be reduced; temp HP still absorbs it)");}
  M.swallowed.forEach(function(w){var t=tById(w.tid);if(t&&!t.down){var v=48+d.mod.wis;tHit(t,v,0);parts.push(w.name+" (swallowed) takes "+v+" acid");}});
  if(M.hound.on)return;
+ if(rahOn()){if(M.age>=3)parts.push("Rahmet holds the moon: no waning");return;}
  if(M.age===4&&!M.waning&&M.full){if(M.fullHold>0){M.fullHold--;parts.push("Harvest Moon stays Full this turn");return;}M.waning=true;}
  if(M.waning&&M.layers.length){var L=M.layers.shift(),pd=Math.floor(d.hpMax*0.1),cnt=M.worm?2:1;
-  for(var i=0;i<cnt;i++)M.pack.push({id:uid("pk"),name:L.name,type:L.type,dmg:L.dmg,hp:pd,hpMax:pd});
-  M.age=Math.max(0,M.age-1);parts.push("The moon wanes to "+AGES[M.age]+": "+L.name+" steps out as "+(cnt>1?"two pack-beasts":"a pack-beast")+" ("+pd+" HP)");
+  M.age=Math.max(0,M.age-1);
+  if(L.reso){parts.push("The moon wanes to "+AGES[M.age]);resoStepOut(L,d,parts);}
+  else if(L.rah){parts.push("The moon wanes to "+AGES[M.age]+": the Rahmet moonlight fades");}
+  else{for(var i=0;i<cnt;i++)M.pack.push({id:uid("pk"),name:L.name,type:L.type,dmg:L.dmg,hp:pd,hpMax:pd});
+  parts.push("The moon wanes to "+AGES[M.age]+": "+L.name+" steps out as "+(cnt>1?"two pack-beasts":"a pack-beast")+" ("+pd+" HP)");}
   if(M.age===0){M.waning=false;M.full="";M.buck=false;M.worm=false;M.worn=[];parts.push("New moon");}}}
 function moonAfterStrike(d,o,r,n,t,extra){var M=S.moon;if(!o.src||!o.src.moon||o.src.pack||!t)return;
  M.drops[t.id]=num(M.drops[t.id])+n;
@@ -1737,13 +1839,13 @@ function nemAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute(
   var sero=N.stage===4;if(sero){S.res.wild=d.wildMax;}ecoUse("act");logline("Disturbance: "+v+" fire to every enemy in the Grove, Burned (2nd Degree)"+(sero?" · Serotiny: all Wild Shape uses back":"")+" · Grove resets to Pioneer");N.stage=0;return true;
  case "nmember":if(N.members[k]){N.members[k]=false;N.rooted[k]=false;logline(MEMBERS.filter(function(m){return m[0]===k;})[0][1]+" dismissed");return true;}
   if(nemLv()<22){flash("Members need Nemeton 22");return false;}if(membersOn()>=d.membersMax&&!N.world){flash("You can hold "+d.membersMax+" Members at Nemeton "+nemLv());return false;}
-  if(!N.world&&!useWild(1,"A Member"))return false;N.members[k]=true;if(!N.world)ecoUse("bon");logline("Pangu's Body: "+MEMBERS.filter(function(m){return m[0]===k;})[0][1]+(N.world?"":" (1 use)"));return true;
- case "nmemberhit":v=Math.floor(d.hpFull*0.10);N.members[k]=false;N.rooted[k]=false;takeDamage(v,"self");logline("Member disabled: it reverts and you take "+v+" Mortal Damage");return true;
+  var tfree=gateNow()==="summer";if(!N.world&&!tfree&&!useWild(1,"A Member"))return false;N.members[k]=true;if(!N.world)ecoUse("bon");logline("Pangu's Body: "+MEMBERS.filter(function(m){return m[0]===k;})[0][1]+(N.world?"":tfree?" (free: Tarikat)":" (1 use)")+(gargCount()>=3?" · Gargantuan":""));return true;
+ case "nmemberhit":v=Math.floor(d.hpMax*0.10);N.members[k]=false;N.rooted[k]=false;logline("Member disabled: it reverts");mortal(v,"Member disabled (10%)");return true;
  case "nroot":N.rooted[k]=!N.rooted[k];return true;
- case "nkey":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature you name first");return false;}if(!useWild(1,"Keystone"))return false;ecoUse("bon");N.keystone={tid:t.id,ok:null};logline("Keystone named: "+t.name+" (1 use) · ask the DM");return true;
+ case "nkey":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature you name first");return false;}var mf=gateNow()==="autumn";if(!mf&&!useWild(1,"Keystone"))return false;ecoUse("bon");N.keystone={tid:t.id,ok:mf?true:null};logline("Keystone named: "+t.name+(mf?" (Marifet: free, and the DM tells you correctly whether it is the Keystone)":" (1 use) · ask the DM"));return true;
  case "nkeyok":N.keystone.ok=k==="yes";if(!N.keystone.ok){logline("Not the Keystone: the use is spent");N.keystone={tid:"",ok:null};}else logline("The DM confirms the Keystone");return true;
  case "ncascade":t=tById(N.keystone.tid);logline("CASCADE"+(t?" ("+t.name+")":"")+": its summons vanish, its auras and effects end, its grunts flee, Specials are Vulnerable until the end of their next turn");N.keystone={tid:"",ok:null};return true;
- case "ninter":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature first");return false;}if(!useWild(1,"Interdict"))return false;ecoUse("act");N.inter=t.id;logline("Interdict on "+t.name+" (1 use): name its crime aloud, CHA save");return true;
+ case "ninter":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature first");return false;}var hk=gateNow()==="winter";if(!hk&&!useWild(1,"Interdict"))return false;ecoUse("act");N.inter=t.id;logline("Interdict on "+t.name+(hk?" (Hakikat: no use, no charge named), CHA save":" (1 use): name its crime aloud, CHA save"));return true;
  case "nintres":t=tById(N.inter);if(!t)return false;if(k==="fail"){t.st.cut=true;t.cutR=10;logline(t.name+" is cut off for 1 minute");}else if(k==="unjust"){if(N.stage>0)N.stage--;logline("The charge is unjust: the Interdict fails and the Grove withers to "+STAGES[N.stage][0]);}else logline(t.name+" saves");N.inter="";return true;
  case "npent":if(N.pent[k]){flash("Each pentad once per season");return false;}N.pent[k]=1;ecoUse("bon");logline("Pentad: "+el.getAttribute("data-t"));return true;
  case "nanm":t=tById(id);if(!t)return false;N.anm[id]=!N.anm[id];return true;
@@ -1757,7 +1859,7 @@ function nemAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute(
  case "mltaste":var ts=M.tasted.filter(function(x){return x.id===id;})[0];if(!ts)return false;if(M.layerTurn&&M.layers.length){flash("One free layer per turn");return false;}if(!M.layers.length&&!useWild(1,"The first shape"))return false;M.layerTurn=true;
   if(addLayer({name:ts.name,type:"its own",rider:"its own attack or action",dmg:"0",tasted:true},parts))logline("Wear the tasted shape: "+ts.name+(parts.length?" · "+parts.join(" · "):""));return true;
  case "mldrop":M.layers=[];if(!M.waning){M.age=0;}logline("Every layer dropped: you stand in your own body");return true;
- case "mltorn":var li=M.layers.findIndex(function(x){return x.id===id;});if(li<0)return false;var ly=M.layers.splice(li,1)[0];M.age=Math.max(0,M.age-1);v=Math.floor(d.hpFull*0.05);takeDamage(v,"self");logline(ly.name+" torn away: the moon drops to "+AGES[M.age]+" · "+v+" Mortal Damage");return true;
+ case "mltorn":var li=M.layers.findIndex(function(x){return x.id===id;});if(li<0)return false;var ly=M.layers.splice(li,1)[0];M.age=Math.max(0,M.age-1);v=Math.floor(d.hpMax*0.05);logline(ly.name+" torn away: the moon drops to "+AGES[M.age]);mortal(v,"Layer torn away (5%)");return true;
  case "mpackhp":var pk=M.pack.filter(function(x){return x.id===id;})[0];if(!pk)return false;pk.hp=clamp(num(pk.hp)+n,0,pk.hpMax);if(pk.hp<=0){M.pack=M.pack.filter(function(x){return x!==pk;});M.lost.push(pk.name.toLowerCase());logline(pk.name+" (pack) dies: that shape is lost until a long rest");}return true;
  case "mhome":if(M.age!==0||M.waning&&M.layers.length){flash("Call the pack home at New moon");return false;}if(!M.pack.length){flash("No pack to call");return false;}ecoUse("bon");
   var back=M.pack.splice(0,4);M.waning=false;back.forEach(function(p){M.layers.push({id:uid("ly"),name:p.name,type:p.type,dmg:p.dmg,rider:"",tasted:false});});M.age=M.layers.length;
@@ -1802,7 +1904,7 @@ function renderNem(d){var N=S.nem,M=S.moon,lv=d.nem,h="";
  h+=gate({c:"nem",lv:24},'<div class="card"><h2>Succession <span class="sub2">grows one stage per Solstice Node</span><span class="rt">'+kitBtn("nem-succ")+'</span></h2><div class="stages">'+STAGES.map(function(s,i){return '<button class="stg'+(N.stage===i?' on':'')+'"'+A_("nstage",{n:i})+'><b>'+s[0]+'</b>'+esc(s[1])+'</button>';}).join("")+'</div>'+
   '<div class="row" style="margin-top:8px">'+btn("Disturbance · burn it ("+(N.stage*10)+"d12 fire to every enemy)","nburn",{},N.stage===4?"pri":"","Action · resets to Pioneer · Old Growth refills every Wild Shape use",!N.stage)+'</div></div>',"Succession");
  /* members */
- var mx='<div class="card"><h2>Pangu\'s Body · Members <span class="sub2">'+membersOn()+' / '+(N.world?6:d.membersMax)+' · bonus + 1 use each · 10 minutes'+(membersOn()>=3?' · Gargantuan':'')+'</span><span class="rt">'+kitBtn("nem-body")+'</span></h2><div class="grid3">';
+ var mx='<div class="card"><h2>Pangu\'s Body · Members <span class="sub2">'+membersOn()+' / '+(N.world?6:d.membersMax)+' · bonus + 1 use each · 10 minutes'+(gargCount()>=3?' · Gargantuan (layers + Members '+gargCount()+')':'')+'</span><span class="rt">'+kitBtn("nem-body")+'</span></h2><div class="grid3">';
  MEMBERS.forEach(function(m){var on=!!N.members[m[0]];mx+='<div class="stat"'+(on?' style="border-color:var(--grove);background:#0e2219"':'')+'><div class="k" style="color:'+(on?'var(--grove)':'var(--dim)')+'">'+esc(m[1])+'</div><div class="s" style="color:var(--paper)">'+esc(m[2])+'</div><div class="row" style="margin-top:6px">'+chip(on?"active":"raise","nmember",{k:m[0]},on)+(on?btn("disabled","nmemberhit",{k:m[0]},"sm dgr","It reverts and you take 10% of your max HP")+(lv>=28?chip(N.rooted[m[0]]?"rooted (trunk)":"on your body","nroot",{k:m[0]},!!N.rooted[m[0]],"","Pando: root it anywhere in the Grove"):""):'')+'</div></div>';});
  mx+='</div><p class="sub">Mountain slams, Thunder and the Sun eye are in the Fight tab\'s attack list while their Member is active'+(N.season==="summer"?' (+50% in Summer)':'')+'.</p></div>';h+=gate({c:"nem",lv:22},mx,"Pangu's Body");
  /* keystone / interdict */
@@ -1887,7 +1989,7 @@ function kosSwing(d,o){var D=S.dmg,src=o.src,n=Math.max(1,Math.round(num(D.n,1))
 function kosStartTurn(d,parts){var K=S.kos;
  if(K.waves.length){var sp=(K.rain||K.water)?60:30;K.waves.forEach(function(w){w.ft=num(w.ft)+sp;});parts.push(K.waves.length+" Shockwave"+(K.waves.length>1?"s":"")+" move "+sp+" ft");}
  if(K.mehter.on&&num(K.mehter.step)<4){K.mehter.step=num(K.mehter.step)+1;parts.push("Mehter step "+K.mehter.step+": allies +"+2*K.mehter.step);if(K.mehter.step===4)S.pend.mehter=true;}
- if(K.rain>=3){var f=Math.floor(d.hpMax*0.05);takeDamage(f,"self");parts.push("Flooding: you take "+f);}
+ if(K.rain>=3){var f=Math.floor(d.hpMax*0.05);f=mortal(f,"Flooding (5%)");parts.push("Flooding: "+f+" Mortal Damage");}
  if(K.narrows.tid){var nt=tById(K.narrows.tid);if(nt)parts.push(nt.name+" is In The Narrows: tick it at the start of its turn");}}
 function kosEndTurn(d,parts){if(S.kos.cav.length){var tot=0;S.kos.cav.forEach(function(c){var t=tById(c.tid);if(!t||t.down)return;tot+=c.amt;dline(c.label,t,c.amt,"half dice + half Displacement · not an attack, can't be reacted to","Cavitation",c.pct);});S.kos.cav=[];if(tot)parts.push("Cavitation "+tot);}}
 function kosEndRound(d,parts){var K=S.kos;if(K.waves.length){K.waves.forEach(function(w){w.rounds--;});var gone=K.waves.filter(function(w){return w.rounds<=0;}).length;K.waves=K.waves.filter(function(w){return w.rounds>0;});if(gone)parts.push(gone+" Shockwave"+(gone>1?"s":"")+" spent");}}
@@ -1927,7 +2029,8 @@ function kosAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute(
  case "kwhit":var w=K.waves.filter(function(x){return x.id===el.getAttribute("data-w");})[0];t=tById(K.wt);if(!w||!t){flash("Pick the creature it hits");return false;}
   sv=k==="save";var m=waveMul(w);v=sv?Math.floor(72*m/2):72*m;var wp=sv?2*m:4*m;resSet("swell",resVal("swell")+1);
   K.cav.push({id:uid("c"),tid:t.id,amt:Math.floor(v/2),pct:wp/2,label:"Cavitation · "+w.n});
-  dline(w.n+(m>1?" (×"+m+")":""),t,v,(m>1?m+" × ":"")+"(6d12 72 + 4%)"+(sv?" · saved, half":" · failed, pushed 10 ft"),"+1 Swell · cavitation queued",wp);
+  var gk=gateNow(),gq=gk?" · "+gateDef(gk).n+": "+gateDef(gk).kos+(gk==="summer"?" Your Phase rider lands on it too.":""):"";
+  dline(w.n+(m>1?" (×"+m+")":""),t,v,(m>1?m+" × ":"")+"(6d12 72 + 4%)"+(sv?" · saved, half":" · failed, pushed 10 ft"),"+1 Swell · cavitation queued"+gq,wp);
   logline(w.n+" hits "+t.name+": "+v+" + "+wp+"% max HP"+(sv?" (saved)":" (pushed 10 ft)")+" · +1 Swell");return true;
  case "kwint":var sel=K.waves.filter(function(x){return x.sel;});if(sel.length<2||sel.length>3){flash("Tick two or three Shockwaves");return false;}
   var units=0;sel.forEach(function(x){units+=waveMul(x);});var mm=sel.length===3?6:2;
@@ -1943,8 +2046,8 @@ function kosAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute(
  case "krain":liveTargets().forEach(function(x){dline("Rain",x,0,"2% of max HP","the DM applies it",2);});logline("Rain: every hostile takes 2% of its max HP");return true;
  case "krainset":K.rain=clamp(n,0,3);return true;
  case "kstrain":var key="strain"+k;K[key]=Math.max(0,num(K[key])+n);return true;
- case "knarrows":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature first");return false;}if(resVal("swell")<6){flash("The Narrows costs 6 Swell");return false;}
-  S.res.swell=resVal("swell")-6;K.narrows={tid:t.id,r:0};setTStat(t,"vuln",true);ecoUse("act");
+ case "knarrows":t=tById(S.dmg.tgt);if(!t){flash("Aim at the creature first");return false;}var nsw=gateNow()==="summer"?0:6;if(resVal("swell")<nsw){flash("The Narrows costs 6 Swell");return false;}
+  S.res.swell=resVal("swell")-nsw;K.narrows={tid:t.id,r:0};setTStat(t,"vuln",true);ecoUse("act");
   S.effects=S.effects.filter(function(e){return !/^Concentrating/.test(e.name);});S.effects.push({id:uid("e"),name:"Concentrating: The Narrows",rounds:0,note:"concentration (DC "+d.dc+") each time you're hit"});
   logline("The Narrows: "+t.name+" impaled · speed 0 · vulnerable · AC −5");return true;
  case "ktick":var N=K.narrows;t=tById(N.tid);if(!t)return false;var dd=8+num(N.r),pc=10+2*num(N.r);dline("In The Narrows · round "+(num(N.r)+1),t,dd*12,dd+"d12 "+dd*12+" + "+pc+"%","no save",pc);N.r=num(N.r)+1;return true;
@@ -1991,7 +2094,12 @@ function renderKos(d){var K=S.kos,T=S.tide,sw=resVal("swell"),wt=tById(K.wt),lt=
   (K.cav.length?'<p class="sub">Cavitation at End turn: '+K.cav.map(function(c){var t=tById(c.tid);return (t?esc(t.name):"?")+" "+c.amt+" + "+tPct(c.pct)+"%";}).join(" · ")+'</p>':'')+'</div>';
  h+='<div class="card"><h2>Cloudbreak · The Rain <span class="sub2">bonus · airborne · DEX save DC '+d.dc+' · '+RAIN[K.rain]+'</span></h2><div class="row">'+btn("Cloudbreak","kcloud",{},"pri","4 Shockwaves · standing water · advances the rain")+'<span class="lbl">Rain</span>'+[0,1,2,3].map(function(i){return chip(RAIN[i],"krainset",{n:i},K.rain===i);}).join("")+'</div>';
  if(K.cloud&&lt.length){h+='<div class="row"><span class="lbl">Within 20 ft of impact</span>';lt.forEach(function(t){h+='<span class="sub" style="margin:0">'+esc(t.name)+'</span>'+btn("fails · 120 + 10%","kcloudres",{id:t.id,k:"fail"},"sm pri")+btn("saves","kcloudres",{id:t.id,k:"save"},"sm");});h+=btn("done","kclouddone",{},"sm")+'</div>';}
- if(K.rain)h+='<p class="sub">Allies regain '+sw+' HP (your Swell) at the start of their turns. Hostiles take 2% of their max at the start of theirs, disadvantage on Perception, no fire, smoke, gas, dust or spores.'+(K.rain>=3?' <span class="amber">Flooding: non-aquatic hostiles at half speed, and Start turn costs you 5% ('+Math.floor(d.hpMax*0.05)+').</span>':'')+'</p><div class="row">'+btn("Rain: 2% to every hostile","krain",{},"sm")+'</div>';
+ if(K.rain){var rp=(C.rainPct||[0,2,4,7])[K.rain],gk=gateNow(),gd=gateDef(gk),lt2=liveTargets();
+  h+='<p class="sub">'+(gk==="spring"?'<b style="color:'+gd.color+'">Şeriat: the rain inverts.</b> Allies regain '+rp+'% of their maximum':'Allies regain '+(K.rain>=2?(sw+d.mod.wis)+' HP (Swell + WIS)':sw+' HP (your Swell)'))+' at the start of their turns. '+(gk==="spring"?'Enemies that healed since their last turn take '+2*rp+'% and lose what they regained.':'Hostiles take <b style="color:#fff">'+rp+'%</b> of their max at the start of theirs'+(gd?' as <b style="color:'+gd.color+'">'+gd.type+'</b>':'')+'.')+' Disadvantage on Perception, no fire, smoke, gas, dust or spores.'+(K.rain>=2?' Costs you '+(K.rain-1)+' Strain.':'')+(K.rain>=3?' <span class="amber">Flooding: non-aquatic hostiles at half speed, and Start turn costs you 5% Mortal Damage ('+Math.floor(d.hpMax*0.05)+').</span>':'')+(gd?'<br><b style="color:'+gd.color+'">'+gd.roman+' · '+esc(gd.n)+':</b> '+esc(gd.rain):(rahOn()?'':' Outside Rahmet, rain is only water.'))+'</p>';
+  h+='<div class="row">'+btn(gk==="spring"?"Rain: heal allies "+rp+"%":"Rain: "+rp+"% to every hostile","rrain",{},"sm pri")+(gk==="spring"?btn("Rain holds an ally at 1","rhold",{},"sm","",S.rah.seriatHold):'')+'</div>';
+  if(gk==="spring"&&lt2.length)h+='<div class="row"><span class="lbl">Healed since its last turn</span>'+lt2.map(function(x){return btn(esc(x.name)+" · "+2*rp+"%","rheal",{id:x.id},"sm");}).join("")+'</div>';
+  if(gk==="summer"&&lt2.length)h+='<div class="row"><span class="lbl">Failed the WIS save</span>'+lt2.map(function(x){return btn(esc(x.name)+" · steal a reaction","rsteal",{id:x.id},"sm");}).join("")+'<span class="sub" style="margin:0">'+num(S.rah.stolen)+' stolen</span></div>';
+  if(gk==="autumn"&&lt2.length)h+='<div class="row"><span class="lbl">Say its defense aloud</span>'+lt2.map(function(x){return btn(esc(x.name),"rstrip",{id:x.id},"sm");}).join("")+'</div>';}
  h+='</div>';
  var N=K.narrows,nt=tById(N.tid);h+='<div class="card"><h2>The Narrows · The Closing <span class="sub2">6 Swell · action · concentration DC '+d.dc+'</span></h2>';
  if(!nt)h+='<div class="row">'+btn("Impale the aimed target · 6 Swell","knarrows",{},"pri","",sw<6)+'<span class="sub" style="margin:0">'+(tById(S.dmg.tgt)?'aimed: '+esc(tById(S.dmg.tgt).name):'aim at a creature first (Fight tab)')+'</span></div>';
@@ -2001,8 +2109,8 @@ function renderKos(d){var K=S.kos,T=S.tide,sw=resVal("swell"),wt=tById(K.wt),lt=
  h+='<div class="card"><h2>Anchor · Breakwater · Mehter</h2><div class="row">'+btn("The Anchor · 2 Swell","pay",{id:"kos:The Anchor"},"sm")+btn("Breakwater · 1 Swell","pay",{id:"kos:Breakwater"},"sm","Reaction · makes a Shockwave back along the attack's path")+(K.mehter.on?'':btn("Mehter · 3 Swell","pay",{id:"kos:Mehter"},"sm pri"))+'</div>';
  if(K.mehter.on)h+='<div class="row"><span class="lbl">Mehter tempo</span>'+[1,2,3,4].map(function(i){return '<span class="chip'+(K.mehter.step>=i?' on':'')+'">'+i+'</span>';}).join("")+'<span class="sub" style="margin:0">allies <b style="color:#fff">+'+2*num(K.mehter.step)+'</b> to attacks and saves · Start turn advances it · step 4: extra action for allies, 8d20 to you, then it stops</span>'+btn("end","kmehterend",{},"sm dgr")+'</div>';
  h+='</div>';
- h+='<div class="card"><h2>Strain <span class="sub2">−'+d.strain+' to attacks and saves (applied)</span></h2><table><tr><th>Source</th><th class="n">Levels</th><th>Clears</th><th></th></tr>'+
-  [["K","KÖS","short rest"],["R","The Rain","long rest"],["Y","The Turning Year","long rest"]].map(function(x){return '<tr><td class="cz">'+x[1]+(x[0]==="Y"?' <span class="tbd">TBD</span>':'')+'</td><td class="n">'+num(K["strain"+x[0]])+'</td><td class="sub">'+x[2]+'</td><td>'+btn("+","kstrain",{k:x[0],n:1},"sm")+btn("−","kstrain",{k:x[0],n:-1},"sm")+'</td></tr>';}).join("")+'</table><p class="sub">The module names Strain from "the Turning Year" but doesn\'t say what causes it. The Turning Year is now your Nemeton feature; ask the DM whether Holds or Leaps give Strain.</p></div>';
+ h+='<div class="card"><h2>Strain <span class="sub2">'+(d.strainRaw!==d.strain?d.strainRaw+' carried by Natalie (Bloom) · ':'')+(d.strain?'−'+d.strain+' to attacks and saves · healing ½':'no penalty')+(d.strain>=3?' · Flow −'+(d.strain-2):'')+(d.strain>=5?' · no temp HP · no Mortal recovery':'')+(d.strain>=7?' · '+2*d.strain+'% Mortal each turn':'')+'</span><span class="rt">'+kitBtn("kos")+'</span></h2><table><tr><th>Source</th><th class="n">Levels</th><th>Clears</th><th></th></tr>'+
+  [["K","KÖS","short rest"],["R","The Rain","long rest"],["Y","The Turning Year","long rest"]].map(function(x){return '<tr><td class="cz">'+x[1]+(x[0]==="Y"?' <span class="sub" style="margin:0">third turn of the same season (the first Hold is free)</span>':x[0]==="R"?' <span class="sub" style="margin:0">each stage past the first</span>':'')+'</td><td class="n">'+num(K["strain"+x[0]])+'</td><td class="sub">'+x[2]+'</td><td>'+btn("+","kstrain",{k:x[0],n:1},"sm")+btn("−","kstrain",{k:x[0],n:-1},"sm")+'</td></tr>';}).join("")+'</table><p class="sub">3+: Flow Rate drops 1 per level past the second, Hua Jin converts at half even under Şeriat. 5+: no temp HP, Mortal Damage stops healing back. 7+: 2% of your maximum per level as Mortal Damage at each Start turn. A Leap gives no Strain. Natalie\'s Spring Bloom carries all of it.</p></div>';
  /* tidepalm */
  h+='<div class="ph" style="margin-top:22px"><h1 style="font-size:22px;color:var(--tide)">Tidepalm · Persistence</h1></div>';
  h+='<div class="card ac" style="--cc:var(--tide)"><h2>Tidepalm <span class="sub2">3 Ki attack replacement · counts as a weapon switch</span><span class="rt">'+kitBtn("tidepalm")+'</span></h2><div class="row">'+btn("Spitting Tide → Fight tab","tocalc",{id:"k:tidepalm:Spitting Tide"},"pri","5d10 + DEX, 60 ft, Soaked on hit")+(T.walk?'':btn("Walking Tide · 3 Ki","pay",{id:"tidepalm:Walking Tide"}))+'</div>';
@@ -2158,6 +2266,181 @@ var stTimer=null;function renderStatusSoon(){clearTimeout(stTimer);stTimer=setTi
  renderAll();if(id){var el=document.querySelector('[data-st="'+id+'"][data-f="'+f+'"]');if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos);}catch(e){}}}},350);}
 
 
+/* ===================== HALF TRANSCENDENCE · RAHMET · GATES · STRAIN · FLOW · MORTAL DAMAGE · RESONANT SHAPE =====================
+   S.rah: Ki spent this turn (Flow Rate), Ki⇄Wild once per turn, free split swap, Mortal Damage (max HP lost, per-round cap, clean rounds),
+   Natalie's pact (Strain carried, Mortal absorbed, broken), Doubles, stolen reactions (Tarikat rain), Djinn defeated. */
+var GATE_ORDER=["spring","summer","autumn","winter"];
+function rahDefaults(){return {kiSpent:0,kw:false,swapUsed:false,mortal:0,mortalRound:0,newMortal:false,clean:0,natAbsorb:0,natBroken:false,locked:{},encLocked:{},celNoBloom:false,doubles:[],stolen:0,faFree:false,monthFree:false,seriatHold:false,holdRun:0,djinn:{},rainHealed:{}};}
+function rahSanitize(){var a=rahDefaults();if(!S.rah||typeof S.rah!=="object")S.rah=a;for(var k in a)if(S.rah[k]==null)S.rah[k]=a[k];
+ if(!Array.isArray(S.rah.doubles))S.rah.doubles=[];["locked","encLocked","djinn","rainHealed"].forEach(function(k){if(typeof S.rah[k]!=="object"||Array.isArray(S.rah[k]))S.rah[k]={};});}
+function rahOn(){return S.stance==="praxis";}
+/* the Gate open right now: the season holding in the Grove, while Rahmet holds */
+function gateNow(){return rahOn()&&S.nem&&S.nem.season?S.nem.season:"";}
+function gateDef(id){return (C.gates||{})[id]||null;}
+function resoDef(id){return (C.resonances||[]).filter(function(r){return r.id===id;})[0]||null;}
+function resoWorn(id){return S.moon.layers.some(function(L){return L.reso===id;});}
+function resoLayers(){return S.moon.layers.filter(function(L){return !!L.reso;}).length;}
+/* only the resonance whose season is holding blooms */
+function bloomNow(){var s=S.nem.season;if(!s)return "";var r=(C.resonances||[]).filter(function(x){return x.season===s&&resoWorn(x.id);})[0];if(!r)return "";if(r.id==="celeste"&&S.rah.celNoBloom)return "";return r.id;}
+function strainRaw(){return num(S.kos.strainK)+num(S.kos.strainR)+num(S.kos.strainY);}
+/* Natalie's Bloom: she carries every level, with no penalty */
+function strainEff(){return bloomNow()==="natalie"?0:strainRaw();}
+function flowRate(d){if(rahOn())return Infinity;var st=strainEff();return Math.max(0,num(d?d.pb:S.pb,8)+2+resoLayers()-(st>=3?st-2:0));}
+function gargCount(){return S.moon.layers.length+membersOn();}
+
+/* ---------- Mortal Damage ---------- */
+function mortal(v,why,noCap){var d=compute(),R=S.rah;v=Math.max(0,Math.floor(num(v)));if(!v)return 0;var orig=v,bits=[];
+ if(bloomNow()==="natalie"){var hers=Math.floor(v/2);v-=hers;R.natAbsorb=num(R.natAbsorb)+hers;bits.push("Natalie takes "+hers);}
+ if(!noCap){var cap=Math.floor(d.hpFull*0.30),room=Math.max(0,cap-num(R.mortalRound));if(v>room){bits.push("round cap: "+(v-room)+" ignored");v=room;}R.mortalRound=num(R.mortalRound)+v;}
+ if(v>0){R.mortal=num(R.mortal)+v;R.newMortal=true;R.clean=0;S.hp.cur=Math.max(0,num(S.hp.cur)-v);}
+ logline((why||"Mortal Damage")+": "+v+" Mortal Damage (max HP −"+v+", temp HP can't absorb it)"+(bits.length?" · "+bits.join(" · "):""));
+ if(num(S.hp.cur)<=0){S.pend.zero=true;comboWouldDrop("dropped to 0 HP");}
+ return v;}
+function mortalRecoveryOff(){return strainEff()>=5||!!S.rah.natBroken;}
+
+/* ---------- Rahmet ---------- */
+function rahStart(){var M=S.moon,R=S.rah;R.stolen=0;R.monthFree=false;R.seriatHold=false;
+ /* the moon enters at Gibbous (three layers) and doesn't wane while Rahmet holds */
+ M.waning=false;var add=0;while(M.layers.length<3){M.layers.push({id:uid("ly"),name:"Rahmet moonlight",type:"cold",rider:"",dmg:"4d12+WIS",tasted:false,rah:true});add++;}
+ M.age=Math.min(4,M.layers.length);return add;}
+function rahEnd(parts){var M=S.moon,R=S.rah,n=M.layers.length;M.layers=M.layers.filter(function(L){return !L.rah;});if(M.layers.length!==n)M.age=Math.min(M.age,M.layers.length);
+ if(R.stolen){parts.push(R.stolen+" stolen reaction"+(R.stolen>1?"s":"")+" fade");R.stolen=0;}R.monthFree=false;}
+/* entering a season inside Rahmet opens its Gate */
+function gateEnter(sid,parts){if(!rahOn())return;var g=gateDef(sid);if(!g)return;var N=S.nem;parts.push("GATE "+g.roman+" · "+g.n+" opens: "+g.weather);
+ if(sid==="spring"){var c=coilAdd(5);var st0=N.stage;N.stage=Math.min(4,N.stage+2);parts.push("Şeriat: +"+c+" Coils · Succession "+STAGES[st0][0]+" → "+STAGES[N.stage][0]);}
+ if(sid==="summer"){S.rah.faFree=true;parts.push("Tarikat: first Fa Jin this round costs no Coils · Members free · Moon-weapons +2 dice");}
+ if(sid==="autumn")parts.push("Marifet: Student of Two Masters fires free · the Keystone is free and always correct");
+ if(sid==="winter")parts.push("Hakikat: Hour of the Long Dusk free with no save · Interdict free");
+ var b=bloomNow();if(b){var r=resoDef(b);parts.push(r.n+" BLOOMS: "+r.bloom.split(" · ")[0]);}}
+/* Moon-weapons +2 dice under Tarikat */
+function moonExpr(e){e=String(e||"4d12+WIS");if(gateNow()!=="summer")return e;return e.replace(/^(\d+)d(\d+)/,function(_,a,b){return (+a+2)+"d"+b;});}
+
+/* ---------- turn hooks ---------- */
+function rahStartTurn(d,parts){var R=S.rah;R.kiSpent=0;R.kw=false;R.swapUsed=false;
+ var st=strainEff();if(st>=7){var v=Math.floor(d.hpMax*0.02*st);parts.push("Strain "+st+": "+v+" Mortal Damage");mortal(v,"Strain "+st);}
+ if(resoWorn("celeste"))parts.push("Celeste (The Watched): ask the DM for one creature's intended turn");
+ var b=bloomNow();if(b==="natalie"&&strainRaw())parts.push("Natalie carries your "+strainRaw()+" Strain");}
+function rahEndTurn(d,parts){S.rah.kiSpent=0;}
+function rahEndRound(d,parts){var R=S.rah;
+ if(num(R.mortal)>0){if(R.newMortal)R.clean=0;else R.clean=num(R.clean)+1;
+  if(mortalRecoveryOff()){if(R.clean>=3)parts.push("Mortal Damage would heal back, but "+(R.natBroken?"the pact with Natalie is broken":"Strain is 5+"));}
+  else if(R.clean>=3){parts.push("Three clean rounds: your maximum returns (+"+R.mortal+")");R.mortal=0;R.clean=0;}
+  else parts.push("Mortal Damage: clean round "+R.clean+"/3");}
+ R.newMortal=false;R.mortalRound=0;R.faFree=gateNow()==="summer";R.seriatHold=false;}
+function rahEndEncounter(){var R=S.rah;R.doubles=[];R.stolen=0;R.encLocked={};R.celNoBloom=false;R.kiSpent=0;R.rainHealed={};R.holdRun=0;R.seriatHold=false;
+ S.moon.layers=S.moon.layers.filter(function(L){return !L.rah;});}
+function rahLongRest(){var R=S.rah,dj=R.djinn;S.rah=rahDefaults();S.rah.djinn=dj;}
+
+/* the waning: a resonance steps out as a Double (two at most), anything past the second leaves */
+function resoStepOut(L,d,parts){var R=S.rah,r=resoDef(L.reso);if(R.doubles.length>=2){parts.push(L.name+" leaves (two Doubles already on the field)");return;}
+ var hp=Math.floor(d.hpMax*0.1);R.doubles.push({id:uid("db"),reso:L.reso,name:r?r.n:L.name,hp:hp,hpMax:hp});
+ parts.push(L.name+" steps out as a Double ("+hp+" HP): "+(r?r.dbl.split(" · ")[0]:""));}
+function natalieBreak(){var R=S.rah,owed=num(R.natAbsorb);R.natBroken=true;R.locked.natalie=true;
+ S.moon.layers=S.moon.layers.filter(function(L){return L.reso!=="natalie";});moonAgeSync();R.natAbsorb=0;
+ logline("THE PACT BREAKS: Natalie's Double is down · every level of Strain comes back · you take the "+owed+" Mortal Damage she carried · she can't be worn until a long rest · Mortal Damage stops healing back");
+ if(owed)mortal(owed,"Natalie's broken pact",true);}
+
+/* ---------- Ki: Flow Rate is enforced around every action ---------- */
+var FLOW_FREE={swap:1,setsplit:1,res:1,pipres:1,resfull:1,turnstart:1,endturn:1,endround:1,combat:1,endenc:1,shortrest:1,longrest:1,wipe:1,"import":1,initmeta:1,initfocus:1,tab:1,kxgo:1,jump:1};
+function flowGuard(a,el){if(FLOW_FREE[a]||!S.inCombat)return actCore(a,el);
+ var snap=JSON.stringify(S),ki0=resVal("ki"),spent0=num(S.rah.kiSpent);actCore(a,el);
+ var d=compute(),capLoss=Math.max(0,ki0-d.kiMax);/* a lower Ki maximum (swap, disciples) isn't spending */
+ var used=ki0-resVal("ki")-capLoss;if(used<=0)return;var fr=flowRate(d);
+ if(spent0+used>fr){S=JSON.parse(snap);sanitize();save();renderAll();flash("Flow Rate: "+fr+" Ki per turn ("+spent0+" spent already, this needs "+used+"). Rahmet removes the limit.");return;}
+ S.rah.kiSpent=spent0+used;save();renderAll();}
+
+/* ---------- Rain ---------- */
+function rainAct(a,el,d){var id=el.getAttribute("data-id"),k=el.getAttribute("data-k"),t=id?tById(id):null,K=S.kos,R=S.rah,g=gateNow(),pc=(C.rainPct||[0,2,4,7])[K.rain]||0,lt=liveTargets(),v;
+ switch(a){
+ case "rrain":if(!K.rain){flash("No rain yet");return false;}
+  if(g==="spring"){logline("Şeriat rain: allies regain "+pc+"% of their maximum (inverted) · enemies that healed since their last turn take "+2*pc+"% (mark them below)");return true;}
+  var gd=gateDef(g),typ=gd?gd.type:"";
+  lt.forEach(function(x){if(g==="autumn"){x.st.noheal=true;}if(g==="winter"&&K.rain>=3){x.st.ice=true;}
+   dline("Rain · "+(typ||"water"),x,0,pc+"% of max HP"+(g==="summer"?" lightning, ignores resistance and immunity":g==="autumn"?" necrotic, counts as Deducted Years":g==="winter"?" cold":""),(g==="summer"?"WIS save: mark fails below":g==="autumn"?"can't regain HP · the DM names one defense to strip":g==="winter"?["","speed ½","speed ¼","speed 0 · frozen into the ice, first attack each round crits"][K.rain]:"the DM applies it"),pc);});
+  logline("The rain ("+RAIN[K.rain]+", "+pc+"%) falls on every hostile"+(gd?" · "+gd.n+": "+typ:""));return true;
+ case "rheal":if(!t)return false;dline("Şeriat rain · it healed",t,0,2*pc+"% of max HP, and it loses everything it regained","inverted rain",2*pc);logline(t.name+" healed since its last turn: takes "+2*pc+"% and loses every HP it regained");return true;
+ case "rhold":if(R.seriatHold){flash("Once per round");return false;}R.seriatHold=true;logline("Şeriat: the rain holds an ally at 1 HP · the nearest enemy takes the damage that would have killed them");return true;
+ case "rsteal":if(!t)return false;R.stolen=num(R.stolen)+1;if(S.eco.rx)S.eco.rx.left=num(S.eco.rx.left)+1;logline("Tarikat: "+t.name+" fails its WIS save · you steal one Dynamic Reaction ("+R.stolen+" stolen, last until Rahmet ends)");return true;
+ case "rstrip":if(!t)return false;logline("Marifet: you name "+t.name+"'s defense aloud · stripped until your next turn");return true;
+ }
+ return undefined;}
+
+/* ---------- actions ---------- */
+function rahAct(a,el,d){var id=el.getAttribute("data-id"),k=el.getAttribute("data-k"),n=num(el.getAttribute("data-n")),R=S.rah,M=S.moon,parts=[],v,r;
+ var ra=rainAct(a,el,d);if(ra!==undefined)return ra;
+ switch(a){
+ case "rkw":if(R.kw){flash("Ki ⇄ Wild Shape is once per turn");return false;}
+  if(k==="ki2ws"){if(resVal("ki")<5){flash("5 Ki needed");return false;}if(resVal("wild")>=d.wildMax){flash("Wild Shape is already full");return false;}S.res.ki=resVal("ki")-5;S.res.wild=resVal("wild")+1;logline("Ki ⇄ Wild Shape: 5 Ki → 1 use");}
+  else{if(resVal("wild")<1){flash("No Wild Shape use to convert");return false;}S.res.wild=resVal("wild")-1;S.res.ki=Math.min(d.kiMax,resVal("ki")+5);logline("Ki ⇄ Wild Shape: 1 use → 5 Ki");}
+  R.kw=true;return true;
+ case "rwear":r=resoDef(k);if(!r)return false;
+  if(R.locked[k]){flash(r.n+" can't be worn again until a long rest");return false;}if(R.encLocked[k]){flash(r.n+" can't be worn again this encounter");return false;}
+  if(resoWorn(k)){flash(r.n+" is already worn");return false;}
+  if(M.locked){flash("Your moon stays New until a long rest");return false;}if(M.waning&&!rahOn()){flash("You can't add layers while the moon wanes");return false;}
+  if(M.layers.length>=4){var ph=M.layers.filter(function(L){return L.rah;})[0];if(ph){M.layers=M.layers.filter(function(L){return L!==ph;});}else{flash("The moon caps you at four layers");return false;}}
+  if(!useWild(1,"Resonant Shape"))return false;if(S.turnOn)ecoUse("bon");
+  M.layers.push({id:uid("ly"),name:r.n,type:r.weapon.t,rider:r.weapon.n+": "+r.weapon.rider,dmg:r.weapon.e,tasted:false,reso:k});
+  var before=M.age;moonAgeSync();if(M.age===4&&before<4&&!M.waning)moonRise(parts);
+  logline("Resonant Shape: you wear "+r.n+" (bonus · 1 use) · Desire: "+r.desire+(bloomNow()===k?" · "+r.n+" BLOOMS":"")+(parts.length?" · "+parts.join(" · "):""));return true;
+ case "rtear":r=resoDef(k);if(!r)return false;M.layers=M.layers.filter(function(L){return L.reso!==k;});moonAgeSync();R.locked[k]=true;
+  logline("You acted against "+r.n+"'s Desire: the layer tears off, and she can't be worn until a long rest");mortal(Math.floor(d.hpMax*0.10),"Torn resonance ("+r.n+")");return true;
+ case "rdrop":r=resoDef(k);M.layers=M.layers.filter(function(L){return L.reso!==k;});moonAgeSync();logline((r?r.n:"Resonance")+" layer dropped"+(k==="natalie"&&strainRaw()?" · she hands your Strain back":""));return true;
+ case "rcelfall":R.celNoBloom=true;R.encLocked.celeste=true;logline("An ally drops to 0 while Celeste is out: her Bloom ends, the light goes, and she can't be worn again this encounter");return true;
+ case "rdblhp":var db=R.doubles.filter(function(x){return x.id===id;})[0];if(!db)return false;db.hp=clamp(num(db.hp)+n,0,db.hpMax);
+  if(db.hp<=0){R.doubles=R.doubles.filter(function(x){return x!==db;});if(db.reso==="natalie")natalieBreak();else logline(db.name+"'s Double is gone");}return true;
+ case "rdbldel":R.doubles=R.doubles.filter(function(x){return x.id!==id;});return true;
+ case "rdjinn":R.djinn[k]=!R.djinn[k];var dj=(C.djinn||[]).filter(function(x){return x.id===k;})[0];if(dj)logline(dj.n+(R.djinn[k]?" defeated: "+gateDef(dj.gate).n+" deepens (the DM writes it)":" marked not defeated"));return true;
+ case "rmortal":v=num((document.getElementById("hpIn")||{}).value);if(!(v>0)){flash("Type the amount in the HP box first");return false;}mortal(v,"Mortal Damage (by hand)");(document.getElementById("hpIn")||{}).value="";return true;
+ case "rmortalclear":R.mortal=0;R.clean=0;logline("Mortal Damage cleared by hand");return true;
+ case "rnatabs":R.natAbsorb=Math.max(0,num(R.natAbsorb)+n);return true;
+ }
+ return undefined;}
+
+/* ---------- the Rahmet tab ---------- */
+function renderRah(d){var R=S.rah,N=S.nem,M=S.moon,g=gateNow(),on=rahOn(),h="",st=strainRaw(),se=strainEff(),fr=flowRate(d),bl=bloomNow();
+ h+='<div class="ph"><h1>Rahmet · Half Transcendence</h1><p>Pilgrim\'s Praxis is now <b>Rahmet</b>, the mercy that falls: four gates, forty stations. Inside it every season you enter opens a Gate. This tab also holds Resonant Shape, Mortal Damage, Flow Rate and the Djinn.</p></div>';
+ if(S.ui.help)h+='<div class="help">Enter Rahmet here or from the stance card (24 Ki, or free at Combo 40). While it holds, the season in your Grove is the open Gate: its perks switch on by themselves (free Members, free Keystone, free Hour, +2 Moon-weapon dice and so on). Press <b>Rain</b> on the KÖS tab at the start of the enemies\' turns; the Gate decides what is falling.</div>';
+ /* Rahmet */
+ h+='<div class="card ac" style="--cc:var(--moon)"><h2>Rahmet <span class="sub2">'+(on?S.st.praxis+' rounds left · Sifu 30 · Nemeton 30 · no Flow Rate':'24 Ki · or free at Combo 40 · 5 rounds · '+resVal("praxis")+'/1 left')+'</span><span class="rt">'+kitBtn("st-praxis")+'</span></h2>';
+ h+='<div class="row">'+(on?'<span class="chip on">Rahmet holds</span>':btn("Enter Rahmet · 24 Ki","stance",{id:"praxis"},"pri","",resVal("praxis")<1||resVal("ki")<24))+'<span class="sub" style="margin:0">Moon '+AGES[M.age]+(on?' · held, no waning':' · enters at Gibbous')+'</span></div>';
+ h+='<p class="sub">All three stances at once (Claws, Gore and Maw ready, switching free) · Sifu 30 and Nemeton 30 for everything · Resonance granted and can\'t be lost · Flow Rate off.'+(on&&R.stolen?' <b class="good">'+R.stolen+' stolen reaction'+(R.stolen>1?'s':'')+'</b> on top of your own.':'')+'</p></div>';
+ /* gates */
+ h+='<div class="card"><h2>Dört Kapı · The Four Gates <span class="sub2">'+(g?'open: '+gateDef(g).roman+' · '+gateDef(g).n:on?'no season yet: pick one on the Nemeton tab':'open only inside Rahmet')+'</span><span class="rt">'+kitBtn("ht-gates")+'</span></h2><div class="wheel">';
+ GATE_ORDER.forEach(function(sid){var G=gateDef(sid),dj=(C.djinn||[]).filter(function(x){return x.gate===sid;})[0],open=g===sid;
+  h+='<div class="ssn'+(open?' on':'')+'" style="--sc:'+G.color+'"><div class="t">'+G.roman+' · '+esc(G.n)+' <span style="opacity:.7">'+esc(SS[sid].n)+'</span>'+(open?' · open':'')+'</div><p><b>Weather.</b> '+esc(G.weather)+'</p><p><b>Sifu.</b> '+esc(G.sifu)+'</p><p><b>Nemeton.</b> '+esc(G.nem)+'</p><p><b>Rain.</b> '+esc(G.rain)+'</p><p><b>KÖS.</b> '+esc(G.kos)+'</p><div class="nd">'+(dj?(R.djinn[dj.id]?'Deepened by '+esc(dj.n):'Deepens when '+esc(dj.n)+' falls · locked'):'')+'</div></div>';});
+ h+='</div>';
+ if(g==="spring")h+='<div class="row">'+btn("Rain holds an ally at 1","rhold",{},"sm","",R.seriatHold)+'<span class="sub" style="margin:0">once per round; the nearest enemy takes the killing damage</span></div>';
+ h+='</div>';
+ /* resonant shape */
+ h+='<div class="card"><h2>Resonant Shape <span class="sub2">bonus · 1 Wild Shape use · layers '+M.layers.length+'/4 · Doubles '+R.doubles.length+'/2'+(bl?' · '+esc(resoDef(bl).n)+' blooms':'')+'</span><span class="rt">'+kitBtn("ht-reso")+'</span></h2>';
+ h+='<p class="sub">A layer like a beast: it takes one of your four slots, gives a Moon-weapon (in the attack builder under Moon), and steps out as a Double when the moon wanes. Only the resonance whose season is holding blooms. Acting against a Desire tears the layer off: 10% Mortal Damage and no more of them until a long rest.</p><div class="grid2">';
+ (C.resonances||[]).forEach(function(r){var w=resoWorn(r.id),b=bl===r.id,lk=R.locked[r.id]?"until a long rest":R.encLocked[r.id]?"this encounter":"";
+  h+='<div class="card" style="margin:0;border-color:'+(b?r.color:'var(--line)')+'"><h3 style="margin-top:0;color:'+r.color+'">'+esc(r.n)+' <span class="sub2">Bloom in '+SS[r.season].n+(b?' · BLOOMING':'')+'</span></h3>';
+  h+='<p class="note" style="color:var(--paper)"><b>Desire.</b> '+esc(r.desire)+'</p>';
+  h+='<div class="row">'+(w?'<span class="chip on">worn</span>'+btn("drop","rdrop",{k:r.id},"sm")+btn("acted against her Desire","rtear",{k:r.id},"sm dgr","Tear: 10% Mortal Damage, can\'t be worn until a long rest"):btn("Wear · bonus + 1 use","rwear",{k:r.id},"pri sm","",!!lk||resVal("wild")<1))+(lk?'<span class="tag blood">locked '+lk+'</span>':'')+'</div>';
+  h+='<p class="sub"><b>Trait.</b> '+esc(r.trait)+'</p><p class="sub"><b>'+esc(r.weapon.n)+'.</b> '+esc(moonExpr(r.weapon.e))+' '+esc(r.weapon.t)+', '+esc(r.weapon.rider)+'</p><p class="sub"><b>Bloom.</b> '+esc(r.bloom)+'</p><p class="sub"><b>Double.</b> '+esc(r.dbl)+'</p>';
+  if(r.id==="natalie")h+='<div class="row"><span class="lbl">The pact</span><span class="sub" style="margin:0">'+(R.natBroken?'<span class="amber">broken: Mortal Damage won\'t heal back until a long rest</span>':(b?'she carries <b>'+st+'</b> Strain · ':'')+'Mortal Damage she has absorbed: <b>'+num(R.natAbsorb)+'</b>')+'</span>'+btn("−","rnatabs",{n:-10},"sm")+btn("+","rnatabs",{n:10},"sm")+'</div>';
+  if(r.id==="celeste")h+='<div class="row">'+btn("An ally dropped to 0 while she is out","rcelfall",{},"sm dgr","",!(w||R.doubles.some(function(x){return x.reso==="celeste";}))||R.celNoBloom)+'</div>';
+  h+='</div>';});
+ h+='</div>';
+ if(R.doubles.length){h+='<table style="margin-top:10px"><tr><th>Double</th><th>HP</th><th>What it does</th><th></th></tr>';R.doubles.forEach(function(x){var r=resoDef(x.reso);h+='<tr><td class="cz">'+esc(x.name)+'</td><td class="n">'+btn("−10","rdblhp",{id:x.id,n:-10},"sm")+' <b>'+x.hp+'</b>/'+x.hpMax+' '+btn("+10","rdblhp",{id:x.id,n:10},"sm")+btn("→ 0","rdblhp",{id:x.id,n:-99999},"sm dgr")+'</td><td class="sub">'+esc(r?r.dbl:"")+'</td><td>'+btn("×","rdbldel",{id:x.id},"sm ghost")+'</td></tr>';});h+='</table>';}
+ h+='</div>';
+ /* cost */
+ var cap=Math.floor(d.hpFull*0.30);
+ h+='<div class="grid2"><div class="card"><h2>Mortal Damage <span class="sub2">max HP −'+num(R.mortal)+' · '+(num(R.mortal)?(mortalRecoveryOff()?'<span class="amber">no recovery</span>':'clean rounds '+num(R.clean)+'/3'):'none')+'</span><span class="rt">'+kitBtn("ht-cost")+'</span></h2>';
+ h+='<p class="sub">From your own features: can\'t be reduced, resisted, prevented or soaked by temp HP, and lowers your maximum. Cap '+cap+' per round (30%) · this round '+num(R.mortalRound)+'. Three clean rounds give it back. Strain 5+ or a broken pact with Natalie stops that.</p>';
+ h+='<div class="row">'+btn("Take Mortal Damage (HP box amount)","rmortal",{},"sm dgr")+btn("Clear by hand","rmortalclear",{},"sm ghost")+'</div></div>';
+ h+='<div class="card"><h2>Ki · Flow Rate <span class="sub2">'+(on?'no limit (Rahmet)':num(R.kiSpent)+' / '+fr+' Ki this turn')+'</span><span class="rt">'+kitBtn("ht-cost")+'</span></h2>';
+ h+='<p class="sub">PB + 2 = '+(d.pb+2)+(resoLayers()?' · +'+resoLayers()+' resonant layer'+(resoLayers()>1?'s':''):'')+(se>=3?' · Strain −'+(se-2):'')+'. Spending past it is refused. Combo 70 hands back '+d.pb+' Ki each turn.</p>';
+ h+='<div class="row"><span class="lbl">Ki ⇄ Wild Shape</span>'+btn("5 Ki → 1 use","rkw",{k:"ki2ws"},"sm","",R.kw)+btn("1 use → 5 Ki","rkw",{k:"ws2ki"},"sm","",R.kw)+'<span class="sub" style="margin:0">free · once per turn'+(R.kw?' · used':'')+'</span></div></div></div>';
+ /* strain summary */
+ h+='<div class="card"><h2>Strain <span class="sub2">'+st+' level'+(st===1?'':'s')+(bl==="natalie"&&st?' · Natalie carries all of it':'')+'</span><span class="rt">'+btn("trackers on KÖS →","tab",{id:"kos"},"sm ghost")+'</span></h2><p class="sub">'+(se?'−'+se+' to attacks and saves · healing you receive is halved'+(resoWorn("natalie")?' (not while you wear Natalie)':'')+(se>=3?' · Flow Rate −'+(se-2)+' · Hua Jin at half':'')+(se>=5?' · <span class="amber">no temp HP, Mortal Damage doesn\'t heal back</span>':'')+(se>=7?' · <span class="amber">'+2*se+'% Mortal Damage each Start turn</span>':''):'No Strain in effect.')+'</p></div>';
+ /* djinn */
+ h+='<div class="card"><h2>Desire of the Djinn <span class="sub2">'+(C.djinn||[]).filter(function(x){return R.djinn[x.id];}).length+'/4 · the road to Bhana</span><span class="rt">'+kitBtn("ht-djinn")+'</span></h2><div class="row">';
+ (C.djinn||[]).forEach(function(j){var G=gateDef(j.gate);h+=chip((R.djinn[j.id]?'✓ ':'')+esc(j.tribe)+' · '+esc(j.n)+' <i>'+G.roman+' '+esc(G.n)+'</i>',"rdjinn",{k:j.id},!!R.djinn[j.id],"","Deepens "+G.n);});
+ h+='</div><p class="sub">Each one you put down deepens that tribe\'s Gate and unlocks a step of the Transcendence. The deepened Gates aren\'t written yet.</p></div>';
+ $("pane-rah").innerHTML=h;}
+
 /* ===================== UI HELPERS ===================== */
 function A_(a,attrs){if(!a)return "";var s=' data-a="'+a+'"';for(var k in (attrs||{}))s+=' data-'+k+'="'+esc(attrs[k])+'"';return s;}
 function btn(label,a,attrs,cls,title,dis){return '<button class="btn '+(cls||"")+'"'+A_(a,attrs)+(title?' title="'+esc(title)+'"':'')+(dis?' disabled':'')+'>'+label+'</button>';}
@@ -2166,11 +2449,11 @@ function pips(id,max,color){var v=resVal(id),h='';for(var i=0;i<max;i++)h+='<but
 function ecoPips(e){var o=S.eco[e.id]||{left:0},h='';for(var i=0;i<e.mx;i++)h+='<button class="pip'+(i<o.left?' on':'')+'"'+A_("eco",{id:e.id,n:i})+'></button>';return h||'<span class="sub" style="margin:0">none</span>';}
 function comboColor(v){if(v>=100)return"#eaffff";if(v>=90)return"#7fccff";if(v>=80)return"#5fd6ec";if(v>=70)return"#6fe0d6";if(v>=60)return"#9fe6c8";if(v>=50)return"#cfe6b0";if(v>=40)return"#ecdcae";if(v>=36)return"#cf4763";if(v>=30)return"#e0794a";if(v>=25)return"#e0b24a";if(v>=20)return"#3fcad6";if(v>=15)return"#4fd0e6";if(v>=10)return"#4fb0d6";if(v>=5)return"#3f8fb0";return"#2f6f86";}
 function toCalc(key){S.dmg.src=key;S.dmg.ov="";S.ui.tab="fight";save();renderAll();setTimeout(function(){var el=$("atkCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},40);}
-var TABS=[["fight","Fight","every turn: attacks, targets, combo","var(--ac)"],["sifu","Sifu","Coils, Phases, Long Dusk","var(--silk)"],["nem","Nemeton","the Year, Members, the Moon, spells","var(--grove)"],["kos","KÖS · Tides","hammer, Shockwaves, Tidepalm","var(--kos)"],["kit","Kit","every ability, searchable","#cf4763"],["char","Character","stats, Equinox, skills, rests","var(--moon)"],["help","How to use","read this first","var(--dim)"]];
+var TABS=[["fight","Fight","every turn: attacks, targets, combo","var(--ac)"],["sifu","Sifu","Coils, Phases, Long Dusk","var(--silk)"],["nem","Nemeton","the Year, Members, the Moon, spells","var(--grove)"],["rah","Rahmet","Gates, Resonances, Mortal Damage","var(--moon)"],["kos","KÖS · Tides","hammer, Shockwaves, Tidepalm","var(--kos)"],["kit","Kit","every ability, searchable","#cf4763"],["char","Character","stats, Equinox, skills, rests","var(--moon)"],["help","How to use","read this first","var(--dim)"]];
 
 /* ===================== RAIL & BAR ===================== */
 function renderRail(d){var h='<div class="rail-name">Aysu Harika</div><div class="rail-ep">Wanderer Trained</div>';
- TABS.forEach(function(t){var bd="";if(t[0]==="sifu")bd=resVal("coil")?resVal("coil")+" Coils":"";if(t[0]==="nem")bd=S.nem.season?SS[S.nem.season].ch+" "+SS[S.nem.season].n:"";if(t[0]==="kos")bd=S.kos.waves.length?S.kos.waves.length+" waves":"";
+ TABS.forEach(function(t){var bd="";if(t[0]==="sifu")bd=resVal("coil")?resVal("coil")+" Coils":"";if(t[0]==="nem")bd=S.nem.season?SS[S.nem.season].ch+" "+SS[S.nem.season].n:"";if(t[0]==="kos")bd=S.kos.waves.length?S.kos.waves.length+" waves":"";if(t[0]==="rah")bd=gateNow()?gateDef(gateNow()).n:rahOn()?"Rahmet":"";
   h+='<button class="tab'+(S.ui.tab===t[0]?' on':'')+'" style="--tc:'+t[3]+'"'+A_("tab",{id:t[0]})+'><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(bd?'<span class="bd">'+esc(bd)+'</span>':'')+'</button>';});
  h+='<div class="rail-foot">Nameless God rulings<br>Saves to this device<br>Max dice on every roll</div>';
  $("rail").innerHTML=h;}
@@ -2183,11 +2466,12 @@ function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.h
   '<div class="ctl" style="margin-top:2px">'+btn("−10","hpadj",{n:-10},"sm")+'<input class="num big" type="number" data-b="hp.cur" value="'+hp+'" aria-label="Current HP"><span class="sub" style="margin:0">/ '+d.hpMax+'</span>'+btn("+10","hpadj",{n:10},"sm")+btn("↻","hpfull",{},"sm","Full HP")+'</div>'+
   '<div class="hpbar"><i style="width:'+clamp(hpP,0,100)+'%"></i><span class="mk" style="left:25%"></span><span class="mk" style="left:30%"></span><span class="mk" style="left:50%"></span></div>'+
   '<div class="ctl"><input class="num w80" type="number" id="hpIn" placeholder="amount" aria-label="HP amount">'+btn("Hit","dmghp",{},"sm dgr","Take damage: ADR first, then temp HP")+btn("Deflect −"+d.deflect,"dmghp",{k:"deflect"},"sm","Deflect Attacks")+btn("½","dmghp",{k:"half"},"sm","Resisted: halve it")+btn("Heal","healhp",{},"sm")+(d.sifu>=21?btn("Hua Jin","sfhua",{},"sm","Reaction: "+num(S.sf.hua)+" Coils soak "+num(S.sf.hua)*d.mod.wis):"")+'</div>'+
-  '<div class="sub">temp <input class="num w44" type="number" data-b="hp.temp" value="'+tmp+'"> (higher kept) · heals '+(S.stance==="wendigo"?'<span class="amber">blocked (Scourge)</span>':hp>d.hpMax/2?'×½ (Strain)':'×2 (Strain)')+(S.sf.empty?' · <span style="color:var(--silk)">Empty: resist all</span>':'')+'</div></div>';
+  '<div class="sub">temp <input class="num w44" type="number" data-b="hp.temp" value="'+tmp+'"> (higher kept) · heals '+(S.stance==="wendigo"?'<span class="amber">blocked (Scourge)</span>':hp>d.hpMax/2?'×½ (Strain)':'×2 (Strain)')+(d.strain&&!resoWorn("natalie")?' · <span class="amber">Strain ½</span>':'')+(S.sf.empty?' · <span style="color:var(--silk)">Empty: resist all</span>':'')+'</div>'+(d.mortal?'<div class="sub"><span style="color:var(--blood)">Mortal −'+d.mortal+'</span> · '+(mortalRecoveryOff()?'<span class="amber">no recovery</span>':'clean '+num(S.rah.clean)+'/3')+'</div>':'')+'</div>';
  /* ki + frustration */
  h+='<div class="vt"><div class="h"><span style="color:var(--turq)">Ki</span><span>'+btn("↻","resfull",{id:"ki"},"sm ghost","Refill")+'</span></div>'+
   '<div class="ctl">'+btn("−3","res",{id:"ki",n:-3},"sm")+btn("−","res",{id:"ki",n:-1},"sm")+'<input class="num big" type="number" data-res="ki" value="'+ki+'" aria-label="Ki"><span class="sub" style="margin:0">/ '+d.kiMax+'</span>'+btn("+","res",{id:"ki",n:1},"sm")+'</div>'+
   '<div class="meter"><i style="width:'+clamp(ki/Math.max(1,d.kiMax)*100,0,100)+'%;background:var(--turq)"></i><span class="mk" style="left:50%"></span></div>'+
+  '<div class="sub" style="margin-top:2px">Flow '+(rahOn()?'<b style="color:var(--moon)">∞ Rahmet</b>':'<b style="color:'+(num(S.rah.kiSpent)>=d.flow?'var(--amber)':'#fff')+'">'+num(S.rah.kiSpent)+'/'+d.flow+'</b> this turn')+' · '+btn("5 Ki→WS","rkw",{k:"ki2ws"},"sm ghost","Free, once per turn",S.rah.kw)+btn("WS→5 Ki","rkw",{k:"ws2ki"},"sm ghost","Free, once per turn",S.rah.kw)+'</div>'+
   '<div class="ctl"><span class="sub" style="margin:0;color:var(--copper)">FRUSTRATION '+fr+'/'+d.pb+'</span><div class="pips">'+pips("fr",d.pb,"var(--copper)")+'</div></div>'+
   '<div class="ctl"><span class="sub" style="margin:0;color:#5fd2c0">TEMPO '+resVal("tempo")+'/'+d.pb+' · REACTIONS '+num((S.eco.rx||{}).left)+'</span><div class="pips">'+pips("tempo",d.pb,"#5fd2c0")+'</div></div></div>';
  /* ripping rapids */
@@ -2196,7 +2480,7 @@ function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.h
   '<div class="ctl">'+btn("hit +1","combo",{n:1},"sm","Same weapon as the last hit")+btn("switch +3","combo",{n:3},"sm","A different weapon")+btn("miss "+S.combo.miss+"/3","cmiss",{},"sm dgr")+btn("−1","combo",{n:-1},"sm")+btn("↺","comboreset",{},"sm","Reset")+'</div>'+
   '<div class="sub" style="color:'+c+'">'+(tr?tr[0]+' · '+esc(tr[1].split(".")[0]):'Building the wave')+(nx?' <span style="color:var(--dimmer)">· next '+nx[0]+'</span>':'')+'</div></div>';
  /* defense */
- h+='<div class="vt" style="border-color:'+stn.color+'66"><div class="h"><span style="color:'+stn.color+'">'+esc(stn.name)+(S.stance==="praxis"?' · '+S.st.praxis+' rnd':'')+'</span><span>'+(S.phase?esc(phaseDef(S.phase).n):'')+'</span></div>'+
+ h+='<div class="vt" style="border-color:'+stn.color+'66"><div class="h"><span style="color:'+stn.color+'">'+esc(stn.name)+(S.stance==="praxis"?' · '+S.st.praxis+' rnd'+(gateNow()?' · '+esc(gateDef(gateNow()).n):''):'')+'</span><span>'+(S.phase?esc(phaseDef(S.phase).n):'')+'</span></div>'+
   '<div class="ctl" style="gap:12px;align-items:baseline"><span><span class="sub" style="margin:0">AC </span><b class="cz" style="font-size:24px;color:#fff" title="'+esc(d.acBits)+'">'+d.ac+'</b></span><span><span class="sub" style="margin:0">Speed </span><b class="cz" style="font-size:19px;color:#fff">'+d.speed+'</b></span><span><span class="sub" style="margin:0">ADR </span><b class="cz" style="font-size:19px;color:#fff">'+d.adr+'</b></span><span><span class="sub" style="margin:0">Init </span><b class="cz" style="font-size:19px;color:#fff">'+sgn(d.init)+'</b></span></div>'+
   '<div class="sub">DC '+d.dc+' · PB '+sgn(d.pb)+' · atk '+sgn(d.atk)+(S.reso.on?' · <span style="color:var(--ac)">Resonant</span>':'')+(d.strain?' · <span class="amber">Strain −'+d.strain+'</span>':'')+(d.kosGround?' · <span class="amber">KÖS grounded: ½ speed</span>':'')+'</div>'+
   '<div class="ctl"><span class="sub" style="margin:0">±AC</span><input class="num w44" type="number" data-b="sit.ac" value="'+num(S.sit.ac)+'"><span class="sub" style="margin:0">±ft</span><input class="num w44" type="number" data-b="sit.speed" value="'+num(S.sit.speed)+'"><span class="sub" style="margin:0">ADR</span><input class="num w44" type="number" data-b="sit.adr" value="'+num(S.sit.adr)+'" title="Flat damage reduction per hit, taken off before temp HP"></div></div>';
@@ -2204,12 +2488,12 @@ function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.h
  h+='<div class="vt"><div class="h"><span style="color:var(--silk)">Coils · Sifu '+d.sifu+'</span><span style="color:var(--grove)">Nemeton '+d.nem+'</span></div>'+
   '<div class="ctl">'+btn("−","sfcoil",{n:-1},"sm")+'<b class="cz" style="font-size:22px;color:var(--silk)">'+resVal("coil")+'</b><span class="sub" style="margin:0">/ '+d.coilMax+'</span>'+btn("+","sfcoil",{n:1},"sm")+(S.sf.empty?'<span class="tag" style="color:var(--silk)">Empty</span>':'')+'</div>'+
   '<div class="ctl"><span class="sub" style="margin:0;color:var(--grove)">Wild Shape</span>'+btn("−","res",{id:"wild",n:-1},"sm")+'<b style="color:var(--grove)">'+resVal("wild")+'</b><span class="sub" style="margin:0">/ '+d.wildMax+'</span>'+btn("+","res",{id:"wild",n:1},"sm")+'<span class="sub" style="margin:0 0 0 6px;color:var(--kos)">Swell <b style="color:#fff">'+resVal("swell")+'</b></span></div>'+
-  '<div class="sub">'+(S.nem.season?'<span style="color:'+SS[S.nem.season].c+'">'+SS[S.nem.season].ch+' '+SS[S.nem.season].n+'</span> · ':'')+((S.moon.layers.length||S.moon.age)?'<span style="color:var(--moon)">'+AGES[S.moon.age]+' moon</span> · ':'')+'Members '+membersOn()+'</div></div>';
+  '<div class="sub">'+(S.nem.season?'<span style="color:'+SS[S.nem.season].c+'">'+SS[S.nem.season].ch+' '+SS[S.nem.season].n+'</span> · ':'')+((S.moon.layers.length||S.moon.age)?'<span style="color:var(--moon)">'+AGES[S.moon.age]+' moon</span> · ':'')+'Members '+membersOn()+(gargCount()>=3?' · <span class="tag">Gargantuan</span>':'')+(bloomNow()?' · <span style="color:'+resoDef(bloomNow()).color+'">'+esc(resoDef(bloomNow()).n)+' blooms</span>':'')+'</div></div>';
  h+='</div>';
  h+=renderStatusRow(d);}
  h+='<div class="turnrow"><span class="round">ROUND '+S.round+(S.turnOn?' · YOUR TURN':'')+'</span>'+
   btn("Start turn","turnstart",{},S.turnOn?"sm":"sm pri","The year turns, the moon wanes, Ki and healing at the start of your turn")+btn("End turn","endturn",{},S.turnOn?"sm pri":"sm","Effects tick, once-per-turn uses reset, Cavitation lands")+btn("End round","endround",{},"sm","Slack check, Po settle, actions refill, round +1")+
-  '<span class="split"><b>'+esc(d.splitName)+'</b>'+(S.stance==="praxis"?'':btn("Swap ⇄","swap",{},"sm","Bonus action: Sifu 30 / Nemeton 22 ⇄ Sifu 22 / Nemeton 30"))+'</span>'+
+  '<span class="split"><b>'+esc(d.splitName)+'</b>'+(S.stance==="praxis"?'':btn("Swap ⇄","swap",{},"sm","Free action at the start of your turn: Sifu 30 / Nemeton 22 ⇄ Sifu 22 / Nemeton 30",S.inCombat&&(!S.turnOn||S.rah.swapUsed)))+'</span>'+
   btn(S.ui.fold?"Show trackers":"Hide trackers","fold",{},"sm ghost")+'</div>';
  $("bar").innerHTML=h;}
 function renderPending(d){var P=S.pend,h="";
@@ -2304,11 +2588,11 @@ function renderRapids(d){var v=S.combo.v,tr=tierOf(v),nx=nextTier(v),c=comboColo
  h+='<details class="more"><summary>All tiers</summary><table style="margin-top:6px">'+(C.thresholds||[]).map(function(t){return '<tr'+(v>=t[0]?' style="color:#fff"':' style="color:var(--dim)"')+'><td class="n">'+t[0]+'</td><td>'+esc(t[1])+'</td></tr>';}).join("")+'</table></details></div>';
  return h;}
 function renderStance(d){var h='<div class="card"><h2>Stance · Lunar Phase <span class="sub2">'+esc(STANCE[S.stance].role)+'</span><span class="rt">'+kitBtn("st-"+S.stance)+'</span></h2><div class="row">';
- (C.stances||[]).forEach(function(s){h+='<button class="chip'+(S.stance===s.id?' on':'')+'" style="'+(S.stance===s.id?'border-color:'+s.color+';background:'+s.color+'33':'')+'"'+A_("stance",{id:s.id})+' title="'+esc(s.role)+'">'+esc(s.name)+(s.id==="praxis"?' <i>28 Ki · 30/30</i>':'')+'</button>';});
- h+='</div><p class="sub">Switching stance never drops the combo. Praxis gives Sifu 30 and Nemeton 30 for its 5 rounds.</p>';
+ (C.stances||[]).forEach(function(s){h+='<button class="chip'+(S.stance===s.id?' on':'')+'" style="'+(S.stance===s.id?'border-color:'+s.color+';background:'+s.color+'33':'')+'"'+A_("stance",{id:s.id})+' title="'+esc(s.role)+'">'+esc(s.name)+(s.id==="praxis"?' <i>24 Ki · 5 rounds</i>':'')+'</button>';});
+ h+='</div><p class="sub">Switching stance never drops the combo. Rahmet (Pilgrim\'s Praxis) runs all three stances and gives Sifu 30 and Nemeton 30 for its 5 rounds.</p>';
  if(inStance("tide"))h+='<div class="row"><span class="lbl" style="color:var(--tide)">Crashing Tide</span><span class="sub" style="margin:0">Echoes</span>'+btn("−","st",{k:"echo",n:-1},"sm")+'<b>'+num(S.st.echo)+'</b>'+btn("+","st",{k:"echo",n:1},"sm")+btn("detonate →","tocalc",{id:"c:echo"},"sm","",!S.st.echo)+'<span class="sub" style="margin:0">Ice Clones</span>'+btn("−","st",{k:"clones",n:-1},"sm")+'<b>'+num(S.st.clones)+'</b>'+btn("+","st",{k:"clones",n:1},"sm")+'<span class="sub" style="margin:0">Shattered (+1 AC each)</span>'+btn("−","st",{k:"shattered",n:-1},"sm")+'<b>'+num(S.st.shattered)+'</b>'+btn("+","st",{k:"shattered",n:1},"sm")+'</div>';
  if(inStance("wendigo")){var hu=num(S.st.hunger);h+='<div class="row"><span class="lbl" style="color:var(--wendigo)">Desecration</span><span class="sub" style="margin:0">Hunger</span>'+btn("−","st",{k:"hunger",n:-1},"sm")+'<b style="color:'+(hu>=5?'var(--blood)':'#fff')+'">'+hu+'</b>'+btn("+","st",{k:"hunger",n:1},"sm")+(hu>=5?'<span class="tag blood">WIS save DC '+(22+hu-5)+'</span>':'')+(S.flags.revolt?'<span class="tag blood">Revolt primed ×2.5</span>':btn("Prime Revolt · 2 Hunger","revolt",{},"sm","",hu<2))+'<span class="sub" style="margin:0">Flash Freeze</span><div class="pips">'+pips("flash",3,"var(--wendigo)")+'</div><span class="sub" style="margin:0">DEX +6, STR +5, CON +10 applied</span></div>';}
- if(S.stance==="praxis")h+='<div class="row"><span class="lbl" style="color:var(--moon)">The New Moon</span><span class="sub" style="margin:0">'+S.st.praxis+' rounds left · Creed</span>'+chip("Ebb · push + 2d12","creed",{k:"ebb"},S.st.creed==="ebb")+chip("Flow · allies +10 HP","creed",{k:"flow"},S.st.creed==="flow")+'</div>';
+ if(S.stance==="praxis"){var gn=gateNow();h+='<div class="row"><span class="lbl" style="color:var(--moon)">Rahmet</span><span class="sub" style="margin:0">'+S.st.praxis+' rounds left · '+(gn?'Gate '+gateDef(gn).roman+' · '+esc(gateDef(gn).n)+' open':'no Gate open yet')+'</span>'+btn("Gates →","tab",{id:"rah"},"sm ghost")+'</div>';}
  h+='<div class="row"><span class="lbl">Three-Step Resonance</span>'+["tide","wendigo","shaman"].map(function(k){return chip((S.reso[k]?"✓ ":"")+STANCE[k].name,"reso",{k:k},S.reso[k]);}).join("")+chip(S.reso.on?"Resonant":"not Resonant","reso",{k:"on"},S.reso.on)+'</div>';
  h+='<div class="row"><span class="lbl">Start of turn</span>'+chip("In water","sot",{k:"water"},S.flags.water,"","Water's Welcome")+chip("Submerged","sot",{k:"submerged"},S.flags.submerged)+chip("In light","sot",{k:"light"},S.flags.light,"","Radiant Tide Regeneration")+'</div>';
  h+='<h3>Lunar Phase · Equinox <span class="sub2">bonus · '+resVal("equinox")+'/'+Math.max(1,d.mod.wis)+' uses</span></h3><div class="row">';
@@ -2327,8 +2611,8 @@ function renderEffects(d){var h='<div class="card"><h2>Timed effects <span class
  h+='<details class="more"><summary>Add one</summary><div class="row" style="margin-top:6px">'+(C.effectPresets||[]).map(function(p,i){return btn(esc(p.name),"fxadd",{n:i},"sm");}).join("")+'</div></details></div>';return h;}
 
 /* ===================== KIT TAB ===================== */
-var KX_SRC=[["feat","Wanderer techniques","Technique"],["stance","Stances","Stance"],["prestige","Prestige: Sifu, Long Dusk, Nemeton, Aesa Éscai","Prestige"],["class","Monk and druid 1–20","Class"],["origin","Traits & origin","Origin"],["equip","Equipment","Equipment"],["custom","Added at the table","Custom"]];
-var KX_TAB={stances:"fight",monk:"sifu",sifu:"sifu",dusk:"sifu",druid:"nem",nem:"nem",moon:"nem",kos:"kos",combo:"kos",traits:"char"};
+var KX_SRC=[["transcend","Half Transcendence: Rahmet, Gates, Resonant Shape","Transcendence"],["feat","Wanderer techniques","Technique"],["stance","Stances","Stance"],["prestige","Prestige: Sifu, Long Dusk, Nemeton, Aesa Éscai","Prestige"],["class","Monk and druid 1–20","Class"],["origin","Traits & origin","Origin"],["equip","Equipment","Equipment"],["custom","Added at the table","Custom"]];
+var KX_TAB={rah:"rah",stances:"fight",monk:"sifu",sifu:"sifu",dusk:"sifu",druid:"nem",nem:"nem",moon:"nem",kos:"kos",combo:"kos",traits:"char"};
 function kxSrcOf(sec){if(sec.id==="custom")return "custom";if(sec.src)return sec.src;return (C.kitSrcByPane||{})[sec.pane]||"feat";}
 function kxHay(sec,a){return (a.n+" | "+(KNAME[a.k]||a.k)+" "+(a.cost||"")+" "+(a.dmg||"")+" | "+(sec.title||"")+" | "+plain(a.text)).toLowerCase();}
 function renderKit(d){var secs=kitSecs(),kc={all:0,pinned:0},sc={};
@@ -2366,15 +2650,15 @@ function kxFilter(){var root=$("pane-kit");if(!root)return;var toks=String(S.ui.
 
 /* ===================== CHARACTER TAB ===================== */
 function renderChar(d){var h='<div class="ph"><h1>Character</h1><p>Water Genasi · Folk Hero · True Neutral · level 52 (Sifu and Nemeton prestige). Everything on the sheet reads these numbers.</p></div>';
- var sp=C.splits;h+='<div class="card ac"><h2>Level split <span class="sub2">swap as a bonus action · Praxis gives 30/30</span></h2><div class="row">'+chip(sp.sifu.n,"setsplit",{k:"sifu"},S.split==="sifu"&&S.stance!=="praxis")+chip(sp.nemeton.n,"setsplit",{k:"nemeton"},S.split==="nemeton"&&S.stance!=="praxis")+(S.stance==="praxis"?'<span class="chip on">Praxis: Sifu 30 · Nemeton 30</span>':'')+'</div>'+
+ var sp=C.splits;h+='<div class="card ac"><h2>Level split <span class="sub2">free action at the start of your turn · Resonant: lower class counts as 26 · Rahmet gives 30/30</span></h2><div class="row">'+chip(sp.sifu.n,"setsplit",{k:"sifu"},S.split==="sifu"&&S.stance!=="praxis")+chip(sp.nemeton.n,"setsplit",{k:"nemeton"},S.split==="nemeton"&&S.stance!=="praxis")+(S.stance==="praxis"?'<span class="chip on">Rahmet: Sifu 30 · Nemeton 30</span>':S.reso.on?'<span class="chip on">Resonant: lower class counts as 26</span>':'')+'</div>'+
   '<table style="margin-top:8px"><tr><th></th><th class="n">Ki</th><th class="n">Coil max</th><th class="n">Limb dice</th><th class="n">Wild Shape</th><th class="n">Grove</th><th class="n">Members</th><th class="n">9th slots</th><th class="n">Hit dice</th><th class="n">Max HP</th></tr>'+
   ["sifu","nemeton","praxis"].map(function(k){var s=sp[k],a=C.sifuTable[s.sifu],b=C.nemTable[s.nem];return '<tr'+(splitNow()===s?' style="color:#fff"':' style="color:var(--dim)"')+'><td>'+esc(s.n)+'</td><td class="n">'+a[0]+'</td><td class="n">'+a[1]+'</td><td class="n">+'+a[2]+'</td><td class="n">'+b[0]+'</td><td class="n">'+b[1]+' ft</td><td class="n">'+b[2]+'</td><td class="n">'+slotsFor(s.nem)[9]+'</td><td class="n">'+(s.sifu+s.nem)+'d10</td><td class="n">'+(s.sifu+s.nem)*(10+d.bmod.con)+'</td></tr>';}).join("")+'</table>'+
-  '<p class="sub">Ki shown before disciples (−3 each). Swapping 30/22 ↔ 22/30 keeps 52 levels, so HP stays the same. <b>Praxis 30/30 is 60 levels: 60 hit dice and the HP to match.</b> Max HP rises when Praxis starts (current HP goes up by the same amount) and drops back when it ends. Max HP in the table uses base CON, before Burning the Capital and other cuts; a stance that raises CON raises it (Praxis in play: 60 × (10 + its CON mod)).</p></div>';
+  '<p class="sub">Ki shown before disciples (−3 each). Swapping 30/22 ↔ 22/30 keeps 52 levels, so HP stays the same. <b>Rahmet 30/30 is 60 levels: 60 hit dice and the HP to match.</b> Resonance’s 26 is for features and tables only; hit dice stay at 52. On a swap the Wild Shape and Ki maximums move but your current totals don’t rise (swapping down caps them). Max HP rises when Rahmet starts (current HP goes up by the same amount) and drops back when it ends. Max HP in the table uses base CON, before Burning the Capital and other cuts; a stance that raises CON raises it (Praxis in play: 60 × (10 + its CON mod)).</p></div>';
  h+='<div class="card"><h2>Ability scores <span class="sub2">base → in play</span></h2><div class="grid3" style="grid-template-columns:repeat(6,minmax(0,1fr))">';
  var hk=highestKey(S.stats);STATS.forEach(function(s){var k=s[0],chg=d.stats[k]!==num(S.stats[k]);h+='<div class="stat"'+(chg?' style="border-color:var(--moon)"':'')+'><div class="k">'+k.toUpperCase()+(k===hk?' · high':'')+'</div><div class="v">'+sgn(d.mod[k])+'</div><div class="s">'+(chg?S.stats[k]+' → ':'')+d.stats[k]+' · save '+sgn(d.save[k])+'</div><input class="num w44" type="number" data-b="stats.'+k+'" value="'+num(S.stats[k])+'" aria-label="'+s[1]+'" style="margin-top:4px"></div>';});
  h+='</div><h3>Equinox stat effect</h3><div class="row">'+chip("None","eqmode",{k:"base"},S.eq.mode==="base")+chip("Reflection · raise one to match the highest","eqmode",{k:"reflection"},S.eq.mode==="reflection")+chip("Rotation · swap two","eqmode",{k:"rotation"},S.eq.mode==="rotation")+'</div>';
  if(S.eq.mode!=="base"){h+='<div class="row">';STATS.forEach(function(s){var k=s[0],sel=S.eq.mode==="reflection"?S.eq.reflect===k:S.eq.rotate.indexOf(k)>=0;h+=chip(k.toUpperCase(),"eqpick",{k:k},sel);});h+='</div>';}
- h+='<p class="sub">'+(inStance("wendigo")?'Half Wendigo adds DEX +6, STR +5, CON +10 (HP follows CON). ':'')+'Max HP '+d.hpMax+' = 52 × (10 + CON '+sgn(d.mod.con)+')'+(d.hpCut?' − '+d.hpCut+' (burned, Ledger, husks)':'')+'.</p></div>';
+ h+='<p class="sub">'+(inStance("wendigo")?'Half Wendigo adds DEX +6, STR +5, CON +10 (HP follows CON). ':'')+'Max HP '+d.hpMax+' = '+d.level+' × (10 + CON '+sgn(d.mod.con)+')'+(d.hpCut?' − '+d.hpCut+' (burned, Ledger, husks'+(d.mortal?', Mortal Damage '+d.mortal:'')+')':'')+'.</p></div>';
  h+='<div class="grid2"><div class="card"><h2>Defenses</h2><div class="grid3"><div class="stat"><div class="k">AC</div><div class="v">'+d.ac+'</div><div class="s">'+esc(d.acBits)+'</div></div><div class="stat"><div class="k">Initiative</div><div class="v">'+sgn(d.init)+'</div><div class="s">DEX + PB (Alert) + 2</div></div><div class="stat"><div class="k">Speed</div><div class="v">'+d.speed+'</div><div class="s">ft</div></div><div class="stat"><div class="k">Ki save DC</div><div class="v">'+d.dc+'</div><div class="s">8 + PB + WIS</div></div><div class="stat"><div class="k">Attack</div><div class="v">'+sgn(d.atk)+'</div><div class="s">PB + DEX'+(d.strain?' − Strain':'')+'</div></div><div class="stat"><div class="k">Passive Perception</div><div class="v">'+d.passive+'</div></div></div>';
  var df=C.defenses||{};h+='<p class="sub" style="margin-top:10px">Immune: '+esc((df.imm||[]).join(", "))+' · Resist: '+esc((df.res||[]).join(", "))+' · Vulnerable: '+esc((df.vul||[]).join(", "))+'<br>Condition immune: '+esc((df.cimm||[]).join(", "))+' · Condition vulnerable: '+esc((df.cvul||[]).join(", "))+'</p>';
  h+='<div class="row"><span class="lbl">Other AC</span><input class="num w44" type="number" data-b="sit.ac" value="'+num(S.sit.ac)+'"><span class="lbl">Other speed</span><input class="num w44" type="number" data-b="sit.speed" value="'+num(S.sit.speed)+'"></div></div>';
@@ -2389,25 +2673,27 @@ function renderHelp(d){var h='<div class="ph"><h1>How to use this sheet</h1><p>S
  var Q=[["The turn","<b>Start turn</b> turns the year (and fires its Node), wanes the moon, adds Ki from Resonance, Combo 70 and the Dao, heals Water's Welcome, moves Shockwaves and the Walking Tide. <b>End turn</b> ticks effects and statuses, checks the combo drop, lands Cavitation, resets once-per-turn uses. <b>End round</b> runs the Slack check on Coils, lets Po settle, ages Shockwaves, feeds (or doesn't feed) Mánagarmr, refills your actions and Dynamic Reactions, and counts the round."],
   ["Logging an attack","Fight tab → Attack. 1: tap what you hit with. Optional: a Ki-Infused Strike or Special Move on top of a weapon. 2: tap the target (for the KÖS, tap everyone in the arc). 3: for limb strikes, pick the Phase and any Fa Jin or Touch of the Long Death. Then <b>Hit</b> or <b>Miss</b>. The number shown is the maxed total; anything that is a percent of the target's max HP is shown separately for the DM."],
   ["What updates by itself","Ripping Rapids (hits, switches, Ki on hit, Erosion), Coils, the Phase chain and Great Circulation, Listening, Seven Po, Cook Ding's seams and limbs, Repetition, the Ledger (theirs and yours), Three Drops tasting, Shockwaves and Cavitation, Autumn's temp HP prompt, kill bonus, Last Breath."],
-  ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a bonus action (Swap ⇄ in the top bar). Praxis gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split (Praxis also raises hit dice and HP to 60 levels), and features above your current level show a ‘needs’ tag."],
+  ["Rahmet · Half Transcendence","The <b>Rahmet</b> tab holds Pilgrim\'s Praxis (now Rahmet, 24 Ki or free at Combo 40), the <b>Four Gates</b> (each season you enter inside Rahmet opens one; its perks switch on by themselves), <b>Resonant Shape</b> (wear Natalie or Celeste as a layer, Bloom in their season, Doubles when the moon wanes), <b>Mortal Damage</b> (lowers your maximum, capped at 30% a round, heals back after three clean rounds), <b>Flow Rate</b> (PB + 2 Ki a turn outside Rahmet; the sheet refuses spending past it) and the <b>Desire of the Djinn</b>. Rain by stage and Gate, and Strain, are on the KÖS tab."],
+  ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a free action at the start of his turn (Swap ⇄ in the top bar). While Resonant the lower class counts as 26. Rahmet gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split (Rahmet also raises hit dice and HP to 60 levels; on a swap your current Wild Shape uses never rise, and swapping down caps them), and features above your current level show a ‘needs’ tag."],
   ["Targets","You don't know enemy HP or AC, so targets keep counts: damage dealt, % of max HP dealt, AC lost to Erosion, max HP taken by the Ledger. Press <b>Down</b> when the DM says it drops; mark <b>below ¼</b> when the DM says so (Unjointing, The Closing)."],
-  ["Where things live","<b>Sifu</b>: Coils, Phases, disciples, Listening, Cook Ding, Ten Thousand Kicks, Stealing the Art, the Dao, plus the Gate of the Long Dusk. <b>Nemeton</b>: the Turning Year, Succession, Members, Keystone, Interdict, Pentads, MAT/ANM, Pangu's Death, the moon's ages and layers, Hanes Taliesin, Actaeon, Mánagarmr, spells. <b>KÖS · Tides</b>: the hammer, Swell, Shockwaves, Rain, Narrows, Mehter, Strain, Tidepalm, Persistence. <b>Kit</b>: every rule, searchable."],
-  ["House rules on this sheet","Nameless God rulings: no TL, Morale or armor caps; Tempo is used (PB, back on a short rest); AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at End round. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Praxis 30/30 is 60 levels (hit dice and HP too); Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
+  ["Where things live","<b>Sifu</b>: Coils, Phases, disciples, Listening, Cook Ding, Ten Thousand Kicks, Stealing the Art, the Dao, plus the Gate of the Long Dusk. <b>Rahmet</b>: the Gates, Resonant Shape, Mortal Damage, Flow Rate, Ki ⇄ Wild Shape, the Djinn. <b>Nemeton</b>: the Turning Year, Succession, Members, Keystone, Interdict, Pentads, MAT/ANM, Pangu's Death, the moon's ages and layers, Hanes Taliesin, Actaeon, Mánagarmr, spells. <b>KÖS · Tides</b>: the hammer, Swell, Shockwaves, Rain, Narrows, Mehter, Strain, Tidepalm, Persistence. <b>Kit</b>: every rule, searchable."],
+  ["House rules on this sheet","Nameless God rulings: no TL, Morale or armor caps; Tempo is used (PB, back on a short rest); AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at End round. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Rahmet 30/30 is 60 levels (hit dice and HP too); Turning Year Strain comes from holding the same season a third turn in a row; Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
  Q.forEach(function(q){h+='<div class="card"><h2>'+q[0]+'</h2><p>'+q[1]+'</p></div>';});
- h+='<div class="card ac" style="--cc:var(--amber)"><h2>Open questions for the DM</h2><ul style="margin-left:20px"><li>The KÖS module mentions Strain "from the Turning Year" but never says what causes it.</li></ul></div>';
+ h+='<div class="card ac" style="--cc:var(--amber)"><h2>Open questions for the DM</h2><ul style="margin-left:20px"><li>Flow Rate is PB + 2 (10) plus 1 per resonant layer, and he has only two resonances, so outside Rahmet the most is 12. The patch says a full 20-Ki Ledger needs "Rahmet or four resonant layers", which would only reach 14. Is the +1 per layer meant to be bigger?</li><li>Hua Jin on the Sifu doc only reduces damage; the patch talks about Hua Jin "converting" at half (full under Şeriat) and Hua Jin temp HP. The sheet turns any Hua Jin soak beyond the hit into temp HP at half value (full under Şeriat). Is that the intended rule?</li><li>Rahmet enters at Gibbous with three layers: when he wears fewer, the sheet fills the gap with "Rahmet moonlight" layers (4d12 + WIS cold) that fade when Rahmet ends. Is that right, or should it need real shapes?</li><li>The Gates also apply to the season already holding when Rahmet starts (only the one-time entry effects, like Şeriat’s +5 Coils, wait for a season to be entered). Is that right?</li></ul></div>';
  $("pane-help").innerHTML=h;}
 
 /* ===================== RENDER ALL ===================== */
 function renderAll(){var d=compute();ensureRes(d);hpSync(d);d=compute();ensureRes(d);
  renderRail(d);renderBar(d);renderPending(d);
  TABS.forEach(function(t){var el=$("pane-"+t[0]);if(el)el.hidden=S.ui.tab!==t[0];});
- var tab=S.ui.tab;if(tab==="fight")renderFight(d);else if(tab==="sifu")renderSifu(d);else if(tab==="nem")renderNem(d);else if(tab==="kos")renderKos(d);else if(tab==="kit")renderKit(d);else if(tab==="char")renderChar(d);else renderHelp(d);
+ var tab=S.ui.tab;if(tab==="fight")renderFight(d);else if(tab==="sifu")renderSifu(d);else if(tab==="nem")renderNem(d);else if(tab==="rah")renderRah(d);else if(tab==="kos")renderKos(d);else if(tab==="kit")renderKit(d);else if(tab==="char")renderChar(d);else renderHelp(d);
  renderStatusModal(d);
  var stn=STANCE[S.stance];document.documentElement.style.setProperty("--ac",stn?stn.color:"#3fcad6");document.documentElement.style.setProperty("--ac-soft",(stn?stn.color:"#3fcad6")+"22");document.documentElement.style.setProperty("--ac-line",(stn?stn.color:"#3fcad6")+"66");}
 
 /* ===================== ACTIONS ===================== */
 function val(id){var e=$(id);return e?e.value:"";}
-function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribute("data-k"),n=num(el.getAttribute("data-n")),t=id?tById(id):null,v;
+function act(a,el){return flowGuard(a,el);}
+function actCore(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribute("data-k"),n=num(el.getAttribute("data-n")),t=id?tById(id):null,v;
  switch(a){
  case "tab":S.ui.tab=id;S.ui.tstat="";window.scrollTo(0,0);break;
  case "jump":var j=$(id);if(j)j.scrollIntoView({behavior:"smooth",block:"start"});return;
@@ -2425,7 +2711,7 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
  case "endenc":if(!window.confirm("End the encounter? Combo, Coils, Frustration, the year and the moon reset."))return;endEncounter();break;
  case "shortrest":shortRest();break;
  case "longrest":if(!window.confirm("Long rest? Everything refills and per-rest effects clear."))return;longRest();break;
- case "swap":swapSplit();break;
+ case "swap":if(swapSplit()===false)return;break;
  case "drx":if(!useReaction(id))return;break;
  case "tempo":if(!useTempo(id))return;break;
  case "rxparry":parryLanded();break;
@@ -2462,8 +2748,7 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
  case "phase":setPhase(id);break;
  case "st":S.st[k]=Math.max(0,num(S.st[k])+n);if(k==="echo")S.st.echo=Math.min(3,S.st.echo);break;
  case "revolt":if(num(S.st.hunger)<2)return;S.st.hunger-=2;S.flags.revolt=true;logline("Revolt primed: next attack ×2.5");break;
- case "creed":S.st.creed=k;logline("Creed: "+cap1(k));break;
- case "reso":if(k==="on")S.reso.on=!S.reso.on;else{S.reso[k]=!S.reso[k];if(S.reso.tide&&S.reso.wendigo&&S.reso.shaman)S.reso.on=true;}break;
+  case "reso":if(k==="on")S.reso.on=!S.reso.on;else{S.reso[k]=!S.reso[k];if(S.reso.tide&&S.reso.wendigo&&S.reso.shaman)S.reso.on=true;}break;
  case "sot":S.flags[k]=!S.flags[k];break;
  case "eqmode":S.eq.mode=k;break;
  case "eqpick":if(S.eq.mode==="reflection")S.eq.reflect=S.eq.reflect===k?"":k;else{var i=S.eq.rotate.indexOf(k);if(i>=0)S.eq.rotate.splice(i,1);else{S.eq.rotate.push(k);if(S.eq.rotate.length>2)S.eq.rotate.shift();}}break;
@@ -2499,7 +2784,7 @@ function act(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribu
  case "import":var inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.onchange=function(){var f=inp.files[0];if(!f)return;f.text().then(function(tx){try{var dd=JSON.parse(tx);if(dd.schema!==5)throw 0;S=defaults();deep(S,dd);sanitize();save();renderAll();toast("Save imported");}catch(e){flash("That isn't a v5 save file");}});};inp.click();return;
  case "wipe":if(!window.confirm("Reset the whole sheet to the starting state? This can't be undone."))return;S=defaults();sanitize();break;
  default:
-  var r=sfAct(a,el,d);if(r===undefined)r=nemAct(a,el,d);if(r===undefined)r=kosAct(a,el,d);if(r===undefined)r=statusAct(a,el,d);
+  var r=sfAct(a,el,d);if(r===undefined)r=rahAct(a,el,d);if(r===undefined)r=nemAct(a,el,d);if(r===undefined)r=kosAct(a,el,d);if(r===undefined)r=statusAct(a,el,d);
   if(r===false||r===null||r===undefined)return;
  }
  save();renderAll();}

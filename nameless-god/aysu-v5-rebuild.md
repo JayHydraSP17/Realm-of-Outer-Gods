@@ -1,5 +1,7 @@
 # Aysu Harika · v5 rebuild (Sifu 30 / Nemeton 22)
 
+> Updated by the Half Transcendence patch: Pilgrim's Praxis is now **Rahmet** (24 Ki), the split swap is a free action at the start of the turn, and Strain, Mortal Damage and Flow Rate have new rules. See `aysu-half-transcendence.md`.
+
 Aysu's respec: the monk line is now **Sifu** (prestige monk, Gate of the Long Dusk) and the druid line is **Nemeton** (prestige druid, Aesa Éscai Ring). All Inquisitive Rogue features are gone. The old monk and Moon druid features stay; the prestige classes upgrade them.
 
 The sheet was rebuilt from scratch so it's easier to use at the table. It still runs on Nameless God rulings: **no TL, Morale or armor caps; Tempo is used; Dynamic Reactions refresh at End round.**
@@ -106,7 +108,7 @@ The sheet was rebuilt from scratch so it's easier to use at the table. It still 
 
 ## Open questions for the DM
 
-1. **Turning Year Strain.** The KÖS module says Strain can come "from the Turning Year", which is now Aysu's Nemeton feature. What gives that Strain? The counter is there, marked TBD. *Waiting on the DM.*
+None left from this rebuild. **Turning Year Strain** was answered by the Half Transcendence patch (holding the same season a third turn in a row). See `aysu-half-transcendence.md` for that patch and its open questions.
 
 ## Answered (Dec 14)
 
