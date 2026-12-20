@@ -119,7 +119,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
         <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
-        <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i>Scavenger Master &amp; squad</span>
+        <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i><span id="lgFt">Scavenger Master &amp; squad</span></span>
         <span id="lgA" hidden><i class="tk a">A</i>Alexander</span>
         <span>♪ Noise</span>
         <span><i class="sw" style="outline:2px solid rgba(224,82,90,.75);outline-offset:-2px"></i>Last fly swarm</span>
@@ -137,26 +137,25 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
     <div class="card"><h2>Rules</h2>
       <details><summary>Your turn</summary><ul>
         <li>Move by group size: Solo 3 sectors, Pair 2, Group of 3+ 1. Every sector you pass through reveals Hit or Miss.</li>
-        <li>One action per group, in the sector where it ends. <b>Disable</b> (Arcana DC <span data-dc="disable"></span> on a Hit; a fail makes Noise), <b>Hide</b> (Stealth DC <span data-dc="hide"></span>, +2 per fly on you: you can't be Spotted this round, you shake one fly, and your Noise here is cancelled), or use an <b>ability</b>. Disable or Hide: that's the choice each turn.</li>
+        <li>Then one action where you stop. On a Hit: <b>Disable</b> (Arcana DC <span data-dc="disable"></span>) or <b>Hide</b>. On a Miss: Hide or an ability.</li>
+        <li><b>Hide</b> (Stealth DC <span data-dc="hide"></span>, +2 per fly on you): the father's swarm and scavengers can't find you this round, you shake one fly, and your Noise in that sector is cancelled.</li>
         <li>Groups merge or split for free when they share a sector.</li>
         <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check (DC <span data-dc="geology"></span>) the first time.</li>
       </ul></details>
       <details><summary>Group size</summary><ul>
-        <li><b>Solo:</b> can Hide and move in one turn. Arcana at disadvantage. If Spotted, loses the whole turn and always gets a fly.</li>
-        <li><b>Pair:</b> one can Assist for advantage on Arcana. If Spotted, one talks while the other still acts.</li>
-        <li><b>Group of 3+:</b> can Disable 2 adjacent parts of one generator in a turn. +2 per extra member on Persuasion or Deception against the father. Always makes Noise, and his swarms spot them from 1 sector farther.</li>
+        <li><b>Solo:</b> fastest (3 sectors), and can Hide, then move, in one turn. Arcana at disadvantage.</li>
+        <li><b>Pair:</b> one Assists for advantage on Arcana or Stealth.</li>
+        <li><b>Group of 3+:</b> slow (1 sector), but one successful Disable also lulls an adjacent part of the same Bloom Heart. Every Disable is loud, and Hide is at disadvantage.</li>
       </ul></details>
       <details><summary>Linked Supports</summary><ul>
-        <li>Each turn: <b>Scan</b> a 2×2 block (Hit or Miss), or <b>Relay</b> +5 to one group's next Arcana or Stealth roll.</li>
+        <li>Each turn, one of: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll, or <b>Trace</b> the father: his squad shows on the map where it stands right now, until the round ends.</li>
         <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (kill every fly, and he loses his next Swarm).</li>
-        <li><b>Soothe</b> (1 Charge): calm Beatrix down the link. Only supports (or a character whose ability says so) can Soothe.</li>
+        <li><b>Soothe</b> (1 Charge): calm Beatrix down the link.</li>
       </ul></details>
       <details><summary>Noise, the father and flies</summary><ul>
-        <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, Reap, or Overload. He heads for the newest Noise.</li>
+        <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, or Overload. He heads for the newest Noise.</li>
         <li>After you act, he swarms flies over a block of sectors, then his squad moves 1 sector each. If a scavenger stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
-        <li><b>Failsafe</b> (Beatrix rolls a d6 when a heart is smashed): 1 Revitalize, a disabled part wakes up. 2 Overgrown, parts in that band take two Disables. 3 Deepen Roots, that band's Disable DC goes up. 4 Seedfall, a new 1-sector heart sprouts somewhere in that band. 5 Thorn Snare, the group nearest the smash can't move next round. 6 Bloom Ward, Beatrix's Unease +2.</li>
-        <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide, Swat or Static Jam shakes them off.</li>
-        <li><b>Spotted:</b> he stops you to talk ("Have you seen her?"), you lose your next action, and he plants a fly.</li>
+        <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide or Static Jam shakes them off.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
     </div>
@@ -222,7 +221,7 @@ function draw(){
     }
   }
   g.innerHTML=h;
-  document.getElementById("lgF").hidden=!(P.father&&P.father.length);
+  document.getElementById("lgF").hidden=!(P.father&&P.father.length);document.getElementById("lgFt").textContent=P.traced?"Scavenger Master & squad (traced this round)":"Scavenger Master & squad";
   document.getElementById("lgA").hidden=!P.alex;
 }
 function info(){
@@ -251,12 +250,12 @@ function control(){
   const mg=myGroup(),ms=mySup(),dc=P.dc||{};
   if(mg){
     const left=mv(mg)-mg.steps;
-    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">Thorn Snare: can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}</p>`;
+    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}</p>`;
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs Geology DC ${dc.geology}: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
       <div class="btns"><button class="t sm" data-req="disable" ${(P.cells[K(mg.x,mg.y)]||{}).r==="hit"?"":"disabled title='Only on a Hit'"}>Disable (Arcana DC ${dc.disable+(((P.bfx||[])[bandOf(mg.y)]||{}).dc||0)}${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide+2*(mg.fly||0)})</button></div>
-      <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't Spot you this round, and you shake one fly. Each fly on you makes Hide 2 harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
+      <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't find you this round, and you shake one fly. Each fly on you makes Hide 2 harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
     h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
     const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y);
     if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
@@ -267,7 +266,7 @@ function control(){
       ${ms.sig==="line"?`<button class="t sm" data-tool="lineR" aria-pressed="${tool==="lineR"}">Line Scan row (3)</button><button class="t sm" data-tool="lineC" aria-pressed="${tool==="lineC"}">Line Scan column (3)</button>`:""}
       ${ms.sig==="overload"?`<button class="t sm" data-tool="ovR" aria-pressed="${tool==="ovR"}">Overload row (3)</button><button class="t sm" data-tool="ovC" aria-pressed="${tool==="ovC"}">Overload column (3)</button>`:""}
       ${ms.sig==="jam"?`<button class="t sm" data-req="jam">Static Jam (3)</button>`:""}
-      <button class="t sm" data-req="soothe">Soothe (1)</button></div>
+      <button class="t sm" data-req="trace">Trace the father</button><button class="t sm" data-req="soothe">Soothe (1)</button></div>
       <p class="note" style="margin:6px 0">${{scan:"Tap the top-left sector of the 2×2 block to scan.",lineR:"Tap any sector in the row.",lineC:"Tap any sector in the column.",ovR:"Tap the middle of a 3-wide line.",ovC:"Tap the middle of a 3-tall line."}[tool]||"Pick Scan or your Signature, then tap the map."}</p>
       <h3>Relay +5</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
   }else h+=`<p class="tag" style="margin-top:8px">Pick who you're playing.</p>`;
@@ -283,7 +282,7 @@ function side(){
     ${P.ended?`<div class="banner">The hunt is over: ${esc(P.ended)} run.</div>`:P.bands.length&&P.bands.every(b=>b.down)?`<div class="banner">Every Bloom Heart is down. Get a group into 10A.</div>`:""}`;
   document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const gs=P.bands.filter(x=>x.b===i);const t=gs.length?gs.map(x=>x.down?'<span class="badge down">Disabled</span>':x.found?'<span class="badge found">Hit found</span>':'<span class="badge">Not found</span>').join(" "):'<span class="badge">?</span>';const f=(P.bfx||[])[i]||{},fx=f.og||f.dc?`<br><span class="note" style="color:#ffb3a8">${f.og?"Overgrown":""}${f.og&&f.dc?" · ":""}${f.dc?"Roots +"+f.dc+" DC":""}</span>`:"";return`<li class="row"><span>Sections <b>${b.n}</b>${fx}</span><span class="bset">${t}</span></li>`}).join("");
   document.getElementById("bandnote").textContent=`Each band holds exactly ${P.gpb||1}. Sizes are ${(P.sizes||[]).join(", ")} sectors, each in a straight line.`;
-  document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}${gr.acted?" · acted":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}${gr.snare?'<span class="badge bad">snared</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
+  document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}${gr.acted?" · acted":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}${gr.snare?'<span class="badge bad">pinned</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
   document.getElementById("abil").innerHTML=P.roster.map(r=>`<li class="row"><span><b>${esc(r.name)}</b> · <span class="${r.used?"used":""}">${esc(r.ab)}</span><br><span class="note">${esc(r.tx)}</span></span>${r.used?'<span class="badge">used</span>':'<span class="badge found">ready</span>'}</li>`).join("");
   document.getElementById("sups").innerHTML=P.sup.map(s=>`<li class="row"><span><b>${esc(s.name)}</b> · ${SIG[s.sig]||""}<br><span class="note">${SIGTX[s.sig]||""}</span></span><span class="badge${s.charge>=3?" found":""}">${s.charge} charge</span></li>`).join("")||'<li class="tag">No supports set.</li>';
   document.getElementById("log").innerHTML=(P.log||[]).slice().reverse().map(l=>`<li><small>R${l.r}</small> ${esc(l.t)}</li>`).join("");
@@ -325,7 +324,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(r==="ability"&&mg){send({t:"ability",g:mg.id,m:+b.dataset.m});return}
   if(r==="split"&&mg){send({t:"split",g:mg.id,m:+b.dataset.m});return}
   if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
-  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
+  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
 });
 const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],dc:{},asks:[],auto:true};
 P=EMPTY;render();
