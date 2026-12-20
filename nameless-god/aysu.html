@@ -792,7 +792,7 @@ A(s,"The Grove","passive","radius 60 / 120 / 300 ft",`<p>A sacred grove surround
 A(s,"Evergreen Shapes","passive","",`<p>When you Wild Shape into a beast, you keep your own HP, AC and saving throws if they're better than the beast's, and you add your Wisdom modifier to the beast's attacks.</p>`);
 
 s=S("nem-year","The Turning Year","nem","Nemeton 21 · four seasons in every round",{src:"prestige",color:"#6fcf8f",req:{c:"nem",lv:21}});
-A(s,"The Year Turns","passive","start of each of your turns",`<p>At the start of each of your turns the year turns to the next season (Spring, Summer, Autumn, Winter, Spring…). The new season fires its Node right away, then lasts until the start of your next turn. You choose the starting season when you roll initiative.</p>`);
+A(s,"The Year Turns","passive","start of each of your turns",`<p>At the start of each of your turns the year turns to the next season (Spring, Summer, Autumn, Winter, Spring…). The new season fires its Node right away, then lasts until the start of your next turn. You choose the starting season when you roll initiative: your first turn opens in that season and fires its Node, and the year turns from your second turn on.</p>`);
 A(s,"Hold · Leap · Solstice Loop","free","1 Wild Shape use",`<p><b>Hold:</b> keep the current season another turn; no Node fires. <b>Leap:</b> skip one season; only the Node you land on fires. <b>Solstice Loop:</b> Leaping every turn runs Summer, Winter, Summer, Winter for 1 use per turn. The same uses power your Members.</p>`);
 A(s,"Spring 春 · Vernal Equinox","passive","",`<p>While it lasts: allies regain HP equal to your Wisdom modifier at the start of their turns, your healing spells heal 50% more, and the Grove is difficult terrain for enemies. <b>Node:</b> every ally in the Grove ends one status of Tier III or lower.</p>`);
 A(s,"Summer 夏 · Summer Solstice","passive","",`<p>While it lasts: your spells and Members deal 50% more damage, and fire and lightning you deal ignore resistance. <b>Node:</b> the longest day, you take one additional action this turn.</p>`);
@@ -1238,23 +1238,32 @@ function endRound(){var d=compute(),parts=[];
 function combatStart(){S.cow={act:0,bon:0,uses:0,atk:0};var d=compute();S.round=1;S.inCombat=true;ensureRes(d);S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  d.eco.forEach(function(e){S.eco[e.id]={left:e.mx,adj:0};});S.pend.init=true;
  nemCombatStart();logline("Combat starts · round 1 · roll initiative "+sgn(d.init));}
-function endEncounter(){S.cow={act:0,bon:0,uses:0,atk:0};var d=compute();
+function endEncounter(quiet){S.cow={act:0,bon:0,uses:0,atk:0};var d=compute();
  (C.resources||[]).forEach(function(r){if(r.rest==="enc")S.res[r.id]=resMax(r,d);if(r.rest==="encEmpty")S.res[r.id]=0;});
  comboReset();S.st.hunger=0;S.st.adapt={};S.st.echo=0;S.st.clones=0;S.st.shattered=0;S.st.tideHits=0;
- S.reso.tide=S.reso.wendigo=S.reso.shaman=false;S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.flags.killReady=false;S.flags.revolt=false;S.flags.ebb=false;S.pend={};
+ S.reso.tide=S.reso.wendigo=S.reso.shaman=false;S.reso.on=false;S.reso.keepUsed=false;S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.pend={};
+ var fl=S.flags;fl.killReady=false;fl.revolt=false;fl.ebb=false;fl.drown=false;fl.water=false;fl.submerged=false;fl.savageUsed=false;fl.frGain={};fl.vpFree=false;fl.parryOpen=0;fl.pactHunger=0;
  if(S.stance==="praxis"){S.stance="tide";S.st.praxis=0;}rahEndEncounter();
- S.targets=S.targets.filter(function(t){return !t.down;});S.targets.forEach(function(t){t.st={};t.vit=0;t.markHits=0;});
- S.dmg.lines=[];S.dmg.last=null;sfEndEncounter();nemEndEncounter();kosEndEncounter();tideEndEncounter();
- logline("Encounter ended: Frustration and Coils 0, per-encounter uses back, combo reset, year and moon reset");}
+ if(S.phase){S.phase="";S.phaseRounds=0;S.eq.mode="base";}
+ /* timed statuses (a round count) end with the fight; open-ended ones stay until you clear them or long rest */
+ S.status=(S.status||[]).filter(function(x){return !(num(x.rounds)>0);});S.ui.stOpen="";
+ sfEndEncounter();nemEndEncounter();kosEndEncounter();tideEndEncounter();
+ /* the fight is over: every target leaves the board */
+ S.targets=[];S.dmg.tgt="";S.dmg.lines=[];S.dmg.last=null;S.kos.narrows={tid:"",r:0};
+ d=compute();ensureRes(d);d.eco.forEach(function(e){S.eco[e.id]={left:e.max,adj:0};});
+ if(!quiet)logline("Encounter ended: targets cleared, Frustration and Coils 0, per-encounter uses back, combo and Resonance reset, action economy refilled, year and moon reset");}
 function shortRest(){var d=compute();(C.resources||[]).forEach(function(r){if(r.rest==="short")S.res[r.id]=resMax(r,d);if(r.rest==="restEmpty")S.res[r.id]=0;});S.kos.strainK=0;sfShortRest();
  logline("Short rest: Ki, Wild Shape and One Kick back · Swell empties · Kös Strain clears");}
-function longRest(){S.stance="tide";S.phase="";S.phaseRounds=0;S.eq={mode:"base",reflect:"",rotate:[]};S.st={echo:0,tideHits:0,clones:0,shattered:0,hunger:0,adapt:{},praxis:0,creed:""};
- S.reso={tide:false,wendigo:false,shaman:false,on:false,keepUsed:false};
- comboReset();S.pend={};S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.flags.killReady=false;S.flags.revolt=false;S.flags.ebb=false;S.flags.drown=false;
- sfLongRest();nemLongRest();kosLongRest();rahLongRest();S.spells.used={};if(S.exh>0)S.exh--;
+function longRest(){endEncounter(true);
+ S.stance="tide";S.phase="";S.phaseRounds=0;S.eq={mode:"base",reflect:"",rotate:[]};S.st={echo:0,tideHits:0,clones:0,shattered:0,hunger:0,adapt:{},praxis:0,creed:""};
+ S.reso={tide:false,wendigo:false,shaman:false,on:false,keepUsed:false};S.flags=defaults().flags;S.status=[];S.effects=[];
+ comboReset();S.pend={};S.round=1;S.turnOn=false;S.inCombat=false;
+ sfLongRest();nemLongRest();kosLongRest();rahLongRest();S.nem=deep(nemDefaults(),{mat:S.nem.mat});S.dusk={self:0,breathFade:0,breathTemp:0,husks:0,lib:0};
+ S.spells.used={};if(S.exh>0)S.exh--;
  var d=compute();S.hp.cur=d.hpMax;S.hp.temp=0;S.hp.lastMax=d.hpMax;S.death={s:0,f:0};
  (C.resources||[]).forEach(function(r){S.res[r.id]=(r.rest==="encEmpty"||r.rest==="restEmpty")?0:resMax(r,d);});
- logline("Long rest: HP, Ki, slots and every use restored");}
+ d=compute();ensureRes(d);d.eco.forEach(function(e){S.eco[e.id]={left:e.max,adj:0};});
+ logline("Long rest: HP, Ki, slots, every use and the action economy restored · targets, statuses, Strain, Mortal Damage, Members and the moon cleared");}
 
 /* ---------- Dynamic Reactions (the old sheet's reaction row, carried over) ---------- */
 var RX_DEF={"Block":1,"Dodge":1,"Parry":1,"Improved Deflect":1};
@@ -1747,7 +1756,7 @@ var MOONFX={worm:"regain 10% of your max HP per layer · each layer that steps o
 var AGES=["New","Crescent","Half","Gibbous","Full"];
 var AGEFX=["unseen beyond 10 ft until you attack or cast · your pack has advantage","Moon-weapons crit on 19–20","moonlight: enemies can't stay invisible or disguised","Moon-weapons ignore resistance","the moon rises full and its Moon Node fires"];
 var CHASE=[["greyhound","Greyhound","it moves away, Dashes or Disengages: run with it, end adjacent, one Moon-weapon attack"],["otter","Otter","it enters water, burrows or passes into stone: follow it in, it can't leave while you're adjacent"],["hawk","Hawk","it flies, leaps or is Launched: stoop for one Moon-weapon attack, on a hit it falls prone"],["hen","Black hen","it hides, turns invisible, teleports or escapes by spell: reveal it, and swallow it if it's your size or smaller"]];
-function nemDefaults(){return {season:"",plan:"turn",stage:0,members:{},rooted:{},keystone:{tid:"",ok:null},pent:{},mat:"",anm:{},world:0,extraAct:false,noNode:false,month:false,deathThisRound:false,nodes:[],choose:false};}
+function nemDefaults(){return {season:"",plan:"turn",stage:0,members:{},rooted:{},keystone:{tid:"",ok:null},pent:{},mat:"",anm:{},world:0,extraAct:false,noNode:false,month:false,deathThisRound:false,nodes:[],choose:false,fresh:false};}
 function moonDefaults(){return {age:0,waning:false,layers:[],pack:[],worn:[],lost:[],full:"",fullHold:0,buck:false,worm:false,tasted:[],drops:{},swallowed:[],layerTurn:false,locked:false,hound:{on:false,rounds:0,eaten:0,swallowed:false,death:false}};}
 function nemSanitize(){var a=nemDefaults(),b=moonDefaults();if(!S.nem||typeof S.nem!=="object")S.nem=a;for(var k in a)if(S.nem[k]==null)S.nem[k]=a[k];
  if(!S.moon||typeof S.moon!=="object")S.moon=b;for(var q in b)if(S.moon[q]==null)S.moon[q]=b[q];
@@ -1768,6 +1777,8 @@ function fireNode(sid,parts){var N=S.nem;N.nodes=[sid];parts.push(SS[sid].ch+" "
  gateEnter(sid,parts);}
 function turnYear(parts,second){var N=S.nem;if(nemLv()<21)return;
  if(!N.season){parts.push("Pick a starting season (Nemeton tab)");return;}
+ /* the starting season: your first turn opens in it and its Node fires; the year turns from your second turn on */
+ if(N.fresh&&!second){N.fresh=false;N.pent={};S.rah.holdRun=0;if(N.plan==="hold"||N.plan==="leap")N.plan="turn";parts.push("The year begins in "+SS[N.season].ch+" "+SS[N.season].n);fireNode(N.season,parts);return;}
  if(N.month){N.month=false;N.stage=0;N.noNode=true;parts.push("The Intercalary Month ends: Grove resets to Pioneer");}
  var plan=second?"turn":N.plan;
  var freeMonth=plan==="month"&&gateNow()==="winter"&&num(S.kos.rain)>=3&&!S.rah.monthFree&&nemLv()>=25;
@@ -1792,8 +1803,8 @@ function nemEndRound(d,parts){var N=S.nem,M=S.moon;
   M.hound.rounds--;if(M.hound.rounds<=0){M.hound={on:false,rounds:0,eaten:0,swallowed:false,death:false};M.locked=true;M.layers=[];M.pack=[];M.age=0;M.waning=false;M.full="";parts.push("Mánagarmr ends: the swallowed moon is gone. Your moon stays New until a long rest");}}
  N.deathThisRound=false;
  S.targets.forEach(function(t){if(t.cutR){t.cutR--;if(!t.cutR){t.st.cut=false;parts.push(t.name+" is no longer Interdicted");}}});}
-function nemCombatStart(){S.nem.stage=0;S.nem.plan="turn";if(!S.nem.season)S.nem.choose=false;}
-function nemEndEncounter(){var N=S.nem;N.stage=0;N.plan="turn";N.extraAct=false;N.noNode=false;N.month=false;N.pent={};N.anm={};N.keystone={tid:"",ok:null};N.season="";N.choose=false;N.nodes=[];
+function nemCombatStart(){S.nem.stage=0;S.nem.plan="turn";S.nem.choose=false;S.nem.fresh=!!S.nem.season;S.rah.holdRun=0;}
+function nemEndEncounter(){var N=S.nem;N.stage=0;N.plan="turn";N.extraAct=false;N.noNode=false;N.month=false;N.pent={};N.anm={};N.keystone={tid:"",ok:null};N.season="";N.choose=false;N.fresh=false;N.nodes=[];
  var M=S.moon;M.waning=false;M.full="";M.fullHold=0;M.drops={};M.swallowed=[];M.buck=false;M.worm=false;}
 function nemLongRest(){var N=S.nem;N.members={};N.rooted={};N.world=0;var M=S.moon;var keep=M.layers.filter(function(x){return !x.tasted;});S.moon=moonDefaults();S.moon.layers=[];}
 function nemAfterDamage(total,t,extra){if(S.nem.season==="autumn"&&t&&total>0&&nemLv()>=21){var v=Math.floor(total*0.1);if(v){S.pend.autumn=v;extra.push("Autumn: "+v+" temp HP to you or an ally");}}}
@@ -1843,7 +1854,7 @@ function castSpell(id,fromCalc){var x=S.spells.list.filter(function(s){return s.
 /* ===================== ACTIONS ===================== */
 function nemAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("data-n")),k=el.getAttribute("data-k"),t=id?tById(id):null,parts=[],N=S.nem,M=S.moon,v;
  switch(a){
- case "nseason":N.season=k;N.pent={};logline("Starting season: "+SS[k].n+" (no Node until the year turns)");return true;
+ case "nseason":N.season=k;N.pent={};N.fresh=true;S.rah.holdRun=0;logline("Starting season: "+SS[k].n+" (your first turn opens in it and fires its Node)");return true;
  case "nplan":N.plan=N.plan===k?"turn":k;return true;
  case "nturnnow":turnYear(parts,false);logline(parts.join(" · "));return true;
  case "nautumn":if(k==="wild"){resSet("wild",resVal("wild")+1);logline("Autumnal Equinox: +1 Wild Shape use");}else{var best=0;for(var L=5;L>=1;L--)if(num(S.spells.used[L])>0){best=L;break;}if(best){S.spells.used[best]--;logline("Autumnal Equinox: regained a level "+best+" slot");}else logline("Autumnal Equinox: no spent slot of 5th or lower");}N.choose=false;return true;
@@ -1910,9 +1921,9 @@ function renderNem(d){var N=S.nem,M=S.moon,lv=d.nem,h="";
  if(N.choose)h+='<div class="pend"><h4>Autumnal Equinox</h4><div class="row">'+btn("Regain a slot (5th or lower)","nautumn",{k:"slot"},"pri")+btn("Regain 1 Wild Shape use","nautumn",{k:"wild"})+btn("Skip","nautumnno",{},"sm")+'</div></div>';
  /* the year */
  h+='<div class="card ac" style="--cc:var(--grove)"><h2>The Turning Year <span class="sub2">'+(N.season?SS[N.season].ch+' '+SS[N.season].n+' holds':'no season yet')+(N.month?' · INTERCALARY MONTH':'')+'</span><span class="rt">'+kitBtn("nem-year")+'</span></h2>';
- if(!N.season)h+='<p class="note">Choose the starting season when you roll initiative. Your first Start turn turns it one step (start in Spring to open your first turn in Summer).</p>';
- h+='<div class="wheel">';var nxt=N.season?seasonNext(N.season,N.plan==="leap"||N.plan==="loop"?2:N.plan==="hold"?0:1):"";
- SEASONS.forEach(function(s){h+='<div class="ssn'+(N.season===s[0]?' on':'')+(nxt===s[0]&&N.season!==s[0]?' next':'')+'" style="--sc:'+s[3]+'"><div class="t">'+s[2]+' '+s[1]+(N.season===s[0]?' · now':nxt===s[0]?' · next':'')+'</div><p>'+esc(s[4])+'</p><div class="nd">Node · '+esc(s[5])+'</div>'+(!N.season||!S.inCombat?'<div style="margin-top:6px">'+btn("Start here","nseason",{k:s[0]},"sm")+'</div>':'')+'</div>';});
+ if(!N.season)h+='<p class="note">Choose the starting season when you roll initiative. Your first turn opens in that season and fires its Node; the year turns from your second turn on.</p>';
+ h+='<div class="wheel">';var nxt=N.season?(N.fresh?N.season:seasonNext(N.season,N.plan==="leap"||N.plan==="loop"?2:N.plan==="hold"?0:1)):"";
+ SEASONS.forEach(function(s){h+='<div class="ssn'+(N.season===s[0]?' on':'')+(nxt===s[0]&&N.season!==s[0]?' next':'')+'" style="--sc:'+s[3]+'"><div class="t">'+s[2]+' '+s[1]+(N.season===s[0]?(N.fresh?' · first turn':' · now'):nxt===s[0]?' · next':'')+'</div><p>'+esc(s[4])+'</p><div class="nd">Node · '+esc(s[5])+'</div>'+(!N.season||!S.inCombat||N.fresh?'<div style="margin-top:6px">'+btn("Start here","nseason",{k:s[0]},"sm")+'</div>':'')+'</div>';});
  h+='</div><div class="row" style="margin-top:10px"><span class="lbl">Next Start turn</span>'+chip("Turn (free)","nplan",{k:"turn"},N.plan==="turn")+chip("Hold · 1 use","nplan",{k:"hold"},N.plan==="hold")+chip("Leap · 1 use","nplan",{k:"leap"},N.plan==="leap")+chip("Solstice Loop · 1 use every turn","nplan",{k:"loop"},N.plan==="loop")+
   (lv>=25?chip("Intercalary Month · 1/long rest","nplan",{k:"month"},N.plan==="month","","",resVal("month")<1):'')+'</div><p class="sub">'+(N.nodes.length?'This turn\'s Node: '+N.nodes.map(function(x){return SS[x].node;}).join(" · "):'Nodes fire when Start turn turns the year.')+(N.extraAct?' <b class="good">Extra action this turn.</b>':'')+'</p></div>';
  /* grove & succession */
