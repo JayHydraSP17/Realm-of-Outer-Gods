@@ -82,6 +82,7 @@ details ul{padding-left:18px}
 .banner{border-radius:10px;padding:8px 10px;margin-top:10px;background:#123a2a;border:1px solid #2f7a55}
 .banner.bad{background:#3a1616;border-color:#7a2c2c}
 .c.reach{box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer}
+.c.half{background:linear-gradient(135deg,#5a2414 50%,#174a43 50%)}
 .c.mine{outline:2px solid var(--gold);z-index:2}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 button.t{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #4d7a60;background:#1b3226;color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -113,7 +114,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><i class="sw" style="background:#0c1510;border:1px solid #2a4535"></i>Miss</span>
         <span><i class="sw" style="background:#174a43"></i>Disabled</span>
         <span><i class="sw" style="background:#3b3434"></i>Smashed</span>
-        <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Overgrown (2 turns to enter)</span>
+        <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Tangled (2 moves to enter)</span>
         <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
         <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
@@ -153,6 +154,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
       <details><summary>Noise, the father and flies</summary><ul>
         <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, Reap, or Overload. He heads for the newest Noise.</li>
         <li>After you act, he swarms flies over a block of sectors, then his squad moves 1 sector each. If a scavenger stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
+        <li><b>Failsafe</b> (Beatrix rolls a d4 when a heart is smashed): 1 Revitalize, a disabled part wakes up. 2 Overgrown, parts in that band take two Disables. 3 Deepen Roots, that band's Disable DC goes up. 4 Seedfall, a new 1-sector heart sprouts somewhere in that band.</li>
         <li><b>Spotted:</b> he stops you to talk, you lose your next action, and he plants a fly that tells him where you are. Hide, Swat or Static Jam removes flies. Persuasion or Deception (DC <span data-dc="talk"></span>) sends him after a false lead.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
@@ -204,6 +206,7 @@ function draw(){
     for(let x=1;x<=W;x++){
       const k=K(x,y),c=P.cells[k]||{};let cl="c"+((x+y)%2?" alt":"")+(bd?" bd":"")+(x===9?" b9":"");
       const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";
+      if((P.half||[]).includes(k))cl+=" half";
       if(rc.has(k)||(bur&&x===9&&y!==mg.y))cl+=" reach";
       if(mg&&mg.x===x&&mg.y===y)cl+=" mine";
       if(sel&&sel[0]===x&&sel[1]===y)cl+=" sel";
@@ -228,7 +231,9 @@ function info(){
   const st=pt?pt.s:c.r;
   let h=`<h3>Lab ${x} · Section ${L[y]}</h3><p class="note">Band ${BANDS[bandOf(y)].n}${x===9?" · on the Burrow Line":""}</p>`;
   h+=`<p>${st==="hit"?"<b>Hit.</b> Part of a Bloom Heart is here.":st==="miss"?"Miss. Nothing here.":st==="off"?"<b>Disabled.</b> This part is asleep.":st==="smash"?"<b>Smashed</b> by the scavengers.":"Not searched yet."}</p>`;
-  if(c.ov)h+=`<p>Overgrown: takes 2 turns to enter.</p>`;
+  if(c.ov)h+=`<p>Tangled: costs 2 moves to enter.</p>`;
+  const f=(P.bfx||[])[bandOf(y)];if(f&&(f.og||f.dc))h+=`<p style="color:#ffb3a8">Band ${BANDS[bandOf(y)].n}: ${f.og?"Overgrown (each part takes two Disables)":""}${f.og&&f.dc?", ":""}${f.dc?"Deepen Roots (Disable DC "+((P.dc||{}).disable+f.dc)+")":""}</p>`;
+  if((P.half||[]).includes(k))h+=`<p>Half-lulled: one more Disable puts it to sleep.</p>`;
   if(x===10&&y===0)h+=`<p style="color:var(--elf)">Lab 10, sealed behind the barrier.</p>`;
   const here=P.groups.filter(gr=>gr.x===x&&gr.y===y).map(gName);if(here.length)h+=`<p>Here: ${esc(here.join("; "))}</p>`;
   el.innerHTML=h;
@@ -249,7 +254,7 @@ function control(){
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs Geology DC ${dc.geology}: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
-      <div class="btns"><button class="t sm" data-req="disable">Disable (Arcana DC ${dc.disable})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide})</button><button class="t sm" data-req="talk">Talk (DC ${dc.talk})</button></div>
+      <div class="btns"><button class="t sm" data-req="disable">Disable (Arcana DC ${dc.disable+(((P.bfx||[])[bandOf(mg.y)]||{}).dc||0)}${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide})</button><button class="t sm" data-req="talk">Talk (DC ${dc.talk})</button></div>
       <p class="note" style="margin:6px 0 0">Roll with your own modifiers and advantage. Relay's +5 is added for you.</p>`;
     h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
     const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y);
@@ -275,7 +280,7 @@ function side(){
     <div><div class="note">Turn</div><div style="font:600 18px Cinzel,serif;color:${P.phase==="father"?"#ff9a8a":"var(--gold)"}">${P.phase==="father"?"The father":"The party"}</div></div>
     ${u!=null?`<div style="flex:1"><div class="note">Beatrix's Unease <b style="color:var(--ink)">${u}</b> · Gate Timer <b style="color:var(--ink)">${P.gate}</b> rounds</div><div class="meter">${[...Array(12)].map((_,i)=>`<i class="${i<u?"on":""}"></i>`).join("")}</div></div>`:""}</div>
     ${P.ended?`<div class="banner">The hunt is over: ${esc(P.ended)} run.</div>`:P.bands.length&&P.bands.every(b=>b.down)?`<div class="banner">Every Bloom Heart is down. Get a group into 10A.</div>`:""}`;
-  document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const gs=P.bands.filter(x=>x.b===i);const t=gs.length?gs.map(x=>x.down?'<span class="badge down">Disabled</span>':x.size?`<span class="badge found">${x.size===1?"1 sector":x.size+" long, "+x.dir}</span>`:'<span class="badge">Not found</span>').join(" "):'<span class="badge">?</span>';return`<li class="row"><span>Sections <b>${b.n}</b></span><span class="bset">${t}</span></li>`}).join("");
+  document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const gs=P.bands.filter(x=>x.b===i);const t=gs.length?gs.map(x=>x.down?'<span class="badge down">Disabled</span>':x.size?`<span class="badge found">${x.size===1?"1 sector":x.size+" long, "+x.dir}</span>`:'<span class="badge">Not found</span>').join(" "):'<span class="badge">?</span>';const f=(P.bfx||[])[i]||{},fx=f.og||f.dc?`<br><span class="note" style="color:#ffb3a8">${f.og?"Overgrown":""}${f.og&&f.dc?" · ":""}${f.dc?"Roots +"+f.dc+" DC":""}</span>`:"";return`<li class="row"><span>Sections <b>${b.n}</b>${fx}</span><span class="bset">${t}</span></li>`}).join("");
   document.getElementById("bandnote").textContent=`Each band holds exactly ${P.gpb||1}. Sizes are ${(P.sizes||[]).join(", ")} sectors, each in a straight line.`;
   document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}${gr.acted?" · acted":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
   document.getElementById("abil").innerHTML=P.roster.map(r=>`<li class="row"><span><b>${esc(r.name)}</b> · <span class="${r.used?"used":""}">${esc(r.ab)}</span><br><span class="note">${esc(r.tx)}</span></span>${r.used?'<span class="badge">used</span>':'<span class="badge found">ready</span>'}</li>`).join("");
