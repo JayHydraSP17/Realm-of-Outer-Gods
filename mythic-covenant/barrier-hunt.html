@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom Barrier hunt</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1c15;--deep:#0a140f;--cell:#16291f;--cell2:#1b3226;--line:#2a4535;--ink:#ece6d4;--mute:#a9b8a6;--ember:#ff7a3d;--elf:#9fe8d9;--gold:#e8c872;--red:#e0525a;--blue:#8ab8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+header{padding:24px max(4vw,16px) 16px;background:radial-gradient(120% 140% at 85% 0%,#1d3a2b 0%,var(--bg) 60%);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.top a{color:var(--mute);font-size:14px}
+.pill{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.pill.ok{color:#8fe39a;border-color:#3c6a3c}
+h1{font:700 clamp(30px,5vw,46px)/1.05 Cinzel,Georgia,serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:22px max(4vw,16px) 40px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 20px/1.2 Cinzel,Georgia,serif;margin:0 0 10px}
+h3{font:600 16px/1.2 Cinzel,Georgia,serif;margin:14px 0 6px}
+.mapwrap{position:relative;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:12px}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:0 0 6px 34px;gap:8px}
+#grid{position:relative;display:grid;grid-template-columns:30px repeat(10,minmax(0,1fr));gap:3px}
+#grid .h{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;font-weight:700}
+#grid .h.bd{border-top:1px solid #4d7a60}
+.c{appearance:none;border:0;padding:0 2px;font:inherit;color:var(--ink);background:var(--cell);border-radius:5px;height:34px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.c.alt{background:var(--cell2)}
+.c.bd{margin-top:4px}
+.c.b9{background:#1d2a36}
+.c:hover{outline:1px solid #6d9a80;z-index:3}
+.c:focus-visible{outline:2px solid var(--gold);outline-offset:1px;z-index:3}
+.c.sel{outline:2px solid var(--ink);z-index:3}
+.c.hit{background:#5a2414}
+.c.miss{background:#0c1510}
+.c.miss::before{content:"";width:5px;height:5px;border-radius:50%;background:#4b5f52;position:absolute;left:4px;top:4px}
+.c.off{background:#174a43}
+.c.smash{background:#3b3434}
+.c.ovg{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(120,200,90,.28) 5px 8px)}
+.c.gate{box-shadow:inset 0 0 0 2px var(--elf)}
+.c.swl{outline:2px solid rgba(224,82,90,.75);outline-offset:-1px;z-index:1}
+.tk{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font-size:10px;font-weight:700;line-height:1;font-style:normal}
+.tk.g{background:var(--gold);color:#1d1606}
+.tk.f{background:var(--red);color:#fff}
+.tk.s{background:#9b2f37;color:#fff}
+.tk.a{background:var(--blue);color:#0b1830}
+.tk.fly::after{content:"•";color:var(--red);margin-left:1px}
+.nz{position:absolute;right:2px;top:0;font-size:11px;color:#ffd36b}
+.mk{position:absolute;left:3px;bottom:0;font-size:10px;color:var(--elf)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;color:var(--mute);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:16px}
+.note,.tag{color:var(--mute);font-size:14px}
+.stat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.big{font:700 30px/1 Cinzel,Georgia,serif;color:var(--elf)}
+.meter{display:flex;gap:3px;margin:6px 0}
+.meter i{flex:1;height:10px;border-radius:3px;background:#22352b}
+.meter i.on{background:linear-gradient(90deg,#c58bff,#ff6b8b)}
+ul.plain{list-style:none;margin:0;padding:0}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid #1c2e24}
+.row:first-child{border-top:0}
+.badge{flex-shrink:0;font-size:13px;border-radius:12px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.badge.down{color:#06201b;background:var(--elf);border-color:var(--elf)}
+.badge.found{color:#1a0b04;background:var(--ember);border-color:var(--ember)}
+.badge.bad{color:#ffb3a8;border-color:#7a2c2c}
+.used{color:var(--mute);text-decoration:line-through}
+#log{max-height:300px;overflow:auto;font-size:14px}
+#log li{padding:4px 0;border-top:1px solid #16251d}
+#log small{color:var(--mute)}
+#info h3{margin:0 0 4px}
+#info p{margin:4px 0 0}
+details{border-top:1px solid #1c2e24;padding:6px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+details p,details ul{margin:4px 0 8px;font-size:15px}
+details ul{padding-left:18px}
+.banner{border-radius:10px;padding:8px 10px;margin-top:10px;background:#123a2a;border:1px solid #2f7a55}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a href="index.html">← Party sheets</a><span class="pill" id="pill">○ connecting</span></div>
+  <h1>The Bloom Barrier</h1>
+  <p>Beatrix has sealed Lab 10 behind a living barrier. Five Bloom Hearts power it, one hidden in each band of forest sections. Find them and lull them to sleep before the Scavenger Master smashes them. This page updates live as the DM resolves each move.</p>
+</header>
+<main>
+  <section>
+    <div class="mapwrap">
+      <div class="axis"><span>Laboratories →</span><span>Forest sections A to Z ↓</span></div>
+      <div id="grid"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:#5a2414"></i>Hit</span>
+        <span><i class="sw" style="background:#0c1510;border:1px solid #2a4535"></i>Miss</span>
+        <span><i class="sw" style="background:#174a43"></i>Disabled</span>
+        <span><i class="sw" style="background:#3b3434"></i>Smashed</span>
+        <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Overgrown (2 turns to enter)</span>
+        <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
+        <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
+        <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i>Scavenger Master &amp; squad</span>
+        <span id="lgA" hidden><i class="tk a">A</i>Alexander</span>
+        <span>♪ Noise</span>
+        <span><i class="sw" style="outline:2px solid rgba(224,82,90,.75);outline-offset:-2px"></i>Last fly swarm</span>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card" id="roundc"></div>
+    <div class="card" id="info"><p class="tag">Tap a square for details.</p></div>
+    <div class="card"><h2>Bloom Hearts</h2><ul class="plain" id="bands"></ul><p class="note" style="margin:8px 0 0">Each band holds exactly one. Sizes are 3, 2, 2, 1 and 1 sectors, each in a straight line.</p></div>
+    <div class="card"><h2>Field groups</h2><ul class="plain" id="groups"></ul></div>
+    <div class="card"><h2>Abilities</h2><ul class="plain" id="abil"></ul><h3>Linked Supports</h3><ul class="plain" id="sups"></ul></div>
+    <div class="card"><h2>What happened</h2><ul class="plain" id="log"></ul></div>
+    <div class="card"><h2>Rules</h2>
+      <details><summary>Your turn</summary><ul>
+        <li>Move by group size: Solo 3 sectors, Pair 2, Group of 3+ 1. Every sector you pass through reveals Hit or Miss.</li>
+        <li>One action per group, in the sector where it ends: <b>Disable</b> (Arcana DC 14 on a Hit; a fail makes Noise), <b>Hide</b> (Stealth DC 13: remove a fly or cancel this round's Noise), or <b>Talk / Ability</b>.</li>
+        <li>Groups merge or split for free when they share a sector.</li>
+        <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check (DC 12) the first time.</li>
+        <li><b>Bloom Pulse:</b> the first time a group Hits a generator, you learn its size and whether it runs along a row or a column.</li>
+      </ul></details>
+      <details><summary>Group size</summary><ul>
+        <li><b>Solo:</b> can Hide and move in one turn. Arcana at disadvantage. If Spotted, loses the whole turn and always gets a fly.</li>
+        <li><b>Pair:</b> one can Assist for advantage on Arcana. If Spotted, one talks while the other still acts.</li>
+        <li><b>Group of 3+:</b> can Disable 2 adjacent parts of one generator in a turn. +2 per extra member on Persuasion or Deception against the father. Always makes Noise, and his swarms spot them from 1 sector farther.</li>
+      </ul></details>
+      <details><summary>Linked Supports</summary><ul>
+        <li>Each turn: <b>Scan</b> a 2×2 block (Hit or Miss), or <b>Relay</b> +5 to one group's next Arcana or Stealth roll.</li>
+        <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (kill every fly, and he loses his next Swarm).</li>
+        <li><b>Soothe</b> (1 Charge): calm Beatrix down the link.</li>
+      </ul></details>
+      <details><summary>Noise, the father and flies</summary><ul>
+        <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, Reap, or Overload. He heads for the newest Noise.</li>
+        <li>After you act, he swarms flies over a block of sectors, then his squad moves 1 sector each. If a scavenger stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
+        <li><b>Spotted:</b> he stops you to talk, you lose your next action, and he plants a fly that tells him where you are. Hide, Swat or Static Jam removes flies. Persuasion or Deception (DC 15) sends him after a false lead.</li>
+      </ul></details>
+      <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
+    </div>
+  </aside>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ",W=10,H=26;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const K=(x,y)=>x+","+y,nm=(x,y)=>x+L[y];
+const BANDS=[{a:0,b:4,n:"A–E"},{a:5,b:9,n:"F–J"},{a:10,b:14,n:"K–O"},{a:15,b:19,n:"P–T"},{a:20,b:25,n:"U–Z"}];
+const bandOf=y=>BANDS.findIndex(b=>y>=b.a&&y<=b.b);
+const SIG={line:"Line Scan",overload:"Overload",jam:"Static Jam"};
+const SIGTX={line:"Hit or Miss on a whole row or column.",overload:"Disable every part in a 3×1 line, no roll. Loud.",jam:"Kill every fly. The father loses his next Swarm."};
+let P=null,sel=null;
+const g=document.getElementById("grid");
+const gName=gr=>gr.m.map(i=>P.roster[i]?P.roster[i].name:"?").join(" + ");
+const gTag=gr=>gr.m.map(i=>(P.roster[i]?P.roster[i].name:"?")[0]).join("").toUpperCase().slice(0,3);
+const mv=gr=>gr.m.length===1?3:gr.m.length===2?2:1;
+function block(x,y,n){const out=[];const x0=Math.min(x,W-n+1),y0=Math.min(y,H-n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push(K(x0+i,y0+j));return out}
+function draw(){
+  const parts={};(P.parts||[]).forEach(p=>parts[p.k]=p.s);
+  const last=P.swarm&&P.swarm.r>=P.round-1?block(P.swarm.x,P.swarm.y,P.swarm.n):[];
+  const nz=new Set((P.noise||[]).map(n=>K(n.x,n.y)));
+  let h='<div></div>';for(let x=1;x<=W;x++)h+=`<div class="h">${x}</div>`;
+  for(let y=0;y<H;y++){
+    const bd=y>0&&bandOf(y)!==bandOf(y-1);
+    h+=`<div class="h${bd?" bd":""}">${L[y]}</div>`;
+    for(let x=1;x<=W;x++){
+      const k=K(x,y),c=P.cells[k]||{};let cl="c"+((x+y)%2?" alt":"")+(bd?" bd":"")+(x===9?" b9":"");
+      const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";
+      if(sel&&sel[0]===x&&sel[1]===y)cl+=" sel";
+      let m="";
+      P.groups.forEach(gr=>{if(gr.x===x&&gr.y===y)m+=`<i class="tk g${gr.fly?" fly":""}" title="${esc(gName(gr))}">${esc(gTag(gr))}</i>`});
+      (P.father||[]).forEach(f=>{if(f.x===x&&f.y===y)m+=`<i class="tk ${f.id==="F"?"f":"s"}" title="${esc(f.n)}">${f.id==="F"?"F":"S"}</i>`});
+      if(P.alex&&P.alex.x===x&&P.alex.y===y)m+=`<i class="tk a" title="Alexander">A</i>`;
+      if(nz.has(k))m+=`<span class="nz" aria-label="Noise">♪</span>`;
+      if(x===9&&y===1&&!P.burrow)m+=`<span class="mk">✕</span>`;
+      const lbl=`${nm(x,y)}${st?", "+({hit:"Hit",miss:"Miss",off:"Disabled",smash:"Smashed"})[st]:""}`;
+      h+=`<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="${lbl}">${m}</button>`;
+    }
+  }
+  g.innerHTML=h;
+  document.getElementById("lgF").hidden=!(P.father&&P.father.length);
+  document.getElementById("lgA").hidden=!P.alex;
+}
+function info(){
+  const el=document.getElementById("info");
+  if(!sel){el.innerHTML='<p class="tag">Tap a square for details.</p>';return}
+  const[x,y]=sel,k=K(x,y),c=P.cells[k]||{},pt=(P.parts||[]).find(p=>p.k===k);
+  const st=pt?pt.s:c.r;
+  let h=`<h3>Lab ${x} · Section ${L[y]}</h3><p class="note">Band ${BANDS[bandOf(y)].n}${x===9?" · on the Burrow Line":""}</p>`;
+  h+=`<p>${st==="hit"?"<b>Hit.</b> Part of a Bloom Heart is here.":st==="miss"?"Miss. Nothing here.":st==="off"?"<b>Disabled.</b> This part is asleep.":st==="smash"?"<b>Smashed</b> by the scavengers.":"Not searched yet."}</p>`;
+  if(c.ov)h+=`<p>Overgrown: takes 2 turns to enter.</p>`;
+  if(x===10&&y===0)h+=`<p style="color:var(--elf)">Lab 10, sealed behind the barrier.</p>`;
+  const here=P.groups.filter(gr=>gr.x===x&&gr.y===y).map(gName);if(here.length)h+=`<p>Here: ${esc(here.join("; "))}</p>`;
+  el.innerHTML=h;
+}
+function side(){
+  const u=P.unease;
+  document.getElementById("roundc").innerHTML=`<div class="stat"><div><div class="note">Round</div><div class="big">${P.round}</div></div>
+    ${u!=null?`<div style="flex:1"><div class="note">Beatrix's Unease <b style="color:var(--ink)">${u}</b> · Gate Timer <b style="color:var(--ink)">${P.gate}</b> rounds</div><div class="meter">${[...Array(12)].map((_,i)=>`<i class="${i<u?"on":""}"></i>`).join("")}</div></div>`:""}</div>
+    ${P.ended?`<div class="banner">The hunt is over: ${esc(P.ended)} run.</div>`:P.bands.length&&P.bands.every(b=>b.down)?`<div class="banner">Every Bloom Heart is down. Get a group into 10A.</div>`:""}`;
+  const byBand=BANDS.map((b,i)=>P.bands.find(x=>x.b===i));
+  document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const x=byBand[i]||{};const t=x.down?'<span class="badge down">Disabled</span>':x.size?`<span class="badge found">Found · ${x.size===1?"1 sector":x.size+" long, "+x.dir}</span>`:'<span class="badge">Not found</span>';return`<li class="row"><span>Sections <b>${b.n}</b></span>${t}</li>`}).join("");
+  document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
+  document.getElementById("abil").innerHTML=P.roster.map(r=>`<li class="row"><span><b>${esc(r.name)}</b> · <span class="${r.used?"used":""}">${esc(r.ab)}</span><br><span class="note">${esc(r.tx)}</span></span>${r.used?'<span class="badge">used</span>':'<span class="badge found">ready</span>'}</li>`).join("");
+  document.getElementById("sups").innerHTML=P.sup.map(s=>`<li class="row"><span><b>${esc(s.name)}</b> · ${SIG[s.sig]||""}<br><span class="note">${SIGTX[s.sig]||""}</span></span><span class="badge${s.charge>=3?" found":""}">${s.charge} charge</span></li>`).join("")||'<li class="tag">No supports set.</li>';
+  document.getElementById("log").innerHTML=(P.log||[]).slice().reverse().map(l=>`<li><small>R${l.r}</small> ${esc(l.t)}</li>`).join("");
+}
+function render(){if(!P)return;draw();info();side()}
+g.addEventListener("click",e=>{const b=e.target.closest(".c");if(!b)return;const x=+b.dataset.x,y=+b.dataset.y;sel=sel&&sel[0]===x&&sel[1]===y?null:[x,y];render()});
+const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[]};
+P=EMPTY;render();
+const pill=document.getElementById("pill"),CFG=window.FIREBASE_CONFIG;
+if(CFG&&CFG.apiKey&&window.firebase){
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(CFG);
+    firebase.firestore().collection("campaigns").doc(window.CAMPAIGN_ID||"mythic-covenant").collection("shared").doc("barrierHunt").onSnapshot(s=>{
+      pill.textContent="● live";pill.className="pill ok";
+      const d=s.exists?s.data():null;
+      try{const o=d&&d.json?JSON.parse(d.json):null;P=o&&o.v===1?{...EMPTY,...o}:EMPTY}catch(e){P=EMPTY}
+      render();
+    },()=>{pill.textContent="○ offline";pill.className="pill"});
+  }catch(e){pill.textContent="○ sync error"}
+}else pill.textContent="○ offline";
+window.__bhp={set(o){P={...EMPTY,...o};render()}};
+}
+</script>
+</body>
+</html>
