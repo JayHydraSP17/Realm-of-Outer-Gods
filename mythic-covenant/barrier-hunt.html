@@ -148,7 +148,8 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li><b>Group of 3+:</b> slow (1 sector), but one successful Disable also lulls an adjacent part of the same Bloom Heart. Every Disable is loud, and Hide is at disadvantage.</li>
       </ul></details>
       <details><summary>Linked Supports</summary><ul>
-        <li>Each turn, one of: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll, or <b>Trace</b> the father: his squad shows on the map where it stands right now, until the round ends.</li>
+        <li>Each support takes one action a turn: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll (+1 Charge), <b>Trace</b> the father for 1 Charge (his squad shows on the map where it stands right now, until the round ends), <b>Charge up</b> (+1 Charge), Soothe, or a Signature.</li>
+        <li>There is one relay line, so only one Scan goes out per turn between both supports.</li>
         <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (kill every fly, and he loses his next Swarm).</li>
         <li><b>Soothe</b> (1 Charge): calm Beatrix down the link.</li>
       </ul></details>
@@ -261,14 +262,14 @@ function control(){
     if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
   }else if(ms){
     const si=me.i;
-    h+=`<h3>${esc(ms.name)} · ${SIG[ms.sig]||""}</h3><p class="note" style="margin:0">${ms.charge} charge · ${ms.scanned?"<b style='color:var(--gold)'>acted this round</b>":"can Scan or Relay this round"}</p>
-      <div class="btns" style="margin-top:8px"><button class="t sm" data-tool="scan" aria-pressed="${tool==="scan"}">Scan 2×2</button>
+    h+=`<h3>${esc(ms.name)} · ${SIG[ms.sig]||""}</h3><p class="note" style="margin:0">${ms.charge} charge · ${ms.scanned?"<b style='color:var(--gold)'>acted this round</b>":"can act this round"}${P.lineBusy?" · relay line used (no more Scans this round)":""}</p>
+      <div class="btns" style="margin-top:8px"><button class="t sm" data-tool="scan" aria-pressed="${tool==="scan"}"${P.lineBusy?" disabled":""}>Scan 2×2</button>
       ${ms.sig==="line"?`<button class="t sm" data-tool="lineR" aria-pressed="${tool==="lineR"}">Line Scan row (3)</button><button class="t sm" data-tool="lineC" aria-pressed="${tool==="lineC"}">Line Scan column (3)</button>`:""}
       ${ms.sig==="overload"?`<button class="t sm" data-tool="ovR" aria-pressed="${tool==="ovR"}">Overload row (3)</button><button class="t sm" data-tool="ovC" aria-pressed="${tool==="ovC"}">Overload column (3)</button>`:""}
       ${ms.sig==="jam"?`<button class="t sm" data-req="jam">Static Jam (3)</button>`:""}
-      <button class="t sm" data-req="trace">Trace the father</button><button class="t sm" data-req="soothe">Soothe (1)</button></div>
+      <button class="t sm" data-req="trace"${ms.charge<1?" disabled":""}>Trace the father (1)</button><button class="t sm" data-req="rest">Charge up (+1)</button><button class="t sm" data-req="soothe">Soothe (1)</button></div>
       <p class="note" style="margin:6px 0">${{scan:"Tap the top-left sector of the 2×2 block to scan.",lineR:"Tap any sector in the row.",lineC:"Tap any sector in the column.",ovR:"Tap the middle of a 3-wide line.",ovC:"Tap the middle of a 3-tall line."}[tool]||"Pick Scan or your Signature, then tap the map."}</p>
-      <h3>Relay +5</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
+      <h3>Relay +5 (+1 charge)</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
   }else h+=`<p class="tag" style="margin-top:8px">Pick who you're playing.</p>`;
   const mine=sent.slice(-4).reverse().map(id=>{const a=(P.acks||[]).find(x=>x.id===id);return a?`<li class="${a.ok?"ok":"no"}">${a.ok?"✓":"✕"} ${esc(a.msg)}</li>`:`<li class="wait">… Sent. Waiting for the DM's page${P.auto===false?" (the DM is approving moves by hand)":""}.</li>`}).join("");
   if(mine)h+=`<ul class="plain res">${mine}</ul>`;
@@ -324,7 +325,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(r==="ability"&&mg){send({t:"ability",g:mg.id,m:+b.dataset.m});return}
   if(r==="split"&&mg){send({t:"split",g:mg.id,m:+b.dataset.m});return}
   if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
-  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
+  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="rest")send({t:"rest",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
 });
 const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],dc:{},asks:[],auto:true};
 P=EMPTY;render();
