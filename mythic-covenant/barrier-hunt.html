@@ -80,13 +80,28 @@ summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:
 details p,details ul{margin:4px 0 8px;font-size:15px}
 details ul{padding-left:18px}
 .banner{border-radius:10px;padding:8px 10px;margin-top:10px;background:#123a2a;border:1px solid #2f7a55}
+.banner.bad{background:#3a1616;border-color:#7a2c2c}
+.c.reach{box-shadow:inset 0 0 0 2px var(--gold);cursor:pointer}
+.c.mine{outline:2px solid var(--gold);z-index:2}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button.t{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #4d7a60;background:#1b3226;color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
+button.t:hover{background:#244233}
+button.t.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.t[aria-pressed=true]{background:var(--elf);color:#06201b;border-color:var(--elf)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label.rl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:8px 0}
+label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:110px;min-height:40px}
+.res{margin-top:10px;font-size:14px}
+.res li{padding:4px 0;border-top:1px solid #16251d}
+.res li.ok{color:#9fe3b0}.res li.no{color:#ffb3a8}.res li.wait{color:var(--mute)}
+.bset{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><a href="index.html">← Party sheets</a><span class="pill" id="pill">○ connecting</span></div>
   <h1>The Bloom Barrier</h1>
-  <p>Beatrix has sealed Lab 10 behind a living barrier. Five Bloom Hearts power it, one hidden in each band of forest sections. Find them and lull them to sleep before the Scavenger Master smashes them. This page updates live as the DM resolves each move.</p>
+  <p>Beatrix has sealed Lab 10 behind a living barrier. Bloom Hearts hidden in every band of forest sections power it. Find them and lull them to sleep before the Scavenger Master smashes them. Pick who you are playing, then make your moves right here. The map updates live for everyone.</p>
 </header>
 <main>
   <section>
@@ -111,17 +126,18 @@ details ul{padding-left:18px}
   </section>
   <aside>
     <div class="card" id="roundc"></div>
+    <div class="card" id="ctl"></div>
     <div class="card" id="info"><p class="tag">Tap a square for details.</p></div>
-    <div class="card"><h2>Bloom Hearts</h2><ul class="plain" id="bands"></ul><p class="note" style="margin:8px 0 0">Each band holds exactly one. Sizes are 3, 2, 2, 1 and 1 sectors, each in a straight line.</p></div>
+    <div class="card"><h2>Bloom Hearts</h2><ul class="plain" id="bands"></ul><p class="note" style="margin:8px 0 0" id="bandnote"></p></div>
     <div class="card"><h2>Field groups</h2><ul class="plain" id="groups"></ul></div>
     <div class="card"><h2>Abilities</h2><ul class="plain" id="abil"></ul><h3>Linked Supports</h3><ul class="plain" id="sups"></ul></div>
     <div class="card"><h2>What happened</h2><ul class="plain" id="log"></ul></div>
     <div class="card"><h2>Rules</h2>
       <details><summary>Your turn</summary><ul>
         <li>Move by group size: Solo 3 sectors, Pair 2, Group of 3+ 1. Every sector you pass through reveals Hit or Miss.</li>
-        <li>One action per group, in the sector where it ends: <b>Disable</b> (Arcana DC 14 on a Hit; a fail makes Noise), <b>Hide</b> (Stealth DC 13: remove a fly or cancel this round's Noise), or <b>Talk / Ability</b>.</li>
+        <li>One action per group, in the sector where it ends: <b>Disable</b> (Arcana DC <span data-dc="disable"></span> on a Hit; a fail makes Noise), <b>Hide</b> (Stealth DC <span data-dc="hide"></span>: remove a fly or cancel this round's Noise), or <b>Talk / Ability</b>.</li>
         <li>Groups merge or split for free when they share a sector.</li>
-        <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check (DC 12) the first time.</li>
+        <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check (DC <span data-dc="geology"></span>) the first time.</li>
         <li><b>Bloom Pulse:</b> the first time a group Hits a generator, you learn its size and whether it runs along a row or a column.</li>
       </ul></details>
       <details><summary>Group size</summary><ul>
@@ -137,7 +153,7 @@ details ul{padding-left:18px}
       <details><summary>Noise, the father and flies</summary><ul>
         <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, Reap, or Overload. He heads for the newest Noise.</li>
         <li>After you act, he swarms flies over a block of sectors, then his squad moves 1 sector each. If a scavenger stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
-        <li><b>Spotted:</b> he stops you to talk, you lose your next action, and he plants a fly that tells him where you are. Hide, Swat or Static Jam removes flies. Persuasion or Deception (DC 15) sends him after a false lead.</li>
+        <li><b>Spotted:</b> he stops you to talk, you lose your next action, and he plants a fly that tells him where you are. Hide, Swat or Static Jam removes flies. Persuasion or Deception (DC <span data-dc="talk"></span>) sends him after a false lead.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
     </div>
@@ -155,16 +171,32 @@ const BANDS=[{a:0,b:4,n:"A–E"},{a:5,b:9,n:"F–J"},{a:10,b:14,n:"K–O"},{a:15
 const bandOf=y=>BANDS.findIndex(b=>y>=b.a&&y<=b.b);
 const SIG={line:"Line Scan",overload:"Overload",jam:"Static Jam"};
 const SIGTX={line:"Hit or Miss on a whole row or column.",overload:"Disable every part in a 3×1 line, no roll. Loud.",jam:"Kill every fly. The father loses his next Swarm."};
-let P=null,sel=null;
+let P=null,sel=null,db=null;
+/* who you control: {k:"m",i:memberIndex} or {k:"s",i:supportIndex}; tool: move|burrow|scan|lineR|lineC|ovR|ovC */
+let me=null,tool="move",sent=[];
+try{me=JSON.parse(localStorage.getItem("bh_me")||"null")}catch(e){}
 const g=document.getElementById("grid");
 const gName=gr=>gr.m.map(i=>P.roster[i]?P.roster[i].name:"?").join(" + ");
 const gTag=gr=>gr.m.map(i=>(P.roster[i]?P.roster[i].name:"?")[0]).join("").toUpperCase().slice(0,3);
 const mv=gr=>gr.m.length===1?3:gr.m.length===2?2:1;
 function block(x,y,n){const out=[];const x0=Math.min(x,W-n+1),y0=Math.min(y,H-n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push(K(x0+i,y0+j));return out}
+function pathCost(x0,y0,x1,y1){let x=x0,y=y0,c=0;while(x!==x1||y!==y1){x+=Math.sign(x1-x);y+=Math.sign(y1-y);c+=(P.cells[K(x,y)]||{}).ov?2:1}return c}
+const myGroup=()=>me&&me.k==="m"?P.groups.find(gr=>gr.m.includes(me.i)):null;
+const mySup=()=>me&&me.k==="s"?P.sup[me.i]:null;
+const canSend=()=>!!db;
+function reach(gr){
+  const out=new Set();if(!gr||P.phase==="father")return out;
+  if(gr.acted&&!(gr.m.length===1&&gr.acted==="hide"))return out;
+  const left=mv(gr)-gr.steps;if(left<=0)return out;
+  for(let x=1;x<=W;x++)for(let y=0;y<H;y++){if(x===gr.x&&y===gr.y)continue;if(Math.max(Math.abs(x-gr.x),Math.abs(y-gr.y))>left)continue;if(pathCost(gr.x,gr.y,x,y)<=left)out.add(K(x,y))}
+  return out;
+}
 function draw(){
   const parts={};(P.parts||[]).forEach(p=>parts[p.k]=p.s);
   const last=P.swarm&&P.swarm.r>=P.round-1?block(P.swarm.x,P.swarm.y,P.swarm.n):[];
   const nz=new Set((P.noise||[]).map(n=>K(n.x,n.y)));
+  const mg=myGroup(),rc=tool==="move"?reach(mg):new Set();
+  const bur=tool==="burrow"&&mg&&mg.x===9;
   let h='<div></div>';for(let x=1;x<=W;x++)h+=`<div class="h">${x}</div>`;
   for(let y=0;y<H;y++){
     const bd=y>0&&bandOf(y)!==bandOf(y-1);
@@ -172,6 +204,8 @@ function draw(){
     for(let x=1;x<=W;x++){
       const k=K(x,y),c=P.cells[k]||{};let cl="c"+((x+y)%2?" alt":"")+(bd?" bd":"")+(x===9?" b9":"");
       const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";
+      if(rc.has(k)||(bur&&x===9&&y!==mg.y))cl+=" reach";
+      if(mg&&mg.x===x&&mg.y===y)cl+=" mine";
       if(sel&&sel[0]===x&&sel[1]===y)cl+=" sel";
       let m="";
       P.groups.forEach(gr=>{if(gr.x===x&&gr.y===y)m+=`<i class="tk g${gr.fly?" fly":""}" title="${esc(gName(gr))}">${esc(gTag(gr))}</i>`});
@@ -199,35 +233,110 @@ function info(){
   const here=P.groups.filter(gr=>gr.x===x&&gr.y===y).map(gName);if(here.length)h+=`<p>Here: ${esc(here.join("; "))}</p>`;
   el.innerHTML=h;
 }
+function control(){
+  const el=document.getElementById("ctl");
+  if(el.contains(document.activeElement)&&document.activeElement.matches("input,textarea"))return;
+  const roll=(document.getElementById("roll")||{}).value||"";
+  let h=`<h2>Your turn</h2>`;
+  if(!P.roster.length){el.innerHTML=h+`<p class="tag">Waiting for the DM to start the hunt.</p>`;return}
+  h+=`<p class="note" style="margin:0 0 6px">I'm playing:</p><div class="btns">${P.roster.map((r,i)=>`<button class="t sm" data-me="m${i}" aria-pressed="${!!me&&me.k==="m"&&me.i===i}">${esc(r.name)}</button>`).join("")}${P.sup.map((s,i)=>`<button class="t sm" data-me="s${i}" aria-pressed="${!!me&&me.k==="s"&&me.i===i}">${esc(s.name)}</button>`).join("")}</div>`;
+  if(P.phase==="father")h+=`<div class="banner bad">The father is moving. Hold until the next round.</div>`;
+  if(!canSend())h+=`<div class="banner bad">Offline: you can look, but moves can't be sent.</div>`;
+  const mg=myGroup(),ms=mySup(),dc=P.dc||{};
+  if(mg){
+    const left=mv(mg)-mg.steps;
+    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}</p>`;
+    h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
+    h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs Geology DC ${dc.geology}: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
+    h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
+      <div class="btns"><button class="t sm" data-req="disable">Disable (Arcana DC ${dc.disable})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide})</button><button class="t sm" data-req="talk">Talk (DC ${dc.talk})</button></div>
+      <p class="note" style="margin:6px 0 0">Roll with your own modifiers and advantage. Relay's +5 is added for you.</p>`;
+    h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
+    const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y);
+    if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
+  }else if(ms){
+    const si=me.i;
+    h+=`<h3>${esc(ms.name)} · ${SIG[ms.sig]||""}</h3><p class="note" style="margin:0">${ms.charge} charge · ${ms.scanned?"<b style='color:var(--gold)'>acted this round</b>":"can Scan or Relay this round"}</p>
+      <div class="btns" style="margin-top:8px"><button class="t sm" data-tool="scan" aria-pressed="${tool==="scan"}">Scan 2×2</button>
+      ${ms.sig==="line"?`<button class="t sm" data-tool="lineR" aria-pressed="${tool==="lineR"}">Line Scan row (3)</button><button class="t sm" data-tool="lineC" aria-pressed="${tool==="lineC"}">Line Scan column (3)</button>`:""}
+      ${ms.sig==="overload"?`<button class="t sm" data-tool="ovR" aria-pressed="${tool==="ovR"}">Overload row (3)</button><button class="t sm" data-tool="ovC" aria-pressed="${tool==="ovC"}">Overload column (3)</button>`:""}
+      ${ms.sig==="jam"?`<button class="t sm" data-req="jam">Static Jam (3)</button>`:""}
+      <button class="t sm" data-req="soothe">Soothe (1)</button></div>
+      <p class="note" style="margin:6px 0">${{scan:"Tap the top-left sector of the 2×2 block to scan.",lineR:"Tap any sector in the row.",lineC:"Tap any sector in the column.",ovR:"Tap the middle of a 3-wide line.",ovC:"Tap the middle of a 3-tall line."}[tool]||"Pick Scan or your Signature, then tap the map."}</p>
+      <h3>Relay +5</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
+  }else h+=`<p class="tag" style="margin-top:8px">Pick who you're playing.</p>`;
+  const mine=sent.slice(-4).reverse().map(id=>{const a=(P.acks||[]).find(x=>x.id===id);return a?`<li class="${a.ok?"ok":"no"}">${a.ok?"✓":"✕"} ${esc(a.msg)}</li>`:`<li class="wait">… Sent. Waiting for the DM's page${P.auto===false?" (the DM is approving moves by hand)":""}.</li>`}).join("");
+  if(mine)h+=`<ul class="plain res">${mine}</ul>`;
+  el.innerHTML=h;
+}
 function side(){
   const u=P.unease;
   document.getElementById("roundc").innerHTML=`<div class="stat"><div><div class="note">Round</div><div class="big">${P.round}</div></div>
+    <div><div class="note">Turn</div><div style="font:600 18px Cinzel,serif;color:${P.phase==="father"?"#ff9a8a":"var(--gold)"}">${P.phase==="father"?"The father":"The party"}</div></div>
     ${u!=null?`<div style="flex:1"><div class="note">Beatrix's Unease <b style="color:var(--ink)">${u}</b> · Gate Timer <b style="color:var(--ink)">${P.gate}</b> rounds</div><div class="meter">${[...Array(12)].map((_,i)=>`<i class="${i<u?"on":""}"></i>`).join("")}</div></div>`:""}</div>
     ${P.ended?`<div class="banner">The hunt is over: ${esc(P.ended)} run.</div>`:P.bands.length&&P.bands.every(b=>b.down)?`<div class="banner">Every Bloom Heart is down. Get a group into 10A.</div>`:""}`;
-  const byBand=BANDS.map((b,i)=>P.bands.find(x=>x.b===i));
-  document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const x=byBand[i]||{};const t=x.down?'<span class="badge down">Disabled</span>':x.size?`<span class="badge found">Found · ${x.size===1?"1 sector":x.size+" long, "+x.dir}</span>`:'<span class="badge">Not found</span>';return`<li class="row"><span>Sections <b>${b.n}</b></span>${t}</li>`}).join("");
-  document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
+  document.getElementById("bands").innerHTML=BANDS.map((b,i)=>{const gs=P.bands.filter(x=>x.b===i);const t=gs.length?gs.map(x=>x.down?'<span class="badge down">Disabled</span>':x.size?`<span class="badge found">${x.size===1?"1 sector":x.size+" long, "+x.dir}</span>`:'<span class="badge">Not found</span>').join(" "):'<span class="badge">?</span>';return`<li class="row"><span>Sections <b>${b.n}</b></span><span class="bset">${t}</span></li>`}).join("");
+  document.getElementById("bandnote").textContent=`Each band holds exactly ${P.gpb||1}. Sizes are ${(P.sizes||[]).join(", ")} sectors, each in a straight line.`;
+  document.getElementById("groups").innerHTML=P.groups.length?P.groups.map(gr=>`<li class="row"><span><b>${esc(gName(gr))}</b><br><span class="note">At ${nm(gr.x,gr.y)} · moves ${mv(gr)}${gr.steps?" (used "+gr.steps+")":""}${gr.acted?" · acted":""}</span></span><span>${gr.fly?`<span class="badge bad">${gr.fly} fl${gr.fly===1?"y":"ies"}</span> `:""}${gr.lost?'<span class="badge bad">loses next action</span>':""}</span></li>`).join(""):'<li class="tag">No groups on the map yet.</li>';
   document.getElementById("abil").innerHTML=P.roster.map(r=>`<li class="row"><span><b>${esc(r.name)}</b> · <span class="${r.used?"used":""}">${esc(r.ab)}</span><br><span class="note">${esc(r.tx)}</span></span>${r.used?'<span class="badge">used</span>':'<span class="badge found">ready</span>'}</li>`).join("");
   document.getElementById("sups").innerHTML=P.sup.map(s=>`<li class="row"><span><b>${esc(s.name)}</b> · ${SIG[s.sig]||""}<br><span class="note">${SIGTX[s.sig]||""}</span></span><span class="badge${s.charge>=3?" found":""}">${s.charge} charge</span></li>`).join("")||'<li class="tag">No supports set.</li>';
   document.getElementById("log").innerHTML=(P.log||[]).slice().reverse().map(l=>`<li><small>R${l.r}</small> ${esc(l.t)}</li>`).join("");
+  const d=P.dc||{};document.querySelectorAll("[data-dc]").forEach(e=>e.textContent=d[e.dataset.dc]!=null?d[e.dataset.dc]:"?");
 }
-function render(){if(!P)return;draw();info();side()}
-g.addEventListener("click",e=>{const b=e.target.closest(".c");if(!b)return;const x=+b.dataset.x,y=+b.dataset.y;sel=sel&&sel[0]===x&&sel[1]===y?null:[x,y];render()});
-const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[]};
+function render(){if(!P)return;draw();info();control();side()}
+function send(item){
+  if(!canSend()){return}
+  item.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);item.at=Date.now();
+  item.by=me&&me.k==="m"?(P.roster[me.i]||{}).name:me&&me.k==="s"?(P.sup[me.i]||{}).name:"";
+  sent.push(item.id);if(sent.length>20)sent.shift();
+  db.collection("campaigns").doc(window.CAMPAIGN_ID||"mythic-covenant").collection("shared").doc("barrierHuntQueue")
+    .set({q:firebase.firestore.FieldValue.arrayUnion(item)},{merge:true}).catch(()=>{sent=sent.filter(i=>i!==item.id);alertLine("Couldn't send that. Check your connection.")});
+  render();
+}
+function alertLine(t){const el=document.getElementById("ctl");el.insertAdjacentHTML("beforeend",`<p class="banner bad">${esc(t)}</p>`)}
+g.addEventListener("click",e=>{
+  const b=e.target.closest(".c");if(!b)return;const x=+b.dataset.x,y=+b.dataset.y;
+  const mg=myGroup(),ms=mySup();
+  if(mg&&b.classList.contains("reach")){
+    if(tool==="burrow"){const r=(document.getElementById("roll")||{}).value;send({t:"burrow",g:mg.id,x,y,roll:+r||0});tool="move";return}
+    send({t:"move",g:mg.id,x,y});return;
+  }
+  if(ms&&tool!=="move"){
+    const si=me.i;
+    if(tool==="scan")send({t:"scan",s:si,x,y});
+    else if(tool==="lineR"||tool==="lineC")send({t:"line",s:si,x,y,d:tool==="lineR"?"r":"c"});
+    else if(tool==="ovR"||tool==="ovC")send({t:"overload",s:si,x,y,d:tool==="ovR"?"r":"c"});
+    tool="move";return;
+  }
+  sel=sel&&sel[0]===x&&sel[1]===y?null:[x,y];render();
+});
+document.getElementById("ctl").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.me){const k=b.dataset.me[0],i=+b.dataset.me.slice(1);me={k,i};tool=k==="m"?"move":"scan";try{localStorage.setItem("bh_me",JSON.stringify(me))}catch(x){}render();return}
+  if(b.dataset.tool){tool=tool===b.dataset.tool?"move":b.dataset.tool;render();return}
+  const r=b.dataset.req;if(!r)return;const mg=myGroup(),ms=mySup(),roll=+((document.getElementById("roll")||{}).value)||0;
+  if(["disable","hide","talk"].includes(r)){if(!mg)return;if(!roll){alertLine("Put your roll total in the box first.");return}send({t:r,g:mg.id,roll});document.getElementById("roll").value="";return}
+  if(r==="ability"&&mg){send({t:"ability",g:mg.id,m:+b.dataset.m});return}
+  if(r==="split"&&mg){send({t:"split",g:mg.id,m:+b.dataset.m});return}
+  if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
+  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
+});
+const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],dc:{},asks:[],auto:true};
 P=EMPTY;render();
 const pill=document.getElementById("pill"),CFG=window.FIREBASE_CONFIG;
 if(CFG&&CFG.apiKey&&window.firebase){
   try{
     if(!firebase.apps.length)firebase.initializeApp(CFG);
-    firebase.firestore().collection("campaigns").doc(window.CAMPAIGN_ID||"mythic-covenant").collection("shared").doc("barrierHunt").onSnapshot(s=>{
-      pill.textContent="● live";pill.className="pill ok";
+    const fs=firebase.firestore();
+    fs.collection("campaigns").doc(window.CAMPAIGN_ID||"mythic-covenant").collection("shared").doc("barrierHunt").onSnapshot(s=>{
+      pill.textContent="● live";pill.className="pill ok";db=fs;
       const d=s.exists?s.data():null;
       try{const o=d&&d.json?JSON.parse(d.json):null;P=o&&o.v===1?{...EMPTY,...o}:EMPTY}catch(e){P=EMPTY}
       render();
-    },()=>{pill.textContent="○ offline";pill.className="pill"});
+    },()=>{pill.textContent="○ offline";pill.className="pill";db=null;render()});
   }catch(e){pill.textContent="○ sync error"}
 }else pill.textContent="○ offline";
-window.__bhp={set(o){P={...EMPTY,...o};render()}};
+window.__bhp={set(o){P={...EMPTY,...o};render()},sendHook(f){db={collection:()=>({doc:()=>({collection:()=>({doc:()=>({set:(v)=>{f(v.q);return Promise.resolve()}})})})})};render()},get sent(){return sent}};
 }
 </script>
 </body>
