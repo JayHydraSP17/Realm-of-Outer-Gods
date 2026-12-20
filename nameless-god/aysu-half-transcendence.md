@@ -2,7 +2,7 @@
 
 The DM's Half Transcendence patch, applied to `aysu.html`. Numbers assume Sifu 30 / Nemeton 22, PB +8, WIS +11, DC 27, 75 Ki, 832 HP.
 
-There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, Flow Rate, the Djinn). Rain and Strain stay on the **KÖS · Tides** tab. All the new rules text is in the Kit, under the new **Transcendence** source.
+There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, the Djinn). Rain and Strain stay on the **KÖS · Tides** tab. All the new rules text is in the Kit, under the new **Transcendence** source.
 
 ## What changed on the sheet
 
@@ -10,7 +10,7 @@ There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, Flow Rate, t
 - Renamed everywhere. It costs **24 Ki** (was 28), or is free at Combo 40, and lasts 5 rounds. The stance chip now says "24 Ki · 5 rounds" instead of "30/30".
 - **The moon enters at Gibbous.** If Aysu wears fewer than three layers, the sheet adds "Rahmet moonlight" layers (4d12 + WIS cold) to make three. They fade when Rahmet ends.
 - **The moon doesn't wane** while Rahmet holds.
-- **The floor is written in one place:** all three stances, Sifu 30 / Nemeton 30, Resonance that can't be lost, and no Flow Rate.
+- **The floor is written in one place:** all three stances, Sifu 30 / Nemeton 30, and Resonance that can't be lost.
 - **Creed: Ebb and Creed: Flow are removed:** the Creed chips, the "Creed: Ebb" attack and the Kit entry. The separate Crashing Tide "Ebb/Flow cycle" prompt is a different feature and stays.
 
 ### Dört Kapı · The Four Gates
@@ -45,7 +45,7 @@ There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, Flow Rate, t
 
 ### Strain
 - **Every level:** −1 to attacks and saves, and **healing Aysu receives is halved** (not while he wears Natalie).
-- **3+:** Flow Rate drops by 1 per level past the second, and Hua Jin converts at half even under Şeriat.
+- **3+:** Hua Jin converts at half even under Şeriat.
 - **5+:** no temp HP, and Mortal Damage stops healing back.
 - **7+:** 2% of his maximum per level as Mortal Damage at each Start turn.
 - **Turning Year Strain is defined now** (it was marked TBD). Holding the same season a third turn in a row gives +1: the first Hold is free, and the second Hold in a row adds Strain. A Leap gives none.
@@ -68,11 +68,7 @@ There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, Flow Rate, t
 - **Hanes Taliesin's poison** isn't Mortal Damage. ADR and resistance can't reduce it, but temp HP still absorbs it, and it never applies to resonances.
 
 ### Ki
-- **Flow Rate:** at most PB + 2 (10) Ki spent per turn, +1 per resonant layer worn, −1 per Strain level past the second, and no limit in Rahmet.
-  - The sheet refuses any action that would go past it and says why.
-  - Hand edits to the Ki box don't count.
-  - Ki lost because the maximum dropped (a swap or disciples) doesn't count either.
-  - The top bar shows "Flow X/Y this turn".
+- **Flow Rate: removed by the DM (Dec 2026).** There is no per-turn cap on Ki spending; only the pool limits him. The sheet no longer tracks or refuses spending, and the top-bar Flow counter is gone.
 - **Ki ⇄ Wild Shape:** a free action once per turn: 5 Ki → 1 use, or 1 use → 5 Ki. The buttons are in the Ki tracker and on the Rahmet tab.
 - **Combo 70** is unchanged.
 
@@ -105,12 +101,12 @@ There's a new **Rahmet** tab (Gates, Resonant Shape, Mortal Damage, Flow Rate, t
 - The deepened Gates aren't written yet, so marking a boss defeated changes nothing else.
 
 ## Tested
-- A scripted fight in a headless browser walked through every Gate in order: Rahmet entry, the free Members, Keystone and Hour, +2 Moon-weapon dice, rain by stage and Gate, reaction stealing, Turning Year Strain, halved healing, the Flow Rate refusal, Ki ⇄ Wild Shape, Mortal Damage's 30% cap and three-round recovery, Natalie's Bloom and split, her Double stepping out and breaking the pact, and Resonant 26. All 33 checks passed.
+- A scripted fight in a headless browser walked through every Gate in order: Rahmet entry, the free Members, Keystone and Hour, +2 Moon-weapon dice, rain by stage and Gate, reaction stealing, Turning Year Strain, halved healing, Ki ⇄ Wild Shape, Mortal Damage's 30% cap and three-round recovery, Natalie's Bloom and split, her Double stepping out and breaking the pact, and Resonant 26. All 33 checks passed.
 - Every button on every tab was clicked with no errors.
 - A save from the current live sheet, taken mid-Praxis, loads cleanly.
 
 ## Questions for the DM
-1. **Flow Rate vs the Ledger.** Flow is PB + 2 (10) plus 1 per resonant layer, so outside Rahmet his ceiling is 12 with both resonances worn. The patch says a full 20-Ki Ledger needs "Rahmet or four resonant layers", but four would only make 14, and he has two resonances. Is the per-layer bonus meant to be bigger?
+1. ~~Flow Rate vs the Ledger.~~ Resolved: the DM removed the Flow Rate.
 2. **Hua Jin converting.** The Sifu doc's Hua Jin only reduces damage. The patch mentions it "converting at half" (full under Şeriat) and "Hua Jin temp HP". The sheet turns any Hua Jin soak beyond the incoming hit into temp HP at half value (full under Şeriat, half again at Strain 3+). Is that the intended rule?
 3. **Gibbous on entry.** When he wears fewer than three layers, should Rahmet add placeholder moonlight layers (what the sheet does now), or only set the age?
 4. **The Gate already holding.** When Rahmet starts, the season already holding counts as the open Gate for its ongoing perks. Its one-time entry effects (Şeriat's +5 Coils and two stages) wait until a season is actually entered. Is that right?

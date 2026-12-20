@@ -1,6 +1,6 @@
 # Aysu Harika · v5 rebuild (Sifu 30 / Nemeton 22)
 
-> Updated by the Half Transcendence patch: Pilgrim's Praxis is now **Rahmet** (24 Ki), the split swap is a free action at the start of the turn, and Strain, Mortal Damage and Flow Rate have new rules. See `aysu-half-transcendence.md`.
+> Updated by the Half Transcendence patch: Pilgrim's Praxis is now **Rahmet** (24 Ki), the split swap is a free action at the start of the turn, and Strain and Mortal Damage have new rules (the Flow Rate was later removed by the DM). See `aysu-half-transcendence.md`.
 
 Aysu's respec: the monk line is now **Sifu** (prestige monk, Gate of the Long Dusk) and the druid line is **Nemeton** (prestige druid, Aesa Éscai Ring). All Inquisitive Rogue features are gone. The old monk and Moon druid features stay; the prestige classes upgrade them.
 
