@@ -392,7 +392,7 @@ A(s,"The Edge of Pain","passive","auto in calculator",`<p>He is dangerous when h
 A(s,"Wandering Fist","reaction","Reaction",`<p>When two or more hostiles team-attack Aysu, they suffer disadvantage on the rolls. If they miss, Aysu may use a reaction to strike both, triggering <b>Winter Solstice</b> on the first hit: the target is thrown back at twice the knockback distance, and Aysu may follow at 1.8x damage and use two maneuvers in the follow-up, immune to opportunity attacks during the dash.</p>`);
 A(s,"Forgotten Text","free","3 Ki",`<p>Spend 3 Ki on any attack to make it Undodgeable, Unparryable, or Unblockable (choose one).</p>`,{pay:{ki:3}});
 A(s,"Prideful","passive","",`<p>Aysu can never be forced into an Athletics check by any source, under any circumstance. Whenever a feature, effect, creature, or environment would require him to make or contest an Athletics check, he uses <b>Acrobatics</b> instead. This is absolute.</p>`);
-A(s,"Three-Step Resonance","passive","tracked on Turn",`<p>If Aysu has used at least one ability from each of his three stances in a single encounter, he becomes <b>Resonant</b>. While Resonant: +2 to all Wisdom saves and checks; once per round, shifting stance does not reset his Combo Meter; and at the start of each of his turns he regains 1 Ki. <b>Mastery of Death preserves it:</b> dropping to 1 HP (or 0) does not end Resonance; only a long rest or an actual death does. While Resonant the lower class of your level split counts as <b>26</b>. Rahmet grants Resonance on activation.</p>`);
+A(s,"Three-Step Resonance","passive","tracked on Turn",`<p>If Aysu has used at least one ability from each of his three stances in a single encounter, he becomes <b>Resonant</b>. While Resonant: +2 to all Wisdom saves and checks; and at the start of each of his turns he regains 1 Ki. <b>Mastery of Death preserves it:</b> dropping to 1 HP (or 0) does not end Resonance; only a long rest or an actual death does. While Resonant the lower class of your level split counts as <b>26</b>. Rahmet grants Resonance on activation.</p>`);
 A(s,"Student of Two Masters","passive","",`<p>When Aysu observes a creature use a distinctive technique, maneuver, spell, or ability (DM's ruling), he may attempt to learn it. At the end of the encounter, he makes a Wisdom check (DC 10 plus the technique's level or tier). On success, he may emulate that technique once per long rest at half its normal effect or duration.</p>`);
 
 s=S("rapids","Ripping Rapids","tech","the combo engine · full console on the Combo tab");
@@ -401,6 +401,7 @@ A(s,"Erosion","passive","auto from targets",`<p>When Aysu hits the same target t
 A(s,"Final Wave","free","when Beatdown ends",`<p>When Beatdown ends, Aysu may immediately make one final attack at advantage against any target within 30 ft, using his choice of monk weapon. If it hits, it counts as a Critical Takedown regardless of the target's current state.</p>`);
 
 s=S("ki","Ki Investments","tech","each spend creates a route");
+A(s,"Conversion of Will","free","Free action · twice a round free, then 1 Tempo each",`<p>Aysu, using his deeper understanding of Ki, converts it into extra <b>Actions</b> and <b>Bonus Actions</b>.</p><ul><li><b>Action:</b> 5 Ki, rising by 1 for each extra Action this feature has already granted (5, 6, 7…).</li><li><b>Bonus Action:</b> 3 Ki, rising by 1 for each extra Bonus Action it has already granted (3, 4, 5…).</li><li>It is a free action. The first two conversions each round cost nothing extra; every one after that also costs 1 Tempo.</li></ul><p><i>Sheet:</i> the buttons sit under <b>This turn</b> on the Fight tab. The rising costs and the free uses reset at End round. Spending an extra Action on another Attack action gives a full set of attacks (Attack action again).</p>`);
 A(s,"Surging Step","bonus","3 Ki · Bonus Action",`<p>Dash 15 ft without provoking. +2 Combo Meter. If ending adjacent to a target, +2 again.</p>`,{pay:{ki:3},combo:2});
 A(s,"Combo Acceleration","free","4 Ki · 1/round",`<p>+3 Combo Meter immediately. This counts as a weapon switch for the next attack: the next hit gains the +2 switch bonus on top of its hit bonus, regardless of weapon used.</p>`,{pay:{ki:4},combo:3,armSwitch:true});
 A(s,"Reroute","reaction","4 Ki · Reaction",`<p>When Aysu misses or his chain breaks, the missed attack does not count toward breaking the combo, and his next attack this round has advantage. Stacks with the Frustration Save.</p>`,{pay:{ki:4},unmiss:true});
@@ -409,7 +410,7 @@ A(s,"Wavecrash (Fist)","attack","5 Ki · replaces an attack",`<p>Ki-Infused Stri
 A(s,"Wildhunt (Elbow)","attack","5 Ki · replaces an attack",`<p>Ki-Infused Strike. Undodgeable and Unparryable. −2 to target's Dynamic Reactions on hit. On crit, target auto-fails next dodge.</p>`,{ov:{limb:"elbow",ki:5,kis:true,inf:true}});
 A(s,"Sundering Knee (Knee)","attack","5 Ki · replaces an attack",`<p>Ki-Infused Strike. Removes 1 Dynamic Reaction on hit. Target cannot use disable-reactions for 1 round. On crit, all Dynamic Reactions are disabled.</p>`,{ov:{limb:"knee",ki:5,kis:true,inf:true}});
 A(s,"Ironbloom (Any)","attack","5 Ki · replaces an attack",`<p>Ki-Infused Strike. Against bleeding, broken, or eroded targets: +2 damage die, 50% chance to disarm or disable (DM coin flip).</p>`,{ov:{ki:5,kis:true,inf:true,iron:true}});
-A(s,"Rising Tide","free","Ki spend modifier · calculator on Monk tab",`<p><i>"The first wave is just to wake them up."</i></p><p>When Aysu spends Ki on a base Monk feature (Flurry of Blows, Patient Defense, Step of the Wind, Stunning Strike, or any Ki-Infused Strike), he may chain additional spends to extend it. Each extension grants another instance of the feature's primary effect. The cost doubles each time (1, then 2, 4, 8, 16; or 4, then 8, 16 for a base-4 strike). All Ki is declared and paid before the feature resolves. A single feature may be extended a number of times equal to proficiency bonus. He cannot run two cascades at once.</p><ul><li><b>Flurry of Blows.</b> Each extension grants 2 additional unarmed strikes in the same bonus action, each feeding Ripping Rapids and Erosion normally.</li><li><b>Patient Defense.</b> 1st: resistance to nonmagical damage. 2nd: resistance to magical damage. 3rd: advantage on Dexterity saves. 4th and beyond: he has stopped fighting and started being a wall.</li><li><b>Step of the Wind.</b> Each extension adds 15 ft of movement and ignores one movement-impairing effect of his choice.</li><li><b>Stunning Strike.</b> Each extension grants another Stunning Strike attempt during the same attack action, each save rolled separately.</li><li><b>Ki-Infused Strikes.</b> Each extension reapplies the secondary effect, splashes it to a creature within 5 ft, or triggers the crit-only clause once per cascade.</li></ul>`);
+A(s,"Rising Tide","free","Ki spend modifier · calculator on Monk tab",`<p><i>"The first wave is just to wake them up."</i></p><p>When Aysu spends Ki on a base Monk feature (Flurry of Blows, Patient Defense, Step of the Wind, Stunning Strike, or any Ki-Infused Strike), he may chain additional spends to extend it. Each extension grants another instance of the feature's primary effect. The cost doubles each time (1, then 2, 4, 8, 16; or 4, then 8, 16 for a base-4 strike). All Ki is declared and paid before the feature resolves. A single feature may be extended a number of times equal to proficiency bonus. He cannot run two cascades at once. <i>DM ruling: Enlightenment does not make Rising Tide free. A cascade pays every step (1, then 2, 4…) even on a feature Enlightenment lets you use for 0 Ki.</i></p><ul><li><b>Flurry of Blows.</b> Each extension grants 2 additional unarmed strikes in the same bonus action, each feeding Ripping Rapids and Erosion normally.</li><li><b>Patient Defense.</b> 1st: resistance to nonmagical damage. 2nd: resistance to magical damage. 3rd: advantage on Dexterity saves. 4th and beyond: he has stopped fighting and started being a wall.</li><li><b>Step of the Wind.</b> Each extension adds 15 ft of movement and ignores one movement-impairing effect of his choice.</li><li><b>Stunning Strike.</b> Each extension grants another Stunning Strike attempt during the same attack action, each save rolled separately.</li><li><b>Ki-Infused Strikes.</b> Each extension reapplies the secondary effect, splashes it to a creature within 5 ft, or triggers the crit-only clause once per cascade.</li></ul>`);
 A(s,"Filter","reaction","7 Ki · Reaction, 1/round",`<p>Removes all eligible debuffs from Aysu. His next successful strike applies the cleansed effects to the target with original DCs and durations intact. If he fails to hit before the end of his next turn, the effects dissipate and he gains 1 Frustration.</p>`,{pay:{ki:7}});
 A(s,"Echo of the Hunter","free","Free · uses = PB per long rest",`<p>Mark a creature. After 3 consecutive hits on the marked creature, gain Foe Insight. Choose one:</p><ul><li><b>Predict Reaction.</b> Aysu knows their next Dynamic Reaction.</li><li><b>Exploit Form.</b> His next strike reduces their movement by 10 ft.</li><li><b>Ki Theft.</b> Aysu regains 1 Ki as he disrupts their rhythm.</li><li><b>Flow Breaker.</b> His next takedown deals +10% damage.</li></ul>`,{pay:{echo:1},mark:"mark"});
 
@@ -650,7 +651,7 @@ A(s,"Fire · Pao (Pounding)","passive","like a cannon · Heart",`<p>The heart st
 A(s,"Earth · Heng (Crossing)","passive","like a pellet · Spleen",`<p>The limbs fail. The target's speed is 0 until the start of its next turn, and you can't be moved against your will until then (Strength save negates).</p>`);
 A(s,"Metal · Pi (Splitting)","passive","like an axe · Lungs",`<p>The breath splits. The target can't speak, cast spells with verbal components or use a breath weapon until the start of its next turn (Constitution save negates).</p>`);
 A(s,"Water · Zuan (Drilling)","passive","like lightning · Kidneys",`<p>You drain 2 Ki from the target, or regain 2 Ki if it has none. (Gate of the Long Dusk: a Water hit also Deducts Days.)</p>`);
-A(s,"Generation 相生","passive","Wood → Fire → Earth → Metal → Water → Wood",`<p>A strike is <i>Generated</i> when its Phase follows your previous unarmed strike's Phase in the cycle. A Generated strike grants 1 extra Coil, and its Phase effect applies with no saving throw. The chain carries across turns but breaks when you miss, strike out of order, or strike without a Phase.</p>`);
+A(s,"Generation 相生","passive","Wood → Fire → Earth → Metal → Water → Wood",`<p>A strike is <i>Generated</i> when its Phase follows your previous unarmed strike's Phase in the cycle. A Generated strike grants 1 extra Coil, and its Phase effect applies with no saving throw. The chain carries across turns but breaks when you miss, strike out of order, or strike without a Phase. <i>DM ruling: a trident or KÖS hit doesn't count as a strike without a Phase, so it doesn't break the chain.</i></p>`);
 A(s,"Great Circulation 大周天","passive","once per turn",`<p>When you land the fifth strike of an unbroken run through all five Phases, your Coils double (up to your maximum), and you can release Fa Jin on that same strike even if you already released it this turn.</p>`);
 
 s=S("sifu-ref1","Essence into Qi 煉精化氣","sifu","Sifu 21 · First Refinement",{src:"prestige",color:"#9fd8ff"});
@@ -992,7 +993,7 @@ function defaults(){
   spells:{used:{},list:(C.spells||[]).map(function(x,i){var o=clone(x);o.id="sp"+i;return o;})},
   dmg:{src:"w:Fists",ov:"",tgt:"",n:1,xd:0,flat:0,pct:0,tog:{},off:{},build:true,pay:true,lines:[],last:null},
   sf:sfDefaults(),dusk:{self:0,breathFade:0,breathTemp:0,husks:0,lib:0},nem:nemDefaults(),moon:moonDefaults(),
-  kos:kosDefaults(),tide:{walk:null,behind:false,hc:false,pers:[]},
+  kos:kosDefaults(),tide:{walk:null,behind:false,hc:false,pers:[]},cow:{act:0,bon:0,uses:0,atk:0},
   ui:{tab:"fight",help:true,kitKind:"all",kitSrc:"all",kitQ:"",stQ:"",stCat:"all",stPick:false,stOpen:"",phaseHeal:false}};
  SKILLS.forEach(function(k){s.skills[k[0]]=(C.skills&&C.skills[k[0]]!=null)?C.skills[k[0]]:0;});
  return s;}
@@ -1006,6 +1007,7 @@ function sanitize(){
  if(!S.dmg||!Array.isArray(S.dmg.lines))S.dmg=defaults().dmg;["tog","off"].forEach(function(k){if(!S.dmg[k])S.dmg[k]={};});
  if(!Array.isArray(S.eq.rotate))S.eq.rotate=[];if(!S.st.adapt)S.st.adapt={};
  if(!C.splits[S.split]||S.split==="praxis")S.split="sifu";
+ if(!S.cow||typeof S.cow!=="object")S.cow={act:0,bon:0,uses:0,atk:0};["act","bon","uses","atk"].forEach(function(k){S.cow[k]=Math.max(0,num(S.cow[k]));});
  (C.resources||[]).forEach(function(r){if(typeof S.res[r.id]!=="number")S.res[r.id]=-1;});
  S.targets.forEach(tFix);
  if(!STANCE[S.stance])S.stance="tide";
@@ -1084,15 +1086,28 @@ function compute(){
  var hp=num(S.hp.cur);d.hpPct=d.hpMax?hp/d.hpMax:1;d.eop=Math.min(5,Math.floor(Math.max(0,(1-d.hpPct))*100/20+1e-9));
  d.fatalOk=d.hpPct<=0.30||S.flags.drown;d.low25=d.hpPct<0.25;
  var v=S.combo.v;d.chain=(v>=10?1:0)+(v>=20?2:0);
- d.eco=[{id:"act",n:"Action",max:1+(S.nem.extraAct?1:0),note:S.nem.extraAct?"+1 Summer Solstice":""},
-  {id:"bon",n:"Bonus action",max:st.noBonus?0:1+(S.phase==="first"?1:0)},
-  {id:"atk",n:"Attacks",max:(S.stance==="shaman"?4:2)+d.chain+(S.phase==="full"?1:0),note:"Extra Attack 2"+(d.chain?" · combo chain +"+d.chain:"")+(S.phase==="full"?" · Full Moon +1":"")},
+ var cw=S.cow||{},atkBase=(S.stance==="shaman"?4:2)+d.chain+(S.phase==="full"?1:0);d.atkBase=atkBase;
+ d.eco=[{id:"act",n:"Action",max:1+(S.nem.extraAct?1:0)+num(cw.act),note:[S.nem.extraAct?"+1 Summer Solstice":"",num(cw.act)?"+"+num(cw.act)+" Conversion of Will":""].filter(Boolean).join(" · ")},
+  {id:"bon",n:"Bonus action",max:st.noBonus?0:1+(S.phase==="first"?1:0)+num(cw.bon),note:num(cw.bon)?"+"+num(cw.bon)+" Conversion of Will":""},
+  {id:"atk",n:"Attacks",max:atkBase*(1+num(cw.atk)),note:"Extra Attack 2"+(d.chain?" · combo chain +"+d.chain:"")+(S.phase==="full"?" · Full Moon +1":"")+(num(cw.atk)?" · "+(1+num(cw.atk))+" Attack actions":"")},
   {id:"rx",n:"Dynamic Reactions",max:st.noRx?0:Math.max(0,3+(inStance("shaman")?1:0)+(S.phase==="new"?1:0)+st.dr+(S.stance==="praxis"?num(S.rah.stolen):0)),note:S.stance==="praxis"&&num(S.rah.stolen)?"+"+S.rah.stolen+" stolen (Tarikat rain)":""},
   {id:"leg",n:"Legendary Reaction",max:v>=15?1:0,note:"Combo 15+"}];
  d.vitCap=S.flags.drown?99:v>=80?3:v>=50?2:1;
  return d;}
 function ensureRes(d){(C.resources||[]).forEach(function(r){var mx=resMax(r,d);if(num(S.res[r.id],-1)<0)S.res[r.id]=(r.rest==="encEmpty"||r.rest==="restEmpty")?0:mx;else S.res[r.id]=Math.min(S.res[r.id],mx);});
  d.eco.forEach(function(e){var o=S.eco[e.id];if(!o)o=S.eco[e.id]={left:e.max,adj:0};var mx=Math.max(0,e.max+num(o.adj));if(!(o.left<=mx)||o.left<0)o.left=mx;e.mx=mx;});}
+/* Conversion of Will: free action · 2 a round free, then 1 Tempo each · Action 5 Ki (+1 per Action it granted this round), Bonus 3 Ki (+1 per Bonus it granted) */
+function cowCost(kind){var c=S.cow||{};return kind==="act"?5+num(c.act):3+num(c.bon);}
+function cowTempo(){return num((S.cow||{}).uses)>=2?1:0;}
+function cowConvert(kind){var c=S.cow,ki=cowCost(kind),tp=cowTempo();
+ if(resVal("ki")<ki){flash("Conversion of Will needs "+ki+" Ki");return false;}
+ if(tp&&resVal("tempo")<tp){flash("Your third Conversion of Will this round costs 1 Tempo, and you have none");return false;}
+ S.res.ki=resVal("ki")-ki;if(tp)S.res.tempo=resVal("tempo")-tp;c.uses=num(c.uses)+1;c[kind]=num(c[kind])+1;
+ var o=S.eco[kind];if(o)o.left=num(o.left)+1;
+ logline("Conversion of Will: +1 "+(kind==="act"?"Action":"Bonus action")+" for "+ki+" Ki"+(tp?" and 1 Tempo":"")+" ("+c.uses+" this round)");return true;}
+function cowAttack(d){var o=S.eco.act;if(!o||num(o.left)<1){flash("No Action left to take the Attack action with");return false;}
+ o.left=num(o.left)-1;S.cow.atk=num(S.cow.atk)+1;var a=S.eco.atk;if(a)a.left=num(a.left)+d.atkBase;
+ logline("Attack action again: 1 Action spent · +"+d.atkBase+" attacks");return true;}
 function ecoUse(id,n){var o=S.eco[id];if(o)o.left=Math.max(0,num(o.left)-(n||1));}
 
 /* ===================== COMBO ENGINE (Ripping Rapids) ===================== */
@@ -1216,13 +1231,14 @@ function endTurn(){var d=compute(),parts=[];
  logline("End turn"+(parts.length?": "+parts.join(" · "):""));}
 function endRound(){var d=compute(),parts=[];
  sfEndRound(d,parts);nemEndRound(d,parts);kosEndRound(d,parts);tideEndRound(d,parts);rahEndRound(d,parts);
+ S.cow={act:0,bon:0,uses:0,atk:0};
  d=compute();ensureRes(d);d.eco.forEach(function(e){var o=S.eco[e.id];if(o)o.left=Math.max(0,e.max+num(o.adj));});
  parts.push("Dynamic Reactions refreshed");S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  S.round++;logline("End round → round "+S.round+(parts.length?": "+parts.join(" · "):""));}
-function combatStart(){var d=compute();S.round=1;S.inCombat=true;ensureRes(d);S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
+function combatStart(){S.cow={act:0,bon:0,uses:0,atk:0};var d=compute();S.round=1;S.inCombat=true;ensureRes(d);S.flags.frGain={};S.flags.vpFree=false;S.flags.parryOpen=0;
  d.eco.forEach(function(e){S.eco[e.id]={left:e.mx,adj:0};});S.pend.init=true;
  nemCombatStart();logline("Combat starts · round 1 · roll initiative "+sgn(d.init));}
-function endEncounter(){var d=compute();
+function endEncounter(){S.cow={act:0,bon:0,uses:0,atk:0};var d=compute();
  (C.resources||[]).forEach(function(r){if(r.rest==="enc")S.res[r.id]=resMax(r,d);if(r.rest==="encEmpty")S.res[r.id]=0;});
  comboReset();S.st.hunger=0;S.st.adapt={};S.st.echo=0;S.st.clones=0;S.st.shattered=0;S.st.tideHits=0;
  S.reso.tide=S.reso.wendigo=S.reso.shaman=false;S.effects=[];S.round=1;S.turnOn=false;S.inCombat=false;S.flags.killReady=false;S.flags.revolt=false;S.flags.ebb=false;S.pend={};
@@ -2509,7 +2525,14 @@ function renderFight(d){var h='<div class="ph"><h1>Fight</h1><p>'+(S.inCombat?'R
  $("pane-fight").innerHTML=h;}
 function renderEconomy(d){var h='<div class="card"><h2>This turn <span class="sub2">tap a pip to spend or restore it</span></h2><div class="grid3">';
  d.eco.forEach(function(e){h+='<div class="stat"><div class="k">'+esc(e.n)+' · '+num((S.eco[e.id]||{}).left)+'/'+e.mx+'</div><div class="pips" style="margin-top:5px">'+ecoPips(e)+'</div>'+(e.note?'<div class="s">'+esc(e.note)+'</div>':'')+'</div>';});
- h+='</div></div>';return h;}
+ h+='</div>';
+ var c=S.cow,ka=cowCost("act"),kb=cowCost("bon"),tp=cowTempo(),ki=resVal("ki"),tempoOk=!tp||resVal("tempo")>=1;
+ h+='<div class="row" style="margin-top:10px;align-items:center"><span class="lbl">Conversion of Will</span>'+
+  btn("+1 Action · "+ka+" Ki"+(tp?" + 1 Tempo":""),"cow",{k:"act"},"sm","Free action: turn Ki into an extra Action",ki<ka||!tempoOk)+
+  btn("+1 Bonus · "+kb+" Ki"+(tp?" + 1 Tempo":""),"cow",{k:"bon"},"sm","Free action: turn Ki into an extra Bonus action",ki<kb||!tempoOk)+
+  btn("Attack action again (+"+d.atkBase+" attacks)","cowatk",{},"sm ghost","Spend one of your Actions on another Attack action",num((S.eco.act||{}).left)<1)+
+  '<span class="sub" style="margin:0">'+num(c.uses)+' this round · '+(num(c.uses)<2?(2-num(c.uses))+' free left, then 1 Tempo each':'1 Tempo each')+kitBtn("ki")+'</span></div>';
+ h+='</div>';return h;}
 function renderReact(d){var o=S.eco.rx||{left:0},e=d.eco.filter(function(x){return x.id==="rx";})[0]||{mx:0},mx=e.mx,left=num(o.left),fv=rxFreeVP(),po=num(S.flags.parryOpen);
  var h='<div class="card" id="rxCard"><h2>Dynamic Reactions <span class="chip'+(left?' ok':' bad')+'" style="margin-left:6px">'+left+'/'+mx+(left?'':' · Vulnerable')+'</span><span class="sub2">tap the one you use</span></h2><div class="row">';
  rxList().forEach(function(n){var free=n==="Vengeful Parry"&&fv,got=RX_DEF[n]&&S.flags.frGain[n];
@@ -2706,6 +2729,8 @@ function actCore(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAtt
  case "rxparrymiss":S.flags.parryOpen=Math.max(0,num(S.flags.parryOpen)-1);break;
  case "setsplit":if(S.split!==k){S.split=k;ensureRes(compute());logline("Level split: "+splitNow().n);}break;
  case "eco":var o=S.eco[id];if(!o)return;o.left=(n<o.left)?n:n+1;break;
+ case "cow":if(!cowConvert(k))return;break;
+ case "cowatk":if(!cowAttack(d))return;break;
  case "pipres":var cur=resVal(id);resSet(id,n<cur?n:n+1);break;
  case "res":resSet(id,resVal(id)+n);break;
  case "resfull":resSet(id,9999);break;
