@@ -87,6 +87,7 @@ details ul{padding-left:18px}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 button.t{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #4d7a60;background:#1b3226;color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
 button.t:hover{background:#244233}
+button.t:disabled{opacity:.45;cursor:not-allowed}
 button.t.sm{min-height:36px;padding:0 10px;font-size:14px}
 button.t[aria-pressed=true]{background:var(--elf);color:#06201b;border-color:var(--elf)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -155,7 +156,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li>After you act, he swarms flies over a block of sectors, then his squad moves 1 sector each. If a scavenger stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
         <li><b>Failsafe</b> (Beatrix rolls a d6 when a heart is smashed): 1 Revitalize, a disabled part wakes up. 2 Overgrown, parts in that band take two Disables. 3 Deepen Roots, that band's Disable DC goes up. 4 Seedfall, a new 1-sector heart sprouts somewhere in that band. 5 Thorn Snare, the group nearest the smash can't move next round. 6 Bloom Ward, Beatrix's Unease +2.</li>
         <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide, Swat or Static Jam shakes them off.</li>
-        <li><b>Spotted:</b> he stops you to talk, you lose your next action, and he plants a fly. Right then you can <b>Talk</b> (Persuasion or Deception, DC <span data-dc="talk"></span>): on a success he doesn't plant the fly and his next move follows your false lead.</li>
+        <li><b>Spotted:</b> he stops you to talk ("Have you seen her?"), you lose your next action, and he plants a fly.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
     </div>
@@ -254,9 +255,8 @@ function control(){
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs Geology DC ${dc.geology}: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
-      ${mg.canTalk?`<div class="banner bad">The father just Spotted you. Talk (Persuasion or Deception, DC ${dc.talk}) to shake him: on a success he doesn't plant his fly and follows your false lead.<div class="btns" style="margin-top:6px"><button class="t sm" data-req="talk">Talk (DC ${dc.talk})</button></div></div>`:""}
-      <div class="btns"><button class="t sm" data-req="disable">Disable (Arcana DC ${dc.disable+(((P.bfx||[])[bandOf(mg.y)]||{}).dc||0)}${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide+2*(mg.fly||0)})</button></div>
-      <p class="note" style="margin:6px 0 0">One action a turn: Disable a part, or Hide so the father's swarm and scavengers can't Spot you this round (and shake one fly). Each fly on you makes Hide 2 harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
+      <div class="btns"><button class="t sm" data-req="disable" ${(P.cells[K(mg.x,mg.y)]||{}).r==="hit"?"":"disabled title='Only on a Hit'"}>Disable (Arcana DC ${dc.disable+(((P.bfx||[])[bandOf(mg.y)]||{}).dc||0)}${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide+2*(mg.fly||0)})</button></div>
+      <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't Spot you this round, and you shake one fly. Each fly on you makes Hide 2 harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
     h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
     const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y);
     if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
