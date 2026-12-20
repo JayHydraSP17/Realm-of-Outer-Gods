@@ -139,7 +139,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li>Move by group size: Solo 3 sectors, Pair 2, Group of 3+ 1. Every sector you pass through reveals Hit or Miss.</li>
         <li>Then one action where you stop. On a Hit: <b>Disable</b> (Arcana DC <span data-dc="disable"></span>) or <b>Hide</b>. On a Miss: Hide or an ability.</li>
         <li><b>Hide</b> (Stealth DC <span data-dc="hide"></span>, +2 per fly on you): the father's swarm and scavengers can't find you this round, you shake one fly, and your Noise in that sector is cancelled.</li>
-        <li>Groups merge or split for free when they share a sector.</li>
+        <li>Groups merge or split for free when they share a sector, but only at the start of their turn, before moving. Anyone who splits off keeps the group's flies, and a merged group has acted if either half did.</li>
         <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check (DC <span data-dc="geology"></span>) the first time.</li>
       </ul></details>
       <details><summary>Group size</summary><ul>
@@ -258,8 +258,9 @@ function control(){
       <div class="btns"><button class="t sm" data-req="disable" ${(P.cells[K(mg.x,mg.y)]||{}).r==="hit"?"":"disabled title='Only on a Hit'"}>Disable (Arcana DC ${dc.disable+(((P.bfx||[])[bandOf(mg.y)]||{}).dc||0)}${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth DC ${dc.hide+2*(mg.fly||0)})</button></div>
       <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't find you this round, and you shake one fly. Each fly on you makes Hide 2 harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
     h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
-    const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y);
-    if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
+    const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y&&!o.steps);
+    if((mg.m.length>1||others.length)&&(mg.steps>0||mg.acted))h+=`<h3>Split or merge</h3><p class="note" style="margin:0">Only at the start of your turn, before moving.</p>`;
+    else if(mg.m.length>1||others.length)h+=`<h3>Split or merge</h3><div class="btns">${mg.m.length>1?mg.m.map(i=>`<button class="t sm" data-req="split" data-m="${i}">Split off ${esc((P.roster[i]||{}).name)}</button>`).join(""):""}${others.map(o=>`<button class="t sm" data-req="merge" data-o="${esc(o.id)}">Merge with ${esc(gName(o))}</button>`).join("")}</div>`;
   }else if(ms){
     const si=me.i;
     h+=`<h3>${esc(ms.name)} · ${SIG[ms.sig]||""}</h3><p class="note" style="margin:0">${ms.charge} charge · ${ms.scanned?"<b style='color:var(--gold)'>acted this round</b>":"can act this round"}${P.lineBusy?" · relay line used (no more Scans this round)":""}</p>
