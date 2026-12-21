@@ -237,6 +237,7 @@ details.kc summary{cursor:pointer;}.kn{font-family:'Cinzel',serif;color:#fff;mar
   <section class="pane" id="pane-sifu" hidden></section>
   <section class="pane" id="pane-nem" hidden></section>
   <section class="pane" id="pane-rah" hidden></section>
+  <section class="pane" id="pane-reso" hidden></section>
   <section class="pane" id="pane-kos" hidden></section>
   <section class="pane" id="pane-kit" hidden></section>
   <section class="pane" id="pane-char" hidden></section>
@@ -903,14 +904,14 @@ C.rainPct=[0,2,4,7];
 
 /* Resonant Shape: one entry per resonance. Desire set by Aysu and the DM when the bond forms. */
 C.resonances=[
- {id:"natalie",n:"Natalie Bellator",season:"spring",color:"#ffd84a",
+ {id:"natalie",n:"Natalie Bellator",season:"spring",color:"#ffd84a",bond:"res-nat",extra:[["genetic","Dhampir Heritage"]],
   desire:"To be in tune with you, and to carry what you carry.",
   trait:"Shared Current · immune to lightning and thunder. Your Dynamic Reactions can't be taken from you or denied. Strain doesn't halve your healing while you wear this layer.",
   weapon:{n:"Raijin's Drum",e:"4d12+WIS",t:"lightning",rider:"arcs to a second creature within 30 ft for half"},
   bloom:"Spring, the Pact · the weight gets shared instead of moved. Every level of Strain you carry transfers to her, and she carries all of it with no penalty. Mortal Damage from your own features splits evenly between you, rounding in your favor, with her half coming off her hit points.",
   dbl:"She fights as you · she stands in your space rather than beside you and shares your Dynamic Reactions. The real Natalie gains access to your Sifu features and can use your stats when using them.",
   cost:"If her Double drops to 0, the pact breaks at once: every level of Strain comes back to you, you take the full sum of the Mortal Damage she absorbed (ignoring the round cap), and she can't be worn again until a long rest. If the Bloom just ends because the season moved on, she hands the Strain back and nothing else happens."},
- {id:"celeste",n:"Celeste",season:"summer",color:"#fff1b0",
+ {id:"celeste",n:"Celeste",season:"summer",color:"#fff1b0",bond:"res-cel",
   desire:"That you shine brightly, and that nobody around her be lost.",
   trait:"The Watched · at the start of your turn the DM tells you one creature's intended turn. Allies within 30 ft can't be surprised.",
   weapon:{n:"Moonlight",e:"4d12+WIS",t:"radiant",rider:"an ally within 30 ft regains half the damage dealt"},
@@ -2453,11 +2454,11 @@ function pips(id,max,color){var v=resVal(id),h='';for(var i=0;i<max;i++)h+='<but
 function ecoPips(e){var o=S.eco[e.id]||{left:0},h='';for(var i=0;i<e.mx;i++)h+='<button class="pip'+(i<o.left?' on':'')+'"'+A_("eco",{id:e.id,n:i})+'></button>';return h||'<span class="sub" style="margin:0">none</span>';}
 function comboColor(v){if(v>=100)return"#eaffff";if(v>=90)return"#7fccff";if(v>=80)return"#5fd6ec";if(v>=70)return"#6fe0d6";if(v>=60)return"#9fe6c8";if(v>=50)return"#cfe6b0";if(v>=40)return"#ecdcae";if(v>=36)return"#cf4763";if(v>=30)return"#e0794a";if(v>=25)return"#e0b24a";if(v>=20)return"#3fcad6";if(v>=15)return"#4fd0e6";if(v>=10)return"#4fb0d6";if(v>=5)return"#3f8fb0";return"#2f6f86";}
 function toCalc(key){S.dmg.src=key;S.dmg.ov="";S.ui.tab="fight";save();renderAll();setTimeout(function(){var el=$("atkCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},40);}
-var TABS=[["fight","Fight","every turn: attacks, targets, combo","var(--ac)"],["sifu","Sifu","Coils, Phases, Long Dusk","var(--silk)"],["nem","Nemeton","the Year, Members, the Moon, spells","var(--grove)"],["rah","Rahmet","Gates, Resonances, Mortal Damage","var(--moon)"],["kos","KÖS · Tides","hammer, Shockwaves, Tidepalm","var(--kos)"],["kit","Kit","every ability, searchable","#cf4763"],["char","Character","stats, Equinox, skills, rests","var(--moon)"],["help","How to use","read this first","var(--dim)"]];
+var TABS=[["fight","Fight","every turn: attacks, targets, combo","var(--ac)"],["sifu","Sifu","Coils, Phases, Long Dusk","var(--silk)"],["nem","Nemeton","the Year, Members, the Moon, spells","var(--grove)"],["rah","Rahmet","Gates, Resonances, Mortal Damage","var(--moon)"],["reso","Resonance","every ability from Natalie and Celeste","#ffd84a"],["kos","KÖS · Tides","hammer, Shockwaves, Tidepalm","var(--kos)"],["kit","Kit","every ability, searchable","#cf4763"],["char","Character","stats, Equinox, skills, rests","var(--moon)"],["help","How to use","read this first","var(--dim)"]];
 
 /* ===================== RAIL & BAR ===================== */
 function renderRail(d){var h='<div class="rail-name">Aysu Harika</div><div class="rail-ep">Wanderer Trained</div>';
- TABS.forEach(function(t){var bd="";if(t[0]==="sifu")bd=resVal("coil")?resVal("coil")+" Coils":"";if(t[0]==="nem")bd=S.nem.season?SS[S.nem.season].ch+" "+SS[S.nem.season].n:"";if(t[0]==="kos")bd=S.kos.waves.length?S.kos.waves.length+" waves":"";if(t[0]==="rah")bd=gateNow()?gateDef(gateNow()).n:rahOn()?"Rahmet":"";
+ TABS.forEach(function(t){var bd="";if(t[0]==="sifu")bd=resVal("coil")?resVal("coil")+" Coils":"";if(t[0]==="nem")bd=S.nem.season?SS[S.nem.season].ch+" "+SS[S.nem.season].n:"";if(t[0]==="kos")bd=S.kos.waves.length?S.kos.waves.length+" waves":"";if(t[0]==="rah")bd=gateNow()?gateDef(gateNow()).n:rahOn()?"Rahmet":"";if(t[0]==="reso"){var wn=(C.resonances||[]).filter(function(r){return resoWorn(r.id);});bd=bloomNow()?resoDef(bloomNow()).n.split(" ")[0]+" blooms":wn.length?wn.length+" worn":"";}
   h+='<button class="tab'+(S.ui.tab===t[0]?' on':'')+'" style="--tc:'+t[3]+'"'+A_("tab",{id:t[0]})+'><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(bd?'<span class="bd">'+esc(bd)+'</span>':'')+'</button>';});
  h+='<div class="rail-foot">Nameless God rulings<br>Saves to this device<br>Max dice on every roll</div>';
  $("rail").innerHTML=h;}
@@ -2621,6 +2622,40 @@ function renderEffects(d){var h='<div class="card"><h2>Timed effects <span class
  if(!S.effects.length)h+='<p class="empty">None.</p>';
  h+='<details class="more"><summary>Add one</summary><div class="row" style="margin-top:6px">'+(C.effectPresets||[]).map(function(p,i){return btn(esc(p.name),"fxadd",{n:i},"sm");}).join("")+'</div></details></div>';return h;}
 
+
+/* ===================== RESONANCE TAB =====================
+   Everything Aysu gets from the people he resonates with, one card per person: the bond's always-on abilities
+   (the "Resonant · …" kit sections and anything tied to them), then what Resonant Shape gives while he wears them. */
+function resoKitHtml(sec,a){var key=sec.id+":"+a.n,k={key:key,sec:sec,a:a},p=payParts(k),ok=secOk(sec);
+ return '<article class="kx-ab" data-k="'+esc(a.k)+'"><div class="kx-h"><span class="kx-n">'+esc(a.n)+'</span><span class="tag k-'+esc(a.k)+'">'+esc(KNAME[a.k]||a.k)+'</span>'+(a.cost?'<span class="tag gold">'+esc(a.cost)+'</span>':'')+
+  '<span class="kx-tools">'+(Object.keys(p).length&&ok?btn(esc(payLabel(p)),"pay",{id:key},"sm pri"):'')+'</span></div><div class="kx-t">'+(a.text||"")+'</div></article>';}
+function renderReso(d){var R=S.rah,M=S.moon,bl=bloomNow(),secs=kitSecs(),h='';
+ function sec(id){return secs.filter(function(x){return x.id===id;})[0];}
+ h+='<div class="ph"><h1>Resonance</h1><p>Everything you get from the people you resonate with, one card each. <b>The bond</b> is always on. <b>Resonant Shape</b> is what you get on top while you wear them as a layer (bonus action, 1 Wild Shape use).</p></div>';
+ if(S.ui.help)h+='<div class="help">Wear, drop or tear a resonance here or on the Rahmet tab; both stay in step. Only the resonance whose season is holding blooms, and a worn layer steps out as a Double when the moon wanes. Three-Step Resonance (using all three stances) is a different thing: it lives on the Fight tab.</div>';
+ h+='<div class="row" style="margin-bottom:12px"><span class="lbl">Now</span>'+(C.resonances||[]).map(function(r){var w=resoWorn(r.id),b=bl===r.id,db=R.doubles.some(function(x){return x.reso===r.id;}),lk=R.locked[r.id]||R.encLocked[r.id];
+  return '<span class="chip'+(w||db?' on':'')+'" style="border-color:'+r.color+'">'+esc(r.n.split(" ")[0])+(b?' · blooming':w?' · worn':db?' · Double out':lk?' · locked':' · bond only')+'</span>';}).join("")+'<span class="sub" style="margin:0">layers '+M.layers.length+'/4 · Doubles '+R.doubles.length+'/2</span></div>';
+ (C.resonances||[]).forEach(function(r){var bs=sec(r.bond),w=resoWorn(r.id),b=bl===r.id,lk=R.locked[r.id]?"until a long rest":R.encLocked[r.id]?"this encounter":"",dbl=R.doubles.filter(function(x){return x.reso===r.id;})[0];
+  h+='<div class="card ac" style="--cc:'+r.color+';border-color:'+(b?r.color:'var(--line)')+'"><h2 style="color:'+r.color+'">'+esc(bs?bs.title.replace(/^Resonant · /,""):r.n)+' <span class="sub2">'+esc(bs?bs.sub:"")+(b?' · BLOOMING':w?' · worn':'')+'</span><span class="rt">'+(bs?kitBtn(bs.id,"In the Kit"):"")+'</span></h2>';
+  /* the bond */
+  h+='<h3>The bond · always on</h3>';
+  var n=0;if(bs)(bs.items||[]).forEach(function(a){h+=resoKitHtml(bs,a);n++;});
+  (r.extra||[]).forEach(function(x){var es=sec(x[0]),a=es&&(es.items||[]).filter(function(i){return i.n===x[1];})[0];if(a){h+=resoKitHtml(es,a);n++;}});
+  if(!n)h+='<p class="empty">No bond abilities written yet.</p>';
+  /* resonant shape */
+  h+='<h3 style="margin-top:14px">Resonant Shape · while you wear '+(r.id==="natalie"||r.id==="celeste"?'her':'them')+' <span class="sub2">bonus · 1 Wild Shape use · Bloom in '+SS[r.season].n+'</span></h3>';
+  h+='<div class="row">'+(w?'<span class="chip on">worn</span>'+btn("drop","rdrop",{k:r.id},"sm")+btn("acted against the Desire","rtear",{k:r.id},"sm dgr","Tear: 10% Mortal Damage, can\'t be worn until a long rest"):btn("Wear · bonus + 1 use","rwear",{k:r.id},"pri sm","",!!lk||resVal("wild")<1))+(lk?'<span class="tag blood">locked '+lk+'</span>':'')+(dbl?'<span class="tag gold">Double out · '+dbl.hp+'/'+dbl.hpMax+' HP</span>':'')+kitBtn("ht-reso","Resonant Shape rules")+'</div>';
+  h+='<table><tr><td class="cz" style="width:120px">Desire</td><td>'+esc(r.desire)+'</td></tr>'+
+   '<tr'+(w?' style="color:#fff"':'')+'><td class="cz">Trait</td><td>'+esc(r.trait)+(w?' <span class="tag gold">active</span>':'')+'</td></tr>'+
+   '<tr'+(w?' style="color:#fff"':'')+'><td class="cz">Moon-weapon</td><td><b>'+esc(r.weapon.n)+'.</b> '+esc(moonExpr(r.weapon.e))+' '+esc(r.weapon.t)+', '+esc(r.weapon.rider)+(w?' <span class="sub" style="margin:0">(Fight tab → Attack → Moon)</span>':'')+'</td></tr>'+
+   '<tr'+(b?' style="color:#fff"':'')+'><td class="cz">Bloom · '+SS[r.season].n+'</td><td>'+esc(r.bloom)+(b?' <span class="tag gold">blooming</span>':'')+'</td></tr>'+
+   '<tr'+(dbl?' style="color:#fff"':'')+'><td class="cz">Double</td><td>'+esc(r.dbl)+'</td></tr>'+
+   '<tr><td class="cz">Cost</td><td>'+esc(r.cost)+'</td></tr></table>';
+  if(r.id==="natalie")h+='<div class="row"><span class="lbl">The pact</span><span class="sub" style="margin:0">'+(R.natBroken?'<span class="amber">broken: Mortal Damage won\'t heal back until a long rest</span>':(b?'she carries <b>'+strainRaw()+'</b> Strain · ':'')+'Mortal Damage she has absorbed: <b>'+num(R.natAbsorb)+'</b>')+'</span></div>';
+  if(r.id==="celeste")h+='<div class="row">'+btn("An ally dropped to 0 while she is out","rcelfall",{},"sm dgr","",!(w||dbl)||R.celNoBloom)+'</div>';
+  h+='</div>';});
+ $("pane-reso").innerHTML=h;}
+
 /* ===================== KIT TAB ===================== */
 var KX_SRC=[["transcend","Half Transcendence: Rahmet, Gates, Resonant Shape","Transcendence"],["feat","Wanderer techniques","Technique"],["stance","Stances","Stance"],["prestige","Prestige: Sifu, Long Dusk, Nemeton, Aesa Éscai","Prestige"],["class","Monk and druid 1–20","Class"],["origin","Traits & origin","Origin"],["equip","Equipment","Equipment"],["custom","Added at the table","Custom"]];
 var KX_TAB={rah:"rah",stances:"fight",monk:"sifu",sifu:"sifu",dusk:"sifu",druid:"nem",nem:"nem",moon:"nem",kos:"kos",combo:"kos",traits:"char"};
@@ -2637,7 +2672,7 @@ function renderKit(d){var secs=kitSecs(),kc={all:0,pinned:0},sc={};
  var toc="",doc="";
  KX_SRC.forEach(function(g){var gs=secs.filter(function(s){return kxSrcOf(s)===g[0];});if(!gs.length)return;
   toc+='<div class="kx-tg"><div class="kx-tgh">'+esc(g[2])+'</div>';doc+='<div class="kx-grp"><div class="kx-gh">'+esc(g[1])+'</div>';
-  gs.forEach(function(sec){var items=sec.items||[];if(!items.length&&sec.id!=="custom")return;var ok=secOk(sec),tab=KX_TAB[sec.pane];
+  gs.forEach(function(sec){var items=sec.items||[];if(!items.length&&sec.id!=="custom")return;var ok=secOk(sec),tab=/^res-/.test(sec.id)||sec.id==="ht-reso"?"reso":KX_TAB[sec.pane];
    toc+='<button class="kx-tl"'+A_("jump",{id:"kx-"+sec.id})+' data-sec="'+esc(sec.id)+'">'+esc(sec.title)+'<i>'+items.length+'</i></button>';
    doc+='<section class="kx-sec" id="kx-'+esc(sec.id)+'" data-sec="'+esc(sec.id)+'" data-src="'+g[0]+'"><h2'+(sec.color?' style="color:'+sec.color+'"':'')+'>'+esc(sec.title)+' <span class="sub2">'+esc(sec.sub||"")+'</span>'+(sec.req?'<span class="lock" style="'+(ok?'color:#8fe3b0;border-color:#2f5a35':'')+'">'+(ok?'✓ ':'needs ')+reqTxt(sec.req)+'</span>':'')+(tab?btn("trackers →","tab",{id:tab},"sm ghost"):'')+'</h2>'+(sec.blurb?'<p class="note">'+sec.blurb+'</p>':'');
    items.forEach(function(a){var key=sec.id+":"+a.n,k={key:key,sec:sec,a:a},p=payParts(k),pin=!!S.kitPin[key];
@@ -2697,7 +2732,7 @@ function renderHelp(d){var h='<div class="ph"><h1>How to use this sheet</h1><p>S
 function renderAll(){var d=compute();ensureRes(d);hpSync(d);d=compute();ensureRes(d);
  renderRail(d);renderBar(d);renderPending(d);
  TABS.forEach(function(t){var el=$("pane-"+t[0]);if(el)el.hidden=S.ui.tab!==t[0];});
- var tab=S.ui.tab;if(tab==="fight")renderFight(d);else if(tab==="sifu")renderSifu(d);else if(tab==="nem")renderNem(d);else if(tab==="rah")renderRah(d);else if(tab==="kos")renderKos(d);else if(tab==="kit")renderKit(d);else if(tab==="char")renderChar(d);else renderHelp(d);
+ var tab=S.ui.tab;if(tab==="fight")renderFight(d);else if(tab==="sifu")renderSifu(d);else if(tab==="nem")renderNem(d);else if(tab==="rah")renderRah(d);else if(tab==="reso")renderReso(d);else if(tab==="kos")renderKos(d);else if(tab==="kit")renderKit(d);else if(tab==="char")renderChar(d);else renderHelp(d);
  renderStatusModal(d);
  var stn=STANCE[S.stance];document.documentElement.style.setProperty("--ac",stn?stn.color:"#3fcad6");document.documentElement.style.setProperty("--ac-soft",(stn?stn.color:"#3fcad6")+"22");document.documentElement.style.setProperty("--ac-line",(stn?stn.color:"#3fcad6")+"66");}
 
