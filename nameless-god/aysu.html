@@ -39,6 +39,7 @@ b{font-weight:600;}
 .tab.on{background:linear-gradient(90deg,var(--tc,var(--ac))22,transparent);border-color:var(--tc,var(--ac));}
 .tab.on b{color:#fff;}
 .tab .bd{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--tc,var(--ac));}
+.syncpill{position:fixed;bottom:10px;right:12px;z-index:99;font:600 11px/1 'IBM Plex Mono',monospace;padding:6px 10px;border-radius:20px;background:rgba(0,0,0,.75);border:1px solid #2f4b58;color:#bbb;pointer-events:none;}
 .rail-foot{margin-top:18px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dimmer);line-height:1.6;}
 main{min-width:0;padding:0 22px 40px;}
 @media(max-width:900px){
@@ -226,8 +227,12 @@ details.kc{border:1px solid var(--line);border-left:3px solid var(--kc,var(--ac)
 details.kc summary{cursor:pointer;}.kn{font-family:'Cinzel',serif;color:#fff;margin-right:6px;}
 .cur{font-family:'Cinzel',serif;font-weight:700;color:#fff;}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 </head>
 <body>
+<div class="syncpill" id="syncPill">○ connecting…</div>
 <div class="shell">
  <nav id="rail" aria-label="Sheet sections"></nav>
  <main>
@@ -1014,7 +1019,8 @@ function sanitize(){
  if(!STANCE[S.stance])S.stance="tide";
  sfSanitize();nemSanitize();kosSanitize();rahSanitize();}
 var hintT=null;
-function save(){S.schema=5;store.set(KEY,JSON.stringify(S));}
+var remoteSave=function(){};
+function save(){S.schema=5;store.set(KEY,JSON.stringify(S));remoteSave();}
 function uid(p){S.seq=(S.seq||500)+1;return (p||"x")+S.seq;}
 function logline(t){S.log.push("R"+S.round+"  "+t);if(S.log.length>120)S.log=S.log.slice(-120);}
 function toast(msg,err){var h=$("toast");if(!h)return;h.textContent=msg;h.className="on"+(err?" err":"");clearTimeout(hintT);hintT=setTimeout(function(){h.className="";},err?3200:2200);}
@@ -2460,7 +2466,7 @@ var TABS=[["fight","Fight","every turn: attacks, targets, combo","var(--ac)"],["
 function renderRail(d){var h='<div class="rail-name">Aysu Harika</div><div class="rail-ep">Wanderer Trained</div>';
  TABS.forEach(function(t){var bd="";if(t[0]==="sifu")bd=resVal("coil")?resVal("coil")+" Coils":"";if(t[0]==="nem")bd=S.nem.season?SS[S.nem.season].ch+" "+SS[S.nem.season].n:"";if(t[0]==="kos")bd=S.kos.waves.length?S.kos.waves.length+" waves":"";if(t[0]==="rah")bd=gateNow()?gateDef(gateNow()).n:rahOn()?"Rahmet":"";if(t[0]==="reso"){var wn=(C.resonances||[]).filter(function(r){return resoWorn(r.id);});bd=bloomNow()?resoDef(bloomNow()).n.split(" ")[0]+" blooms":wn.length?wn.length+" worn":"";}
   h+='<button class="tab'+(S.ui.tab===t[0]?' on':'')+'" style="--tc:'+t[3]+'"'+A_("tab",{id:t[0]})+'><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(bd?'<span class="bd">'+esc(bd)+'</span>':'')+'</button>';});
- h+='<div class="rail-foot">Nameless God rulings<br>Saves to this device<br>Max dice on every roll</div>';
+ h+='<div class="rail-foot">Nameless God rulings<br>Live sync: <span id="syncFoot">'+(SYNC.state==="synced"?"connected":SYNC.state==="connecting"?"connecting…":"not connected")+'</span><br>Max dice on every roll</div>';
  $("rail").innerHTML=h;}
 function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.hpMax*100:0,v=S.combo.v,c=comboColor(v),tr=tierOf(v),nx=nextTier(v),stn=STANCE[S.stance],ki=resVal("ki"),fr=resVal("fr"),h='';
  if(S.ui.fold){h+='<div class="minirow">HP <b>'+hp+'</b>/'+d.hpMax+(tmp?' +'+tmp:'')+' · Ki <b>'+ki+'</b> · Frust <b>'+fr+'</b> · Combo <b style="color:'+c+'">'+v+'</b> · Coils <b style="color:var(--silk)">'+resVal("coil")+'</b> · AC <b>'+d.ac+'</b> · Speed <b>'+d.speed+'</b>'+(d.adr?' · ADR <b>'+d.adr+'</b>':'')+' · '+esc(stn.name)+((S.status||[]).length?' · <span style="color:#ff8f9a">'+esc(S.status.map(function(x){return x.n+(num(x.stacks,1)>1?" ×"+x.stacks:"");}).join(", "))+'</span>':'')+'</div>';}
@@ -2851,11 +2857,44 @@ document.addEventListener("input",function(e){var el=e.target;
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="tN"){act("tadd",e.target);}
  if(e.key==="Enter"&&e.target&&e.target.id==="hpIn"){act("dmghp",e.target);}});
 
+
+/* ===================== LIVE SYNC (Firestore) =====================
+   One cloud document per character: campaigns/nameless-god/characters/aysu. Every save pushes the whole sheet
+   (except which tab you're on); every other open copy (the DM's) picks it up live. On load the cloud copy wins,
+   so a stale copy on another device never overwrites the player's sheet. */
+var SYNC={state:"connecting",at:0,id:"c"+Math.random().toString(36).slice(2,10)};
+function syncShow(){var p=$("syncPill"),f=$("syncFoot"),t,c;
+ if(SYNC.state==="synced"){var m=SYNC.at?new Date(SYNC.at):null;t="● Live sync: connected"+(m?" · "+m.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"");c="#7fd88f";}
+ else if(SYNC.state==="local"){t="○ Not connected · saving to this device only";c="#e0b24a";}
+ else if(SYNC.state==="offline"){t="○ Offline · changes will sync when you reconnect";c="#e0884a";}
+ else if(SYNC.state==="error"){t="○ Sync error · saving to this device only";c="#cf4763";}
+ else{t="○ Connecting to live sync…";c="#8ba6b3";}
+ if(p){p.textContent=t;p.style.color=c;p.style.borderColor=c;}if(f){f.textContent=SYNC.state==="synced"?"connected":SYNC.state==="connecting"?"connecting…":"not connected";f.style.color=c;}}
+function syncStrip(o){var x=JSON.parse(JSON.stringify(o));delete x.ui;return x;}
+function initSync(){var CFG=window.FIREBASE_CONFIG||{};
+ var ok=CFG&&CFG.apiKey&&String(CFG.apiKey).indexOf("PASTE")!==0&&window.firebase;
+ if(!ok){SYNC.state="local";syncShow();return;}
+ var ref,ready=false,pushT=null;
+ try{if(!firebase.apps.length)firebase.initializeApp(CFG);var db=firebase.firestore();
+  ref=db.collection("campaigns").doc(window.CAMPAIGN_ID||"nameless-god").collection("characters").doc(C.id||"aysu");}
+ catch(e){SYNC.state="error";syncShow();return;}
+ function push(){var data=syncStrip(S);data.syncBy=SYNC.id;data.syncAt=Date.now();
+  ref.set(data).then(function(){SYNC.state="synced";SYNC.at=data.syncAt;syncShow();}).catch(function(){SYNC.state="offline";syncShow();});}
+ remoteSave=function(){if(!ready)return;clearTimeout(pushT);pushT=setTimeout(push,400);};
+ ref.onSnapshot(function(snap){
+  if(snap.metadata.hasPendingWrites)return;
+  if(!snap.exists){ready=true;push();return;}
+  var data=snap.data()||{};ready=true;SYNC.state="synced";SYNC.at=num(data.syncAt)||SYNC.at;
+  if(data.syncBy===SYNC.id){syncShow();return;}
+  if(data.schema===5){var ui=S.ui;S=defaults();deep(S,data);delete S.syncBy;delete S.syncAt;S.ui=ui;sanitize();store.set(KEY,JSON.stringify(S));renderAll();}
+  syncShow();
+ },function(){SYNC.state="offline";syncShow();});}
+
 /* ===================== BOOT ===================== */
 load();statusMount();
 (function(){var d=compute();ensureRes(d);if(num(S.hp.cur)<0){S.hp.cur=d.hpMax;S.hp.lastMax=d.hpMax;}})();
-renderAll();save();
-window.__sheet={get S(){return S;},compute:compute,act:act,renderAll:renderAll,startTurn:startTurn,endTurn:endTurn,endRound:endRound,dmgOpts:dmgOpts,strike:strike};
+renderAll();save();syncShow();initSync();
+window.__sheet={get S(){return S;},get sync(){return SYNC;},compute:compute,act:act,renderAll:renderAll,startTurn:startTurn,endTurn:endTurn,endRound:endRound,dmgOpts:dmgOpts,strike:strike};
 })();
 </script>
 </body>
