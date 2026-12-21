@@ -1152,13 +1152,15 @@ function comboMiss(){S.combo.miss++;S.st.tideHits=0;
 
 /* ===================== TARGETS ===================== */
 /* Players don't know a target's max HP or AC. Targets keep counts: damage dealt, % of max HP dealt, AC reduction, max HP deducted. */
-function tFix(t){if(!t.st)t.st={};["vit","markHits","dealt","dpct","ero","ded","seams","listen","po","drops"].forEach(function(k){if(t[k]==null)t[k]=0;});if(!t.limbs)t.limbs={};if(!t.kind)t.kind="grunt";}
+function tFix(t){if(!t.st)t.st={};["vit","markHits","dealt","dpct","tDealt","tPct","ero","ded","seams","listen","po","drops"].forEach(function(k){if(t[k]==null)t[k]=0;});if(!t.limbs)t.limbs={};if(!t.kind)t.kind="grunt";}
 function tById(id){for(var i=0;i<S.targets.length;i++)if(S.targets[i].id===id)return S.targets[i];return null;}
 function liveTargets(){return S.targets.filter(function(t){return !t.down;});}
 function tACred(t){return num(t.ero)+(S.kos.narrows.tid===t.id?5:0);}
 function tPct(p){return Math.round(num(p)*100)/100;}
 function tTally(t){return num(t.dealt)+(num(t.dpct)?" + "+tPct(t.dpct)+"% max HP":"");}
-function tHit(t,v,pct){if(!t)return;t.dealt=num(t.dealt)+Math.max(0,Math.floor(num(v)));t.dpct=num(t.dpct)+num(pct);t.st.acted=true;}
+function tTurnTally(t){return num(t.tDealt)+(num(t.tPct)?" + "+tPct(t.tPct)+"% max HP":"");}
+/* dealt/dpct = the whole fight (features read these); tDealt/tPct = since your current turn started */
+function tHit(t,v,pct){if(!t)return;var x=Math.max(0,Math.floor(num(v)));t.dealt=num(t.dealt)+x;t.dpct=num(t.dpct)+num(pct);t.tDealt=num(t.tDealt)+x;t.tPct=num(t.tPct)+num(pct);t.st.acted=true;}
 function addTarget(name,kind){var t={id:uid("t"),name:name,kind:kind||"grunt",st:{},down:false};tFix(t);S.targets.push(t);if(!S.dmg.tgt)S.dmg.tgt=t.id;logline("Target: "+name);return t;}
 function krushReasons(t,d){var r=[];if(!t)return r;if(num(t.ero)>=6)r.push("Erosion −"+t.ero);if(t.st.frozen)r.push("Frozen Solid");if(t.st.broken)r.push("Erosion Broken");if(t.st.weak2)r.push("Weakened twice");if(!t.st.acted)r.push("first strike");if(d.low25)r.push("you below 25%");return r;}
 function killTarget(t){if(t.down)return;t.down=true;S.flags.killReady=true;
@@ -1215,7 +1217,7 @@ function fxEnd(e,parts){if(e.name==="Boiling Point"){S.res.fr=0;if(S.combo.v>8)S
  if(e.name==="Sutra of Communion"){resSet("fr",resVal("fr")+2);S.combo.v=15;parts.push("Sutra ends: +2 Frustration, Combo → 15");}
  if(e.name==="Tideturn")parts.push("Tideturn collapses: 6d10 cold burst, DEX half, push 20 ft");}
 /* Start turn → act → End turn → (everyone else) → End round */
-function startTurn(){var d=compute(),parts=[];S.turnOn=true;S.inCombat=true;
+function startTurn(){var d=compute(),parts=[];S.turnOn=true;S.inCombat=true;S.targets.forEach(function(t){t.tDealt=0;t.tPct=0;});
  rahStartTurn(d,parts);nemStartTurn(d,parts);moonStartTurn(d,parts);
  d=compute();
  if(S.reso.on){S.res.ki=Math.min(d.kiMax,resVal("ki")+1);parts.push("Resonant +1 Ki");}
@@ -2516,6 +2518,7 @@ function renderBar(d){var hp=num(S.hp.cur),tmp=num(S.hp.temp),hpP=d.hpMax?hp/d.h
  h+='<div class="turnrow"><span class="round">ROUND '+S.round+(S.turnOn?' · YOUR TURN':'')+'</span>'+
   btn("Start turn","turnstart",{},S.turnOn?"sm":"sm pri","The year turns, the moon wanes, Ki and healing at the start of your turn")+btn("End turn","endturn",{},S.turnOn?"sm pri":"sm","Effects tick, once-per-turn uses reset, Cavitation lands")+btn("End round","endround",{},"sm","Slack check, Po settle, actions refill, round +1")+
   '<span class="split"><b>'+esc(d.splitName)+'</b>'+(S.stance==="praxis"?'':btn("Swap ⇄","swap",{},"sm","Free action at the start of your turn: Sifu 30 / Nemeton 22 ⇄ Sifu 22 / Nemeton 30",S.inCombat&&(!S.turnOn||S.rah.swapUsed)))+'</span>'+
+  btn("↶ Undo","undo",{},"sm",HIST.undo.length?"Undo: "+HIST.undo[HIST.undo.length-1].label+" (Ctrl+Z)":"Nothing to undo",!HIST.undo.length&&!HIST.t)+btn("↷ Redo","redo",{},"sm",HIST.redo.length?"Redo: "+HIST.redo[HIST.redo.length-1].label+" (Ctrl+Y)":"Nothing to redo",!HIST.redo.length)+
   btn(S.ui.fold?"Show trackers":"Hide trackers","fold",{},"sm ghost")+'</div>';
  $("bar").innerHTML=h;}
 function renderPending(d){var P=S.pend,h="";
@@ -2605,7 +2608,7 @@ function renderTargets(d){var h='<div class="card"><h2>Targets <span class="sub2
  h+='<div class="row"><input type="text" id="tN" placeholder="name" style="max-width:200px"><select id="tK" style="max-width:120px">'+TKIND.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>';}).join("")+'</select>'+btn("Add target","tadd",{},"pri")+'</div>';
  if(!S.targets.length)h+='<p class="empty">No targets yet.</p>';
  S.targets.forEach(function(t){var bits=[];if(num(t.ero))bits.push("AC −"+tACred(t));if(num(t.ded))bits.push('<span style="color:var(--dusk)">max HP −'+t.ded+'</span>');if(num(t.listen)>0)bits.push('<span style="color:var(--silk)">Listening</span>');if(num(t.po))bits.push('<span style="color:var(--dusk)">Po '+t.po+'/7</span>');if(num(t.seams))bits.push('crit '+(20-t.seams)+'–20');if(S.kos.narrows.tid===t.id)bits.push('<span style="color:var(--kos)">In The Narrows</span>');if(S.nem.anm[t.id])bits.push('ANM');
-  h+='<div class="tgt'+(t.down?' down':'')+(S.dmg.tgt===t.id?' aim':'')+'"><div class="row"><span class="nm">'+esc(t.name)+'</span><span class="tag">'+esc(t.kind)+'</span><span class="ct">dealt '+tTally(t)+(bits.length?' · '+bits.join(" · "):'')+'</span><span style="margin-left:auto" class="row">'+(t.down?btn("back up","tup",{id:t.id},"sm"):btn(S.dmg.tgt===t.id?"aimed":"aim","dtgt",{id:t.id},"sm"+(S.dmg.tgt===t.id?" pri":""))+chip("below ¼","sflow",{id:t.id},!!t.low,"","The DM says it's at or below a quarter of its HP")+btn("Down","tdown",{id:t.id},"sm dgr","It dropped: kill bonus, Last Breath"))+btn("×","tdel",{id:t.id},"sm ghost")+'</span></div>';
+  h+='<div class="tgt'+(t.down?' down':'')+(S.dmg.tgt===t.id?' aim':'')+'"><div class="row"><span class="nm">'+esc(t.name)+'</span><span class="tag">'+esc(t.kind)+'</span><span class="ct"><span style="color:#fff">this turn <b>'+tTurnTally(t)+'</b></span> · fight total '+tTally(t)+(bits.length?' · '+bits.join(" · "):'')+'</span><span style="margin-left:auto" class="row">'+(t.down?btn("back up","tup",{id:t.id},"sm"):btn(S.dmg.tgt===t.id?"aimed":"aim","dtgt",{id:t.id},"sm"+(S.dmg.tgt===t.id?" pri":""))+chip("below ¼","sflow",{id:t.id},!!t.low,"","The DM says it's at or below a quarter of its HP")+btn("Down","tdown",{id:t.id},"sm dgr","It dropped: kill bonus, Last Breath"))+btn("×","tdel",{id:t.id},"sm ghost")+'</span></div>';
   if(!t.down){h+='<div class="row" style="margin-top:4px">';TSTAT.forEach(function(s){if(t.st[s[0]]||S.ui.tstat===t.id)h+=chip(s[1],"tst",{id:t.id,k:s[0]},!!t.st[s[0]]);});h+=btn(S.ui.tstat===t.id?"done":"+ status","tstopen",{id:t.id},"sm ghost")+'</div>';}
   h+='</div>';});
  return h+'</div>';}
@@ -2738,7 +2741,7 @@ function renderHelp(d){var h='<div class="ph"><h1>How to use this sheet</h1><p>S
   ["What updates by itself","Ripping Rapids (hits, switches, Ki on hit, Erosion), Coils, the Phase chain and Great Circulation, Listening, Seven Po, Cook Ding's seams and limbs, Repetition, the Ledger (theirs and yours), Three Drops tasting, Shockwaves and Cavitation, Autumn's temp HP prompt, kill bonus, Last Breath."],
   ["Rahmet · Half Transcendence","The <b>Rahmet</b> tab holds Pilgrim\'s Praxis (now Rahmet, 24 Ki or free at Combo 40), the <b>Four Gates</b> (each season you enter inside Rahmet opens one; its perks switch on by themselves), <b>Resonant Shape</b> (wear Natalie or Celeste as a layer, Bloom in their season, Doubles when the moon wanes), <b>Mortal Damage</b> (lowers your maximum, capped at 30% a round, heals back after three clean rounds), and the <b>Desire of the Djinn</b>. Rain by stage and Gate, and Strain, are on the KÖS tab."],
   ["The level split","Aysu cycles between <b>Sifu 30 / Nemeton 22</b> and <b>Sifu 22 / Nemeton 30</b> as a free action at the start of his turn (Swap ⇄ in the top bar). While Resonant the lower class counts as 26. Rahmet gives 30 in both. Ki, Coil max, limb dice, Wild Shape uses, Grove size, Member count and 9th-level slots follow the split (Rahmet also raises hit dice and HP to 60 levels; on a swap your current Wild Shape uses never rise, and swapping down caps them), and features above your current level show a ‘needs’ tag."],
-  ["Targets","You don't know enemy HP or AC, so targets keep counts: damage dealt, % of max HP dealt, AC lost to Erosion, max HP taken by the Ledger. Press <b>Down</b> when the DM says it drops; mark <b>below ¼</b> when the DM says so (Unjointing, The Closing)."],
+  ["Targets","You don't know enemy HP or AC, so targets keep counts: damage dealt this turn (resets at Start turn) and the total for the whole fight (features that count all your damage read the total), % of max HP dealt, AC lost to Erosion, max HP taken by the Ledger. Press <b>Down</b> when the DM says it drops; mark <b>below ¼</b> when the DM says so (Unjointing, The Closing)."],
   ["Where things live","<b>Sifu</b>: Coils, Phases, disciples, Listening, Cook Ding, Ten Thousand Kicks, Stealing the Art, the Dao, plus the Gate of the Long Dusk. <b>Rahmet</b>: the Gates, Resonant Shape, Mortal Damage, Ki ⇄ Wild Shape, the Djinn. <b>Nemeton</b>: the Turning Year, Succession, Members, Keystone, Interdict, Pentads, MAT/ANM, Pangu's Death, the moon's ages and layers, Hanes Taliesin, Actaeon, Mánagarmr, spells. <b>KÖS · Tides</b>: the hammer, Swell, Shockwaves, Rain, Narrows, Mehter, Strain, Tidepalm, Persistence. <b>Kit</b>: every rule, searchable."],
   ["House rules on this sheet","Nameless God rulings: no TL, Morale or armor caps; Tempo is used (PB, back on a short rest); AC is 10 + DEX + WIS; temp HP keeps the higher value; Dynamic Reactions refresh at End round. Max dice on every roll. DM rulings applied: limb dice are Aysu\'s old +5 plus +1 at Sifu 22, 25 and 28 (+6 at 22, +8 at 30); spell slots are druid 20 plus the Nemeton 9ths; Rahmet 30/30 is 60 levels (hit dice and HP too); Turning Year Strain comes from holding the same season a third turn in a row; Displacement scales with multipliers; each creature in a KÖS arc adds a combo hit; swapping trident, hammer and limbs is a weapon switch; Touch of the Long Death has no save; Mehter stops after its 4th step."]];
  Q.forEach(function(q){h+='<div class="card"><h2>'+q[0]+'</h2><p>'+q[1]+'</p></div>';});
@@ -2755,7 +2758,23 @@ function renderAll(){var d=compute();ensureRes(d);hpSync(d);d=compute();ensureRe
 
 /* ===================== ACTIONS ===================== */
 function val(id){var e=$(id);return e?e.value:"";}
-function act(a,el){return actCore(a,el);}
+/* ---------- undo / redo ----------
+   Every change is snapshotted (everything but which tab you're on). Buttons commit right away; typing in a box
+   commits once you pause. Undo/redo hold the last 60 steps for this browser session. */
+var HIST={undo:[],redo:[],last:null,lastKey:null,label:"",t:null,max:60};
+function histSnap(){var o=JSON.parse(JSON.stringify(S));delete o.ui;return o;}
+function histKey(o){var x=JSON.parse(JSON.stringify(o));if(x.dmg){["src","ov","tgt","n","xd","flat","pct","tog","off","build","pay"].forEach(function(k){delete x.dmg[k];});}delete x.kitPin;return JSON.stringify(x);}
+function histInit(){HIST.last=histSnap();HIST.lastKey=histKey(HIST.last);}
+function histCommit(label){clearTimeout(HIST.t);HIST.t=null;var cur=histSnap(),key=histKey(cur);if(key===HIST.lastKey){HIST.last=cur;return false;}
+ HIST.undo.push({s:HIST.last,label:label||"edit"});if(HIST.undo.length>HIST.max)HIST.undo.shift();HIST.redo=[];HIST.last=cur;HIST.lastKey=key;return true;}
+function histSoon(label){HIST.label=label||HIST.label||"edit";clearTimeout(HIST.t);HIST.t=setTimeout(function(){histCommit(HIST.label);HIST.label="";renderBarOnly();},700);}
+function histApply(o){var ui=S.ui;S=defaults();deep(S,JSON.parse(JSON.stringify(o)));S.ui=ui;sanitize();HIST.last=histSnap();HIST.lastKey=histKey(HIST.last);save();renderAll();}
+function histUndo(){if(HIST.t)histCommit(HIST.label);var e=HIST.undo.pop();if(!e){flash("Nothing to undo");return;}HIST.redo.push({s:histSnap(),label:e.label});histApply(e.s);toast("Undid: "+e.label);}
+function histRedo(){if(HIST.t)histCommit(HIST.label);var e=HIST.redo.pop();if(!e){flash("Nothing to redo");return;}HIST.undo.push({s:histSnap(),label:e.label});histApply(e.s);toast("Redid: "+e.label);}
+function histLabel(a,el){var t=(el&&el.textContent||"").replace(/\s+/g," ").trim();return (t&&t.length<40?t:a);}
+function renderBarOnly(){try{renderBar(compute());}catch(e){}}
+function act(a,el){if(a==="undo"){histUndo();return;}if(a==="redo"){histRedo();return;}
+ if(HIST.t)histCommit(HIST.label);var r=actCore(a,el);histCommit(histLabel(a,el));renderBarOnly();return r;}
 function actCore(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAttribute("data-k"),n=num(el.getAttribute("data-n")),t=id?tById(id):null,v;
  switch(a){
  case "tab":S.ui.tab=id;S.ui.tstat="";window.scrollTo(0,0);break;
@@ -2846,7 +2865,7 @@ function actCore(a,el){var d=compute(),id=el.getAttribute("data-id"),k=el.getAtt
  case "slot":if(k==="use")S.spells.used[n]=Math.min(num(d.slots[n]),num(S.spells.used[n])+1);else S.spells.used[n]=Math.max(0,num(S.spells.used[n])-1);break;
  /* save file */
  case "export":try{var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),aa=document.createElement("a");aa.href=URL.createObjectURL(blob);aa.download="aysu-save.json";aa.click();}catch(e){flash("Couldn't export");}return;
- case "import":var inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.onchange=function(){var f=inp.files[0];if(!f)return;f.text().then(function(tx){try{var dd=JSON.parse(tx);if(dd.schema!==5)throw 0;S=defaults();deep(S,dd);sanitize();save();renderAll();toast("Save imported");}catch(e){flash("That isn't a v5 save file");}});};inp.click();return;
+ case "import":var inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.onchange=function(){var f=inp.files[0];if(!f)return;f.text().then(function(tx){try{var dd=JSON.parse(tx);if(dd.schema!==5)throw 0;S=defaults();deep(S,dd);sanitize();save();histCommit("Import save");renderAll();toast("Save imported");}catch(e){flash("That isn't a v5 save file");}});};inp.click();return;
  case "wipe":if(!window.confirm("Reset the whole sheet to the starting state? This can't be undone."))return;S=defaults();sanitize();break;
  default:
   var r=sfAct(a,el,d);if(r===undefined)r=rahAct(a,el,d);if(r===undefined)r=nemAct(a,el,d);if(r===undefined)r=kosAct(a,el,d);if(r===undefined)r=statusAct(a,el,d);
@@ -2862,10 +2881,12 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-a]"
 document.addEventListener("input",function(e){var el=e.target;
  if(el.id==="kxQ"){S.ui.kitQ=el.value;kxFilter();save();return;}
  if(el.id==="stQ"){S.ui.stQ=el.value;var sl=$("stList");if(sl)sl.innerHTML=stListHtml();return;}
- if(el.hasAttribute("data-st")){var sx=stById(el.getAttribute("data-st")),sf=el.getAttribute("data-f");if(!sx||!sf)return;var sv=readVal(el);if(el.type==="number"&&el.value==="")sv=null;setPath(sx,sf,sv);save();renderStatusSoon();return;}
- if(el.hasAttribute("data-res")){resSet(el.getAttribute("data-res"),num(el.value));save();renderSoon();return;}
- if(el.hasAttribute("data-b")){setPath(S,el.getAttribute("data-b"),readVal(el));save();if(el.type==="checkbox"){renderAll();}else renderSoon();}});
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="tN"){act("tadd",e.target);}
+ if(el.hasAttribute("data-st")){var sx=stById(el.getAttribute("data-st")),sf=el.getAttribute("data-f");if(!sx||!sf)return;var sv=readVal(el);if(el.type==="number"&&el.value==="")sv=null;setPath(sx,sf,sv);save();histSoon("status edit");renderStatusSoon();return;}
+ if(el.hasAttribute("data-res")){resSet(el.getAttribute("data-res"),num(el.value));save();histSoon(el.getAttribute("data-res")==="ki"?"Ki typed":"tracker typed");renderSoon();return;}
+ if(el.hasAttribute("data-b")){setPath(S,el.getAttribute("data-b"),readVal(el));save();if(el.type==="checkbox"){histCommit("toggle");renderAll();}else{histSoon(el.getAttribute("data-b")==="hp.cur"?"HP typed":"typed "+el.getAttribute("data-b"));renderSoon();}}});
+document.addEventListener("keydown",function(e){
+ if((e.ctrlKey||e.metaKey)&&!e.altKey){var tg=e.target,typing=tg&&(tg.tagName==="INPUT"&&tg.type!=="checkbox"||tg.tagName==="TEXTAREA"||tg.isContentEditable);
+  var k=(e.key||"").toLowerCase();if(!typing&&(k==="z"&&!e.shiftKey)){e.preventDefault();histUndo();return;}if(!typing&&(k==="y"||(k==="z"&&e.shiftKey))){e.preventDefault();histRedo();return;}}if(e.key==="Enter"&&e.target&&e.target.id==="tN"){act("tadd",e.target);}
  if(e.key==="Enter"&&e.target&&e.target.id==="hpIn"){act("dmghp",e.target);}});
 
 
@@ -2897,14 +2918,14 @@ function initSync(){var CFG=window.FIREBASE_CONFIG||{};
   if(!snap.exists){ready=true;push();return;}
   var data=snap.data()||{};ready=true;SYNC.state="synced";SYNC.at=num(data.syncAt)||SYNC.at;
   if(data.syncBy===SYNC.id){syncShow();return;}
-  if(data.schema===5){var ui=S.ui;S=defaults();deep(S,data);delete S.syncBy;delete S.syncAt;S.ui=ui;sanitize();store.set(KEY,JSON.stringify(S));renderAll();}
+  if(data.schema===5){var ui=S.ui;S=defaults();deep(S,data);delete S.syncBy;delete S.syncAt;S.ui=ui;sanitize();store.set(KEY,JSON.stringify(S));histInit();renderAll();}
   syncShow();
  },function(){SYNC.state="offline";syncShow();});}
 
 /* ===================== BOOT ===================== */
 load();statusMount();
 (function(){var d=compute();ensureRes(d);if(num(S.hp.cur)<0){S.hp.cur=d.hpMax;S.hp.lastMax=d.hpMax;}})();
-renderAll();save();syncShow();initSync();
+histInit();renderAll();save();syncShow();initSync();
 window.__sheet={get S(){return S;},get sync(){return SYNC;},compute:compute,act:act,renderAll:renderAll,startTurn:startTurn,endTurn:endTurn,endRound:endRound,dmgOpts:dmgOpts,strike:strike};
 })();
 </script>
