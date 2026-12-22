@@ -41,6 +41,8 @@ h3{font:600 16px/1.2 Cinzel,Georgia,serif;margin:14px 0 6px}
 .c.smash{background:#3b3434}
 .c.ovg{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(120,200,90,.28) 5px 8px)}
 .c.gate{box-shadow:inset 0 0 0 2px var(--elf)}
+.c.evz{box-shadow:inset 0 0 0 2px rgba(255,214,120,.55)}
+.stn{position:absolute;right:3px;top:1px;font-size:9px;color:#e9d39a;opacity:.85}
 .c.fog{background-image:radial-gradient(circle at 30% 40%,rgba(190,140,255,.35),transparent 60%),radial-gradient(circle at 75% 70%,rgba(190,140,255,.3),transparent 55%)}
 .c.swl{outline:2px solid rgba(224,82,90,.75);outline-offset:-1px;z-index:1}
 .tk{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font-size:10px;font-weight:700;line-height:1;font-style:normal}
@@ -119,6 +121,8 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Tangled (2 moves to enter)</span>
         <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
         <span><i class="sw" style="background:radial-gradient(circle,rgba(190,140,255,.6),#13251b)"></i>Amnesia fog (masks on)</span>
+        <span><span style="color:#e9d39a">▲</span> Lab field station</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 2px rgba(255,214,120,.8)"></i>Lab event area this round</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
         <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
         <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i><span id="lgFt">Scavenger Master &amp; squad</span></span>
@@ -161,7 +165,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide or Static Jam shakes them off.</li>
       </ul></details>
       <details><summary>The labs</summary><ul>
-        <li>Each lab's main building stands in row A (1A to 10A), with field stations down the rest of its column. The labs are still running: each round something may happen in one of them, anywhere along its column, and it lasts that round. Check the top of this page.</li>
+        <li>Each lab's main building stands in row A (1A to 10A), and most labs keep field stations (▲) further down their column. The labs are still running: each round something may happen at a main building or a station, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
         <li><b>Amnesia fog</b> hangs over Labs 5–6, rows A–B, from the memory research. Keep your gas masks on in there.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
@@ -213,7 +217,7 @@ function draw(){
     h+=`<div class="h${bd?" bd":""}">${L[y]}</div>`;
     for(let x=1;x<=W;x++){
       const k=K(x,y),c=P.cells[k]||{};let cl="c"+((x+y)%2?" alt":"")+(bd?" bd":"")+(x===9?" b9":"");
-      const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";if((P.fog||[]).includes(k))cl+=" fog";
+      const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";if((P.fog||[]).includes(k))cl+=" fog";if((P.evz||[]).includes(k))cl+=" evz";
       if((P.half||[]).includes(k))cl+=" half";
       if(rc.has(k)||(bur&&x===9&&y!==mg.y))cl+=" reach";
       if(mg&&mg.x===x&&mg.y===y)cl+=" mine";
@@ -224,6 +228,7 @@ function draw(){
       if(P.alex&&P.alex.x===x&&P.alex.y===y)m+=`<i class="tk a" title="Alexander">A</i>`;
       if(nz.has(k))m+=`<span class="nz" aria-label="Noise">♪</span>`;
       if(x===9&&y===1&&!P.burrow)m+=`<span class="mk">✕</span>`;
+      if(((P.stn||{})[x]||[]).some(c=>c[1]===y))m+=`<span class="stn" title="Lab ${x} field station">▲</span>`;
       const lbl=`${nm(x,y)}${st?", "+({hit:"Hit",miss:"Miss",off:"Disabled",smash:"Smashed"})[st]:""}`;
       h+=`<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="${lbl}">${m}</button>`;
     }
@@ -244,6 +249,8 @@ function info(){
   const f=(P.bfx||[])[bandOf(y)];if(f&&(f.og||f.dc))h+=`<p style="color:#ffb3a8">Band ${BANDS[bandOf(y)].n}: ${f.og?"Overgrown (each part takes two Disables)":""}${f.og&&f.dc?", ":""}${f.dc?"Deepen Roots (harder to Disable)":""}</p>`;
   if((P.half||[]).includes(k))h+=`<p>Half-lulled: one more Disable puts it to sleep.</p>`;
   if(x===10&&y===0)h+=`<p style="color:var(--elf)">Lab 10, sealed behind the barrier.</p>`;
+  else if(y===0)h+=`<p>Lab ${x}'s main building.</p>`;
+  if(((P.stn||{})[x]||[]).some(c=>c[1]===y))h+=`<p>A Lab ${x} field station.</p>`;
   const here=P.groups.filter(gr=>gr.x===x&&gr.y===y).map(gName);if(here.length)h+=`<p>Here: ${esc(here.join("; "))}</p>`;
   el.innerHTML=h;
 }
@@ -338,7 +345,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
   if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="rest")send({t:"rest",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
 });
-const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],asks:[],auto:true,events:[],fog:[],masks:true};
+const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],asks:[],auto:true,events:[],fog:[],evz:[],stn:{},masks:true};
 P=EMPTY;render();
 const pill=document.getElementById("pill"),CFG=window.FIREBASE_CONFIG;
 if(CFG&&CFG.apiKey&&window.firebase){
