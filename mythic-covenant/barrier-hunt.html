@@ -120,7 +120,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><i class="sw" style="background:#3b3434"></i>Smashed</span>
         <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Tangled (2 moves to enter)</span>
         <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
-        <span><i class="sw" style="background:radial-gradient(circle,rgba(190,140,255,.6),#13251b)"></i>Amnesia fog (masks on)</span>
+        <span><i class="sw" style="background:radial-gradient(circle,rgba(190,140,255,.6),#13251b)"></i>Amnesia fog</span>
         <span><span style="color:#e9d39a">▲</span> Lab field station</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px rgba(255,214,120,.8)"></i>Lab event area this round</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
@@ -164,7 +164,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
       </ul></details>
       <details><summary>The labs</summary><ul>
         <li>Each lab's main building stands in row A (1A to 10A), and most labs keep field stations (▲) further down their column. The labs are still running: each round something may happen at a main building or a station, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
-        <li><b>Amnesia fog</b> hangs over Labs 5–6, rows A–B, from the memory research. Keep your gas masks on in there.</li>
+        <li><b>Amnesia fog</b> hangs over Labs 5–6, starting at rows A–B, from the memory research. Leaks can push it further down. You need at least a Basic gas mask to go in, and a weak mask may not keep all of the gas out.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there, with nothing following whoever enters, for the best outcome.</p></details>
     </div>
@@ -192,7 +192,7 @@ const gTag=gr=>gr.m.map(i=>(P.roster[i]?P.roster[i].name:"?")[0]).join("").toUpp
 const mvBase=gr=>gr.m.length===1?3:gr.m.length===2?2:1;
 const mv=gr=>{if(gr.mv)return gr.mv;let m=mvBase(gr);if(gr.mud)m=Math.max(1,m-1);return gr.cut?Math.min(gr.cut,m):m};
 function block(x,y,n){const out=[];const x0=Math.min(x,W-n+1),y0=Math.min(y,H-n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push(K(x0+i,y0+j));return out}
-function pathCost(x0,y0,x1,y1,slip){let x=x0,y=y0,c=0,free=!!slip;while(x!==x1||y!==y1){x+=Math.sign(x1-x);y+=Math.sign(y1-y);if((P.cells[K(x,y)]||{}).ov){if(free){free=false;c+=1}else c+=2}else c+=1}return c}
+function pathCost(x0,y0,x1,y1,slip,noMask){let x=x0,y=y0,c=0,free=!!slip;while(x!==x1||y!==y1){x+=Math.sign(x1-x);y+=Math.sign(y1-y);if(noMask&&!slip&&(P.fog||[]).includes(K(x,y)))return 99;if((P.cells[K(x,y)]||{}).ov){if(free){free=false;c+=1}else c+=2}else c+=1}return c}
 const myGroup=()=>me&&me.k==="m"?P.groups.find(gr=>gr.m.includes(me.i)):null;
 const mySup=()=>me&&me.k==="s"?P.sup[me.i]:null;
 const canSend=()=>!!db;
@@ -200,7 +200,7 @@ function reach(gr){
   const out=new Set();if(!gr||P.phase==="father"||gr.snare==="now")return out;
   if(gr.acted&&!(gr.m.length===1&&gr.acted==="hide"))return out;
   const left=mv(gr)-gr.steps;if(left<=0)return out;
-  for(let x=1;x<=W;x++)for(let y=0;y<H;y++){if(x===gr.x&&y===gr.y)continue;if(Math.max(Math.abs(x-gr.x),Math.abs(y-gr.y))>left)continue;if(pathCost(gr.x,gr.y,x,y,gr.slip)<=left)out.add(K(x,y))}
+  for(let x=1;x<=W;x++)for(let y=0;y<H;y++){if(x===gr.x&&y===gr.y)continue;if(Math.max(Math.abs(x-gr.x),Math.abs(y-gr.y))>left)continue;if(pathCost(gr.x,gr.y,x,y,gr.slip,gr.noMask)<=left)out.add(K(x,y))}
   return out;
 }
 function draw(){
@@ -243,7 +243,7 @@ function info(){
   let h=`<h3>Lab ${x} · Section ${L[y]}</h3><p class="note">Band ${BANDS[bandOf(y)].n}${x===9?" · on the Burrow Line":""}</p>`;
   h+=`<p>${st==="hit"?"<b>Hit.</b> Part of a Bloom Heart is here.":st==="miss"?"Miss. Nothing here.":st==="off"?"<b>Disabled.</b> This part is asleep.":st==="smash"?"<b>Smashed</b> by the scavengers.":"Not searched yet."}</p>`;
   if(c.ov)h+=`<p>Tangled: costs 2 moves to enter.</p>`;
-  if((P.fog||[]).includes(k))h+=`<p style="color:#cdb3ff">Amnesia fog from the Lab 5–6 memory research. ${P.masks?"Your gas masks keep you clear-headed here.":"Without gas masks, entering costs you your action."}</p>`;
+  if((P.fog||[]).includes(k))h+=`<p style="color:#cdb3ff">Amnesia fog from the Lab 5–6 memory research. You need at least a Basic gas mask to go in.</p>`;
   const f=(P.bfx||[])[bandOf(y)];if(f&&(f.og||f.dc))h+=`<p style="color:#ffb3a8">Band ${BANDS[bandOf(y)].n}: ${f.og?"Overgrown (each part takes two Disables)":""}${f.og&&f.dc?", ":""}${f.dc?"Deepen Roots (harder to Disable)":""}</p>`;
   if((P.half||[]).includes(k))h+=`<p>Half-lulled: one more Disable puts it to sleep.</p>`;
   if(x===10&&y===0)h+=`<p style="color:var(--elf)">Lab 10, sealed behind the barrier.</p>`;
@@ -265,7 +265,7 @@ function control(){
   const mg=myGroup(),ms=mySup();
   if(mg){
     const left=mv(mg)-mg.steps;
-    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"} found on you</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
+    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Gas masks: ${mg.m.map(i=>{const r=P.roster[i]||{};return`${esc(r.name)} ${({none:"none",basic:"Basic",improved:"Improved",expert:"Expert"})[r.mask||"basic"]}`}).join(", ")}</p><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"} found on you</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="sky"?"Skyward: tap any sector for Damas to fly to (not 10A while the barrier stands). Tap Fly again to cancel.":tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs a Geology check: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
