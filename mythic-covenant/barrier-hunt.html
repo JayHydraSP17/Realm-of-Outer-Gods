@@ -124,11 +124,11 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><span style="color:#e9d39a">▲</span> Lab field station</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px rgba(255,214,120,.8)"></i>Lab event area this round</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
-        <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
+        <span><i class="tk g">YL</i>Your groups</span>
         <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i><span id="lgFt">Scavenger Master &amp; squad</span></span>
         <span id="lgA" hidden><i class="tk a">A</i>Alexander</span>
         <span>♪ Noise</span>
-        <span><i class="sw" style="outline:2px solid rgba(224,82,90,.75);outline-offset:-2px"></i>Last fly swarm</span>
+        <span><i class="sw" style="outline:2px solid rgba(224,82,90,.75);outline-offset:-2px"></i>Last swarm</span>
       </div>
     </div>
   </section>
@@ -144,8 +144,8 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
       <details><summary>Your turn</summary><ul>
         <li>Move by group size: Solo 3 sectors, Pair 2, Group of 3+ 1. Every sector you pass through reveals Hit or Miss.</li>
         <li>Then one action where you stop. On a Hit: <b>Disable</b> (Arcana) or <b>Hide</b>. On a Miss: Hide or an ability.</li>
-        <li><b>Hide</b> (Stealth, harder for every fly on you): the father's swarm and scavengers can't find you this round, you shake one fly, and your Noise in that sector is cancelled.</li>
-        <li>Groups merge or split for free when they share a sector, but only at the start of their turn, before moving. Anyone who splits off keeps the group's flies, and a merged group has acted if either half did.</li>
+        <li><b>Hide</b> (Stealth): the father's swarm and scavengers can't find you this round, you shake off anything that might be following you, and your Noise in that sector is cancelled. The more closely you're being followed, the harder it is.</li>
+        <li>Groups merge or split for free when they share a sector, but only at the start of their turn, before moving. Anyone who splits off keeps whatever was following the group, and a merged group has acted if either half did.</li>
         <li><b>Burrow Line:</b> from any Lab 9 sector, spend your move to ride to any other Lab 9 sector. 9B needs a Geology check the first time.</li>
       </ul></details>
       <details><summary>Group size</summary><ul>
@@ -156,19 +156,18 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
       <details><summary>Linked Supports</summary><ul>
         <li>Each support takes one action a turn: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll (+1 Charge), <b>Trace</b> the father for 1 Charge (his squad shows on the map where it stands right now, until the round ends), <b>Charge up</b> (+1 Charge), Soothe, or a Signature.</li>
         <li>There is one relay line, so only one Scan goes out per turn between both supports.</li>
-        <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (kill every fly, and he loses his next Swarm).</li>
+        <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (scramble the father's signal, and he loses his next Swarm).</li>
         <li><b>Soothe</b> (1 Charge): calm Beatrix down the link.</li>
       </ul></details>
-      <details><summary>Noise, the father and flies</summary><ul>
+      <details><summary>Noise and the father</summary><ul>
         <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, or Overload. He heads for the newest Noise.</li>
         <li>After you act, he swarms flies over a block of sectors. If they land on you, roll Stealth to stay unseen. Then he and his scavengers move, and they cover ground fast. The scavengers know these woods: if one sees you, he radios the father. Run into any of them and you stop right there. If one of them stands on a part he knows about, he smashes it, and Beatrix's vines lash out.</li>
-        <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide or Static Jam shakes them off.</li>
       </ul></details>
       <details><summary>The labs</summary><ul>
         <li>Each lab's main building stands in row A (1A to 10A), and most labs keep field stations (▲) further down their column. The labs are still running: each round something may happen at a main building or a station, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
         <li><b>Amnesia fog</b> hangs over Labs 5–6, rows A–B, from the memory research. Keep your gas masks on in there.</li>
       </ul></details>
-      <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
+      <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there, with nothing following whoever enters, for the best outcome.</p></details>
     </div>
   </aside>
 </main>
@@ -183,7 +182,7 @@ const K=(x,y)=>x+","+y,nm=(x,y)=>x+L[y];
 const BANDS=[{a:0,b:4,n:"A–E"},{a:5,b:9,n:"F–J"},{a:10,b:14,n:"K–O"},{a:15,b:19,n:"P–T"},{a:20,b:25,n:"U–Z"}];
 const bandOf=y=>BANDS.findIndex(b=>y>=b.a&&y<=b.b);
 const SIG={line:"Line Scan",overload:"Overload",jam:"Static Jam"};
-const SIGTX={line:"Hit or Miss on a whole row or column.",overload:"Disable every part in a 3×1 line, no roll. Loud.",jam:"Kill every fly. The father loses his next Swarm."};
+const SIGTX={line:"Hit or Miss on a whole row or column.",overload:"Disable every part in a 3×1 line, no roll. Loud.",jam:"Scramble the father's signal. He loses his next Swarm."};
 let P=null,sel=null,db=null;
 /* who you control: {k:"m",i:memberIndex} or {k:"s",i:supportIndex}; tool: move|burrow|scan|lineR|lineC|ovR|ovC */
 let me=null,tool="move",sent=[];
@@ -267,12 +266,12 @@ function control(){
   const mg=myGroup(),ms=mySup();
   if(mg){
     const left=mv(mg)-mg.steps;
-    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
+    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"} found on you</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs a Geology check: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
       <div class="btns"><button class="t sm" data-req="disable" ${(P.cells[K(mg.x,mg.y)]||{}).r==="hit"?"":"disabled title='Only on a Hit'"}>Disable (Arcana${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth)</button></div>
-      <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't find you this round, and you shake one fly. Each fly on you makes hiding harder. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
+      <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide or use an ability. Hiding means the father's swarm and scavengers can't find you this round, and you shake off anything following you. The more closely you're followed, the harder hiding gets. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
     h+=`<h3>Abilities</h3><ul class="plain">${mg.m.map(i=>{const r=P.roster[i]||{},wait=(P.asks||[]).includes(i);return`<li class="row"><span><b>${esc(r.name)}</b> · ${esc(r.ab)}</span>${r.used?'<span class="badge">used</span>':wait?'<span class="badge">with the DM</span>':`<button class="t sm" data-req="ability" data-m="${i}">Use</button>`}</li>`}).join("")}</ul>`;
     const others=P.groups.filter(o=>o!==mg&&o.x===mg.x&&o.y===mg.y&&!o.steps);
     if((mg.m.length>1||others.length)&&(mg.steps>0||mg.acted))h+=`<h3>Split or merge</h3><p class="note" style="margin:0">Only at the start of your turn, before moving.</p>`;
