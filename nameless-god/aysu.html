@@ -651,13 +651,13 @@ A(s,"Fa Jin 發勁 · Issuing Force","free","once per turn · on an unarmed hit"
 A(s,"Hua Jin 化勁 · Neutralizing Force","reaction","Reaction (shared with Parry)",`<p>When you take damage, use your reaction to release any number of Coils; each Coil reduces the damage by your Wisdom modifier. It uses the same reaction as Parry, so every incoming blow forces a choice between soaking it and sending it back. The HP tracker has a Hua Jin button.</p>`);
 
 s=S("sifu-phase","Five Phase Fists 五行拳","sifu","Sifu 21 · Generation · Great Circulation",{src:"prestige",color:"#9fd8ff",
- blurb:"Phase effects stack with the limb's own trait. Saves use your Ki save DC."});
+ blurb:"Phase effects stack with the limb's own trait. Saves use your Ki save DC. DM ruling (Dec 2026): Wendigo weapons (Claws, Gore, Maw), the trident and the KÖS can carry a Phase too; pick it in the attack builder."});
 A(s,"Wood · Beng (Crushing)","passive","like an arrow · Liver",`<p>The force runs on through the target. Every creature in a 30-foot line beyond it takes half the strike's damage, including any Fa Jin.</p>`);
 A(s,"Fire · Pao (Pounding)","passive","like a cannon · Heart",`<p>The heart stutters. The target can't take reactions until the start of its next turn (Constitution save negates).</p>`);
 A(s,"Earth · Heng (Crossing)","passive","like a pellet · Spleen",`<p>The limbs fail. The target's speed is 0 until the start of its next turn, and you can't be moved against your will until then (Strength save negates).</p>`);
 A(s,"Metal · Pi (Splitting)","passive","like an axe · Lungs",`<p>The breath splits. The target can't speak, cast spells with verbal components or use a breath weapon until the start of its next turn (Constitution save negates).</p>`);
 A(s,"Water · Zuan (Drilling)","passive","like lightning · Kidneys",`<p>You drain 2 Ki from the target, or regain 2 Ki if it has none. (Gate of the Long Dusk: a Water hit also Deducts Days.)</p>`);
-A(s,"Generation 相生","passive","Wood → Fire → Earth → Metal → Water → Wood",`<p>A strike is <i>Generated</i> when its Phase follows your previous unarmed strike's Phase in the cycle. A Generated strike grants 1 extra Coil, and its Phase effect applies with no saving throw. The chain carries across turns but breaks when you miss, strike out of order, or strike without a Phase. <i>DM ruling: a trident or KÖS hit doesn't count as a strike without a Phase, so it doesn't break the chain.</i></p>`);
+A(s,"Generation 相生","passive","Wood → Fire → Earth → Metal → Water → Wood",`<p>A strike is <i>Generated</i> when its Phase follows your previous strike's Phase in the cycle. A Generated strike grants 1 extra Coil, and its Phase effect applies with no saving throw. The chain carries across turns but breaks when you miss, strike out of order, or strike without a Phase. <i>DM rulings: unarmed strikes, Wendigo weapons, the trident and the KÖS can all carry a Phase. A trident, KÖS or Wendigo hit without one doesn't count as a strike without a Phase, so it doesn't break the chain.</i></p>`);
 A(s,"Great Circulation 大周天","passive","once per turn",`<p>When you land the fifth strike of an unbroken run through all five Phases, your Coils double (up to your maximum), and you can release Fa Jin on that same strike even if you already released it this turn.</p>`);
 
 s=S("sifu-ref1","Essence into Qi 煉精化氣","sifu","Sifu 21 · First Refinement",{src:"prestige",color:"#9fd8ff"});
@@ -679,7 +679,7 @@ A(s,"Swallow the Spell","passive","instead of redirecting a spell",`<p>Absorb it
 
 s=S("sifu-listen","Qi into Spirit: Listening Jin 煉氣化神 · 聽勁","sifu","Sifu 24 · Second Refinement",{src:"prestige",color:"#9fd8ff"});
 A(s,"Blindsight 120 ft","passive","",`<p>You have blindsight out to 120 feet, and you can't be surprised.</p>`);
-A(s,"Listening","passive","up to 3 creatures",`<p>When you hit a creature with an unarmed strike, you listen to it until the end of your next turn. Before a creature you Listen to takes an action, bonus action or reaction, the DM tells you what it intends and whom it is targeting, and you have advantage on Parry rolls against it. Each creature you Listen to also learns the general shape of your next action, and the connection breaks if you don't touch it again before the end of your next turn.</p>`);
+A(s,"Listening","passive","up to 3 creatures",`<p>When you hit a creature with an unarmed strike (DM ruling: or a Wendigo weapon, the trident or the KÖS), you listen to it until the end of your next turn. Before a creature you Listen to takes an action, bonus action or reaction, the DM tells you what it intends and whom it is targeting, and you have advantage on Parry rolls against it. Each creature you Listen to also learns the general shape of your next action, and the connection breaks if you don't touch it again before the end of your next turn.</p>`);
 A(s,"Adhere and Follow 粘連黏隨","free","no movement · no reaction",`<p>When a creature you Listen to moves, you can move with it and stay adjacent, up to your speed.</p>`);
 
 s=S("sifu-ox","Cook Ding's Ox 庖丁解牛","sifu","Sifu 25",{src:"prestige",color:"#9fd8ff"});
@@ -982,7 +982,9 @@ var TSTAT=[["bleed","Bleeding"],["frozen","Frozen Solid"],["broken","Erosion Bro
 var TKIND=[["grunt","Grunt"],["special","Special"],["boss","Boss"]];
 var STANCE={};(C.stances||[]).forEach(function(s){STANCE[s.id]=s;});
 var LIMBS_INF={fist:1,kick:1,knee:1,elbow:1};
-var UNARMED_L={fist:1,elbow:1,knee:1,kick:1};
+var UNARMED_L={fist:1,elbow:1,knee:1,kick:1},
+/* strikes that can carry a Phase and start Listening (DM, Dec 2026): limbs, Wendigo weapons, the trident and the KÖS */
+PHASE_L={fist:1,elbow:1,knee:1,kick:1,claw:1,gore:1,maw:1,trident:1,kos:1};
 var WEN_ADD={dex:6,str:5,con:10};
 
 /* ===================== STATE ===================== */
@@ -1521,15 +1523,17 @@ function coilSpend(n,why){n=Math.min(n,resVal("coil"));S.res.coil=resVal("coil")
 function desecHeld(){return S.targets.filter(function(t){return !t.down&&t.st.desec;})[0]||null;}
 
 /* ---------- Five Phases ---------- */
-function phaseStrike(ph,t,who,parts){var d=compute(),ch=S.sf.chain,last=ch.length?ch[ch.length-1]:"",gen=!!last&&phNext(last)===ph;
+function phaseStrike(ph,t,who,parts,more){var d=compute(),ch=S.sf.chain,last=ch.length?ch[ch.length-1]:"",gen=!!last&&phNext(last)===ph;
  if(who==="disc"&&!gen){parts.push(PH[ph].n+" disciple strike is out of order: chain unchanged");return false;}
  if(gen)ch.push(ph);else{S.sf.chain=[ph];ch=S.sf.chain;S.sf.gcLimbs={};}
  if(who==="self"&&S.combo.last)S.sf.gcLimbs[S.combo.last]=1;
  if(gen){var g=coilAdd(who==="disc"?2:1);parts.push("Generated "+PH[ph].n+(g?" +"+g+" Coil":"")+" · no save");}
  else parts.push(PH[ph].n+(last?" restarts the chain":" starts a chain")+" (they save)");
- if(ph==="water"&&t){t.ded=num(t.ded)+d.mod.wis;parts.push("Deduct Days: "+t.name+" max HP −"+d.mod.wis);
-  if(who==="self"){if(t.noKi){S.res.ki=Math.min(d.kiMax,resVal("ki")+2);parts.push("+2 Ki (it has none)");}else parts.push("drain 2 Ki from it");}}
- if(gen&&t&&num(t.listen)>0&&sfLv()>=24)poLoose(t,parts);
+ /* the Phase lands on the primary target and on anyone else the same strike hit (a KÖS arc) */
+ [t].concat(more||[]).forEach(function(x,i){if(!x)return;
+  if(ph==="water"){x.ded=num(x.ded)+d.mod.wis;parts.push("Deduct Days: "+x.name+" max HP −"+d.mod.wis);
+   if(who==="self"&&i===0){if(x.noKi){S.res.ki=Math.min(d.kiMax,resVal("ki")+2);parts.push("+2 Ki (it has none)");}else parts.push("drain 2 Ki from it");}}
+  if(gen&&num(x.listen)>0&&sfLv()>=24)poLoose(x,parts);});
  if(ch.length>=5&&ch.length%5===0&&!S.sf.gcDone){var c=resVal("coil");if(!S.sf.empty)S.res.coil=Math.min(d.coilMax,c*2);S.sf.gcDone=true;S.sf.gcFa=true;if(sfLv()>=24)S.sf.hourFree=true;
   var single=Object.keys(S.sf.gcLimbs).length<=1;if(single&&sfLv()>=28&&resVal("onekick")<1){S.res.onekick=1;parts.push("single-limb run: One Kick is back");}
   parts.push("GREAT CIRCULATION: Coils "+c+" → "+resVal("coil")+" · Fa Jin again"+(sfLv()>=24?" · Hour of the Long Dusk free":""));}
@@ -1556,11 +1560,14 @@ function sfAfterStrike(d,o,r,n,t,extra){var parts=[];S.sf.act.hit=true;var lv=sf
    if(t&&S.sf.ldRel)yearsDeducted(t,r.faAmt,parts,"Deduct Years");
    S.sf.fa=0;S.sf.ldRel=false;}
   if(r.tldK&&t){yearsDeducted(t,r.tldAmt,parts,"Long Death "+r.tldK+" Ki");S.sf.tld=0;}
-  if(t){t.limbs[r.limb]=1;listenTo(t,parts);}
+  if(t)t.limbs[r.limb]=1;
+  if(S.sf.way.on){S.sf.way.hits=num(S.sf.way.hits)+n;}}
+ /* Phases and Listening: limbs, Wendigo weapons, the trident and the KÖS (DM ruling). Only a phaseless unarmed hit breaks the chain. */
+ if(r.unarmed||o.src.onekick||PHASE_L[r.limb]){
+  if(t)listenTo(t,parts);
   var ph=S.sf.ph;
   if(ph&&lv>=21){for(var i=0;i<n;i++){phaseStrike(ph,t,"self",parts);ph=phNext(ph);}S.sf.ph=ph;}
-  else if(S.sf.chain.length&&lv<30){parts.push("no Phase: chain breaks");S.sf.chain=[];}
-  if(S.sf.way.on){S.sf.way.hits=num(S.sf.way.hits)+n;}}
+  else if((r.unarmed||o.src.onekick)&&S.sf.chain.length&&lv<30){parts.push("no Phase: chain breaks");S.sf.chain=[];}}
  if(parts.length)extra.push(parts.join(" · "));}
 
 /* ---------- turn hooks ---------- */
@@ -2013,12 +2020,15 @@ function kosSwing(d,o){var D=S.dmg,src=o.src,n=Math.max(1,Math.round(num(D.n,1))
   ids.forEach(function(id){var t=tById(id),oo=dmgOpts(d,id),r=strike(d,oo);if(!r.ok)return;
    var cv=Math.floor(r.dice/2),cvp=tPct(r.disp/2);S.kos.cav.push({id:uid("c"),tid:id,amt:cv,pct:cvp,label:"Cavitation · KÖS swing"});
    creatures++;dline("KÖS swing",t,r.each,r.how,"cavitation "+cv+" + "+cvp+"% queued for End turn",r.pct);total+=r.each;});}
+ var hitT=ids.map(tById).filter(function(x){return x&&!x.down;}),sp=[];
+ hitT.forEach(function(x){listenTo(x,sp);});
+ if(S.sf.ph&&sfLv()>=21&&hitT.length){var ph=S.sf.ph;for(var q=0;q<n;q++){phaseStrike(ph,hitT[0],"self",sp,hitT.slice(1));ph=phNext(ph);}S.sf.ph=ph;}
  for(var w=0;w<n;w++)kosWaveAdd("Swing");
  var cb=null;if(D.build&&creatures){cb=comboHits({limb:"kos",tid:ids[0]||"",hits:creatures});}
  ecoUse("atk",2*n);S.sf.act.hit=true;
  if(D.tog.savage)S.flags.savageUsed=true;if(D.tog.kill||S.flags.killReady)S.flags.killReady=false;
  D.tog.crit=false;D.tog.nat20=false;D.tog.krush=false;D.tog.half=false;D.tog.savage=false;D.tog.aqua=false;D.n=1;
- logline("KÖS swing"+(n>1?" ×"+n:"")+": "+total+" across "+(ids.length||1)+" target"+(ids.length===1?"":"s")+" · "+n+" Shockwave"+(n>1?"s":"")+" · "+2*n+" attacks"+(cb?" · combo +"+cb.gain+" ("+creatures+" creature hit"+(creatures===1?"":"s")+")":""));return true;}
+ logline("KÖS swing"+(n>1?" ×"+n:"")+": "+total+" across "+(ids.length||1)+" target"+(ids.length===1?"":"s")+" · "+n+" Shockwave"+(n>1?"s":"")+" · "+2*n+" attacks"+(cb?" · combo +"+cb.gain+" ("+creatures+" creature hit"+(creatures===1?"":"s")+")":"")+(sp.length?" · "+sp.join(" · "):""));return true;}
 
 /* ---------- turn hooks ---------- */
 function kosStartTurn(d,parts){var K=S.kos;
@@ -2579,14 +2589,16 @@ function renderAttack(d){var D=S.dmg,o=dmgOpts(d),src=o.src,ov=o.ov,t=o.t,srcs=d
  else lt.forEach(function(x){h+=chip(esc(x.name)+(num(x.seams)?' <i>crit '+(20-x.seams)+'–20</i>':''),"dtgt",{id:x.id},D.tgt===x.id);});
  h+='</div></div></div>';
  /* step 3: sifu */
- var limb=limbOf(o);
- if((UNARMED_L[limb]||(src&&src.unarmedForce))&&d.sifu>=21){var c=resVal("coil"),faOk=d.sifu>=30||!(S.sf.faUsed&&!S.sf.gcFa),last=S.sf.chain.length?S.sf.chain[S.sf.chain.length-1]:"";
-  h+='<div class="step"><div class="n">3</div><div class="b"><span class="lbl">Sifu on this limb strike</span><div class="row" style="margin-top:5px"><span class="sub" style="margin:0;min-width:70px">Phase</span>'+chip("none","sfph",{id:"none"},!S.sf.ph);
+ var limb=limbOf(o),unL=!!(UNARMED_L[limb]||(src&&src.unarmedForce)),phL=unL||!!PHASE_L[limb],step3=phL&&d.sifu>=21;
+ if(step3){var c=resVal("coil"),faOk=d.sifu>=30||!(S.sf.faUsed&&!S.sf.gcFa),last=S.sf.chain.length?S.sf.chain[S.sf.chain.length-1]:"";
+  h+='<div class="step"><div class="n">3</div><div class="b"><span class="lbl">'+(unL?'Sifu on this limb strike':'Phase on this '+({claw:"Claw",gore:"Gore",maw:"Maw",trident:"trident",kos:"KÖS"}[limb]||limb)+' strike')+'</span><div class="row" style="margin-top:5px"><span class="sub" style="margin:0;min-width:70px">Phase</span>'+chip("none","sfph",{id:"none"},!S.sf.ph);
   PHASES.forEach(function(p){var gen=last&&phNext(last)===p[0];h+='<button class="chip phchip'+(S.sf.ph===p[0]?' on':'')+'" style="--pc:'+p[3]+'"'+A_("sfph",{id:p[0]})+' title="'+esc(p[4])+'">'+(gen?'◆ ':'')+PH_CH[p[0]]+' '+p[1]+'</button>';});
-  h+='</div><div class="row"><span class="sub" style="margin:0;min-width:70px">Fa Jin</span><input class="num w44" type="number" data-b="sf.fa" value="'+num(S.sf.fa)+'" min="0"'+(faOk?'':' disabled')+'><span class="sub" style="margin:0">of '+c+' Coils: limb dice × (Coils + 1)'+(faOk?'':' · <span class="amber">used this turn</span>')+'</span><label class="ck"><input type="checkbox" data-b="sf.ldRel"'+(S.sf.ldRel?' checked':'')+'> Long Death release</label></div>'+
-   '<div class="row"><span class="sub" style="margin:0;min-width:70px">Long Death</span><input class="num w44" type="number" data-b="sf.tld" value="'+num(S.sf.tld)+'" min="0" max="20"><span class="sub" style="margin:0">Ki of Touch of the Long Death (0–20): 2d10 each, no save, deducts its max HP'+(d.sifu>=28&&S.sf.rep.limb?' · Repetition '+S.sf.rep.n+' ('+S.sf.rep.limb+')':'')+'</span></div></div></div>';}
+  h+='</div>';if(unL)h+='<div class="row"><span class="sub" style="margin:0;min-width:70px">Fa Jin</span><input class="num w44" type="number" data-b="sf.fa" value="'+num(S.sf.fa)+'" min="0"'+(faOk?'':' disabled')+'><span class="sub" style="margin:0">of '+c+' Coils: limb dice × (Coils + 1)'+(faOk?'':' · <span class="amber">used this turn</span>')+'</span><label class="ck"><input type="checkbox" data-b="sf.ldRel"'+(S.sf.ldRel?' checked':'')+'> Long Death release</label></div>'+
+   '<div class="row"><span class="sub" style="margin:0;min-width:70px">Long Death</span><input class="num w44" type="number" data-b="sf.tld" value="'+num(S.sf.tld)+'" min="0" max="20"><span class="sub" style="margin:0">Ki of Touch of the Long Death (0–20): 2d10 each, no save, deducts its max HP'+(d.sifu>=28&&S.sf.rep.limb?' · Repetition '+S.sf.rep.n+' ('+S.sf.rep.limb+')':'')+'</span></div>';
+  if(!unL)h+='<div class="row"><span class="sub" style="margin:0">'+(limb==="kos"?'The Phase rides each swing: the chain moves once per swing and every creature in the arc takes it. ':'')+'Landing this hit also starts Listening'+(d.sifu>=24?'':' (Sifu 24)')+'. With no Phase it doesn\'t break your chain.</span></div>';
+  h+='</div></div>';}
  /* step 4: options */
- h+='<div class="step"><div class="n">'+((UNARMED_L[limb]&&d.sifu>=21)?4:3)+'</div><div class="b"><span class="lbl">Options</span><div class="row" style="margin-top:5px">';
+ h+='<div class="step"><div class="n">'+(step3?4:3)+'</div><div class="b"><span class="lbl">Options</span><div class="row" style="margin-top:5px">';
  o.mods.forEach(function(m){if(m[3]!=="tog"||!m[4])return;h+=chip(esc(m[1]),"dtog",{id:m[0]},!!D.tog[m[0]],"",m[5]);});
  h+='</div><div class="row">';var autos=o.mods.filter(function(m){return m[3]==="auto"&&m[4];});
  if(autos.length){h+='<span class="sub" style="margin:0">Applied automatically:</span>';autos.forEach(function(m){h+=chip((S.dmg.off[m[0]]?'':'✓ ')+esc(m[1]),"doff",{id:m[0]},!S.dmg.off[m[0]],"","Tap to switch off · "+m[5]);});}
