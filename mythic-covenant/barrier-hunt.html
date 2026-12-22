@@ -154,14 +154,13 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li><b>Group of 3+:</b> slow (1 sector), but one successful Disable also lulls an adjacent part of the same Bloom Heart. Every Disable is loud, and Hide is at disadvantage.</li>
       </ul></details>
       <details><summary>Linked Supports</summary><ul>
-        <li>Each support takes one action a turn: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll (+1 Charge), <b>Trace</b> the father for 1 Charge (his squad shows on the map where it stands right now, until the round ends), <b>Charge up</b> (+1 Charge), Soothe, or a Signature.</li>
+        <li>Each support takes one action a turn: <b>Scan</b> a 2×2 block (Hit or Miss), <b>Relay</b> +5 to one group's next Arcana or Stealth roll, <b>Trace</b> the father for 1 Charge (his squad shows on the map where it stands right now, until the round ends), <b>Charge up</b> (+1 Charge), or a Signature.</li>
         <li>There is one relay line, so only one Scan goes out per turn between both supports.</li>
-        <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (scramble the father's signal, and he loses his next Swarm).</li>
-        <li><b>Soothe</b> (1 Charge): calm Beatrix down the link.</li>
+        <li>+1 Charge per turn. A Signature costs 3: Line Scan (a whole row or column), Overload (Disable a 3×1 line, loud), or Static Jam (scramble the father's signal, and he loses his next Swarm; it then needs 3 rounds to recharge, shared by both supports).</li>
       </ul></details>
       <details><summary>Noise and the father</summary><ul>
         <li>A successful Disable is silent. Noise comes from a failed Disable, the last part of a generator going down, or Overload. He heads for the newest Noise.</li>
-        <li>After you act, he swarms flies over a block of sectors. If they land on you, roll Stealth to stay unseen. Then he and his scavengers move, and they cover ground fast. The scavengers know these woods: if one sees you, he radios the father. Run into any of them and you stop right there. His scavengers grab anything strange they find: if one of them stops on a Bloom Heart, he rips it up as salvage, and Beatrix's vines lash out.</li>
+        <li>After you act, he swarms flies over a block of sectors. If they land on you, roll Stealth to stay unseen. Then he and his scavengers move, and they cover ground fast. The scavengers know these woods: if one sees you, he radios the father. Run into any of them and you stop right there. His scavengers grab anything strange his flies spot: if one of them reaches a Bloom Heart the swarm noticed, he rips it up as salvage, and Beatrix's vines lash out. If you're next to where the flies linger, you'll see it.</li>
       </ul></details>
       <details><summary>The labs</summary><ul>
         <li>Each lab's main building stands in row A (1A to 10A), and most labs keep field stations (▲) further down their column. The labs are still running: each round something may happen at a main building or a station, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
@@ -282,10 +281,10 @@ function control(){
       <div class="btns" style="margin-top:8px"><button class="t sm" data-tool="scan" aria-pressed="${tool==="scan"}"${P.lineBusy?" disabled":""}>Scan 2×2</button>
       ${ms.sig==="line"?`<button class="t sm" data-tool="lineR" aria-pressed="${tool==="lineR"}">Line Scan row (3)</button><button class="t sm" data-tool="lineC" aria-pressed="${tool==="lineC"}">Line Scan column (3)</button>`:""}
       ${ms.sig==="overload"?`<button class="t sm" data-tool="ovR" aria-pressed="${tool==="ovR"}">Overload row (3)</button><button class="t sm" data-tool="ovC" aria-pressed="${tool==="ovC"}">Overload column (3)</button>`:""}
-      ${ms.sig==="jam"?`<button class="t sm" data-req="jam">Static Jam (3)</button>`:""}
-      <button class="t sm" data-req="trace"${ms.charge<1?" disabled":""}>Trace the father (1)</button><button class="t sm" data-req="rest">Charge up (+1)</button><button class="t sm" data-req="soothe">Soothe (1)</button></div>
+      ${ms.sig==="jam"?`<button class="t sm" data-req="jam"${P.jamAt>P.round?" disabled":""}>Static Jam (3)${P.jamAt>P.round?` · ready round ${P.jamAt}`:""}</button>`:""}
+      <button class="t sm" data-req="trace"${ms.charge<1?" disabled":""}>Trace the father (1)</button><button class="t sm" data-req="rest">Charge up (+1)</button></div>
       <p class="note" style="margin:6px 0">${{scan:"Tap the top-left sector of the 2×2 block to scan.",lineR:"Tap any sector in the row.",lineC:"Tap any sector in the column.",ovR:"Tap the middle of a 3-wide line.",ovC:"Tap the middle of a 3-tall line."}[tool]||"Pick Scan or your Signature, then tap the map."}</p>
-      <h3>Relay +5 (+1 charge)</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
+      <h3>Relay +5</h3><div class="btns">${P.groups.map(o=>`<button class="t sm" data-req="relay" data-to="${esc(o.id)}">${esc(gName(o))}</button>`).join("")}</div>`;
   }else h+=`<p class="tag" style="margin-top:8px">Pick who you're playing.</p>`;
   const mine=sent.slice(-4).reverse().map(id=>{const a=(P.acks||[]).find(x=>x.id===id);return a?`<li class="${a.ok?"ok":"no"}">${a.ok?"✓":"✕"} ${esc(a.msg)}</li>`:`<li class="wait">… Sent. Waiting for the DM's page${P.auto===false?" (the DM is approving moves by hand)":""}.</li>`}).join("");
   if(mine)h+=`<ul class="plain res">${mine}</ul>`;
@@ -342,7 +341,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(r==="ability"&&mg){send({t:"ability",g:mg.id,m:+b.dataset.m});return}
   if(r==="split"&&mg){send({t:"split",g:mg.id,m:+b.dataset.m});return}
   if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
-  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="rest")send({t:"rest",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
+  if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="rest")send({t:"rest",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
 });
 const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],asks:[],auto:true,events:[],fog:[],evz:[],stn:{},masks:true};
 P=EMPTY;render();
