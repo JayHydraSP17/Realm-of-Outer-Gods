@@ -41,7 +41,6 @@ h3{font:600 16px/1.2 Cinzel,Georgia,serif;margin:14px 0 6px}
 .c.smash{background:#3b3434}
 .c.ovg{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(120,200,90,.28) 5px 8px)}
 .c.gate{box-shadow:inset 0 0 0 2px var(--elf)}
-.c.evz{box-shadow:inset 0 0 0 2px rgba(255,214,120,.55)}
 .c.fog{background-image:radial-gradient(circle at 30% 40%,rgba(190,140,255,.35),transparent 60%),radial-gradient(circle at 75% 70%,rgba(190,140,255,.3),transparent 55%)}
 .c.swl{outline:2px solid rgba(224,82,90,.75);outline-offset:-1px;z-index:1}
 .tk{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font-size:10px;font-weight:700;line-height:1;font-style:normal}
@@ -120,7 +119,6 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <span><i class="sw" style="background:repeating-linear-gradient(45deg,#16291f 0 3px,#4a7a3a 3px 5px)"></i>Tangled (2 moves to enter)</span>
         <span><i class="sw" style="background:#1d2a36"></i>Burrow Line (Lab 9)</span>
         <span><i class="sw" style="background:radial-gradient(circle,rgba(190,140,255,.6),#13251b)"></i>Amnesia fog (masks on)</span>
-        <span><i class="sw" style="box-shadow:inset 0 0 0 2px rgba(255,214,120,.8)"></i>Lab event area this round</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px #9fe8d9"></i>10A, Lab 10</span>
         <span><i class="tk g">YL</i>Your groups (• = fly on them)</span>
         <span id="lgF"><i class="tk f">F</i><i class="tk s">S</i><span id="lgFt">Scavenger Master &amp; squad</span></span>
@@ -163,7 +161,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
         <li><b>Flies</b> are a trail: while one is on you, he knows your exact sector every round. Hide or Static Jam shakes them off.</li>
       </ul></details>
       <details><summary>The labs</summary><ul>
-        <li>The labs stand in row A (1A to 10A) and are still running. Each round something may happen in one of them, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
+        <li>The labs are still running. Each round something may happen in one of them, and it lasts that round. Check the top of this page.</li>
         <li><b>Amnesia fog</b> hangs over Labs 5–6, rows A–B, from the memory research. Keep your gas masks on in there.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there with no fly on whoever enters for the best outcome.</p></details>
@@ -215,7 +213,7 @@ function draw(){
     h+=`<div class="h${bd?" bd":""}">${L[y]}</div>`;
     for(let x=1;x<=W;x++){
       const k=K(x,y),c=P.cells[k]||{};let cl="c"+((x+y)%2?" alt":"")+(bd?" bd":"")+(x===9?" b9":"");
-      const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";if((P.fog||[]).includes(k))cl+=" fog";if((P.evz||[]).includes(k))cl+=" evz";
+      const st=parts[k]||c.r;if(st)cl+=" "+st;if(c.ov)cl+=" ovg";if(x===10&&y===0)cl+=" gate";if(last.includes(k))cl+=" swl";if((P.fog||[]).includes(k))cl+=" fog";
       if((P.half||[]).includes(k))cl+=" half";
       if(rc.has(k)||(bur&&x===9&&y!==mg.y))cl+=" reach";
       if(mg&&mg.x===x&&mg.y===y)cl+=" mine";
@@ -340,7 +338,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(r==="merge"&&mg){send({t:"merge",g:mg.id,o:b.dataset.o});return}
   if(ms){const si=me.i;if(r==="jam")send({t:"jam",s:si});else if(r==="soothe")send({t:"soothe",s:si});else if(r==="trace")send({t:"trace",s:si});else if(r==="rest")send({t:"rest",s:si});else if(r==="relay")send({t:"relay",s:si,to:b.dataset.to})}
 });
-const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],asks:[],auto:true,events:[],fog:[],evz:[],masks:true};
+const EMPTY={v:1,round:1,cells:{},parts:[],bands:[],noise:[],groups:[],roster:[],sup:[],father:[],alex:null,swarm:null,unease:null,gate:null,burrow:false,ended:"",log:[],phase:"party",acks:[],gpb:2,sizes:[],asks:[],auto:true,events:[],fog:[],masks:true};
 P=EMPTY;render();
 const pill=document.getElementById("pill"),CFG=window.FIREBASE_CONFIG;
 if(CFG&&CFG.apiKey&&window.firebase){
