@@ -192,7 +192,7 @@ const g=document.getElementById("grid");
 const gName=gr=>gr.m.map(i=>P.roster[i]?P.roster[i].name:"?").join(" + ");
 const gTag=gr=>gr.m.map(i=>(P.roster[i]?P.roster[i].name:"?")[0]).join("").toUpperCase().slice(0,3);
 const mvBase=gr=>gr.m.length===1?3:gr.m.length===2?2:1;
-const mv=gr=>gr.cut?Math.min(gr.cut,mvBase(gr)):mvBase(gr);
+const mv=gr=>{let m=mvBase(gr);if(gr.mud)m=Math.max(1,m-1);return gr.cut?Math.min(gr.cut,m):m};
 function block(x,y,n){const out=[];const x0=Math.min(x,W-n+1),y0=Math.min(y,H-n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push(K(x0+i,y0+j));return out}
 function pathCost(x0,y0,x1,y1){let x=x0,y=y0,c=0;while(x!==x1||y!==y1){x+=Math.sign(x1-x);y+=Math.sign(y1-y);c+=(P.cells[K(x,y)]||{}).ov?2:1}return c}
 const myGroup=()=>me&&me.k==="m"?P.groups.find(gr=>gr.m.includes(me.i)):null;
@@ -267,7 +267,7 @@ function control(){
   const mg=myGroup(),ms=mySup();
   if(mg){
     const left=mv(mg)-mg.steps;
-    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
+    h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"}</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
     h+=`<p class="note" style="margin:6px 0">${tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs a Geology check: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
