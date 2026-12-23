@@ -304,12 +304,12 @@ window.CHAR={
  stats:{str:13,dex:20,con:24,int:32,wis:13,cha:22},
  saves:{str:true,dex:true,con:true,int:true},
  spellStat:"int",speed:30,hitDice:24,itemSlots:4,initAddsPB:true,
- tlStat:"wis",tlBonus:0,   /* Max TL = (CON +7 + WIS +1) × 10 = 80 */
+ tlStat:"int",tlBonus:0,   /* Max TL = (CON +7 + INT +11) × 10 = 180 */
  /* ===== Transformation: The Flourishing Princess (Thread Link) ===== */
- tx:{name:"The Flourishing Princess",activate:80,upkeep:10,channel:0,
+ tx:{name:"The Flourishing Princess",activate:80,upkeep:30,channel:0,
    toggles:[
      {id:"interlock",name:"Interlocking Roots",note:"Linked vines: +1 AC per vine, their Interlocked Bonus, arrows travel through the roots, upgrading a linked vine costs 1 less Sap. Damage to one deals half to the others. 10 TL to engage.",cut:0},
-     {id:"forest",name:"Blooming Forest",note:"On entering, every vine on the field becomes Verdant for free; +1d8 temp HP per vine evolved. Rapid Growth plants one more seed. Elder upgrades cost 2 Sap.",cut:0}
+     {id:"forest",name:"Connection with Sen",note:"On entering, every vine and Heart evolves one stage for free, +1d8 temp HP each (the sheet does this). Rapid Growth plants one more seed, Heart cap +1, vines planted start Verdant and Hearts start Vegetating. Elder upgrades cost 2 Sap; Hearts eat 1 less Sap and grow at half the threshold.",cut:0}
    ]},
  kitPanes:[{id:"transform",n:"Transformation",tx:true,c:"#c2abff",eb:"The Flourishing Princess",bl:"Thread Link console, the transformation ladder, and every ability that keys off being transformed."}],
  /* ===== Economy & resources ===== */
@@ -324,7 +324,7 @@ window.CHAR={
    {id:"baby",name:"My Baby (uses this rest)",max:9,rest:"long",steps:[1],note:"Each use costs 10 more TL than the last; resets on a long rest."}
  ],
  barRes:["sap","vines"],
- riders:[{n:"Hunter's Mark",e:"1d6"},{n:"Envenomed Attack",e:"1d4 poison"},{n:"Flower Garden (per flower)",e:"+2 to hit"},{n:"Autumn wither (per flower)",e:"1d8"}],
+ riders:[{n:"Hunter's Mark",e:"1d6"},{n:"Toxic Tradecraft",e:"1d6 poison"},{n:"Envenomed Attack",e:"1d4 poison"},{n:"Flower Garden (per flower)",e:"+2 to hit"},{n:"Autumn wither (per flower)",e:"1d8"}],
  /* ===== KIT: weapon, class features (level-gated via unlock), vine & reagent abilities ===== */
  kit:[
   {id:"weapon",title:"Sylvan's Oblige",sub:"her shapeshifting weapon, flowers and seasons",items:[
@@ -340,7 +340,7 @@ window.CHAR={
    {n:"Blooming Vine",k:"passive",text:"Lasts 10 minutes or until 0 HP. Takes <b>one action on its own</b> each turn (no command needed) and has one reaction: dodge (ducks into the ground), an opportunity attack, or Overgrown Roots. Up to INT mod vines, at least 10 ft apart. Spending a 1st-level or higher slot instead of a use adds 5 × slot level HP. <b>Lash</b> (any vine): reach 10 ft, 1d8 + INT slashing. When planted, a vine is given a <b>job</b>; its job decides what its action does."},
    {n:"Rapid Growth",k:"bonus",cost:"1 use or a spell slot",dmg:"1d8+INT",text:"Toss a seed to empty space within 15 ft and grow a Blooming Vine with a job. Uses = INT mod per long rest, or spend a 1st+ slot (+5 HP × slot level)."},
    {n:"Live Poison Essence",k:"passive",text:"The Essence awakened her garden: every vine grows with a purpose. It grants the <b>Harvester</b> and <b>Shooter</b> jobs and unlocks the pollen of the level 14 Blooming Vine, plus one additional upgrade that can only be used for the vines. Thorn Launch now belongs to the Shooter job only."},
-   {n:"Sap",k:"passive",text:"Combat resource: starts each combat at <b>0</b> (max 10 + INT) and unspent Sap is lost when combat ends. Earned from Harvester vines, Overharvest and Autumn (+1 per flower withered). As a free action she spends it on Verdant and Elder upgrades and Paragon Degree. Discounts stack, but an upgrade always costs at least 1 Sap."},
+   {n:"Sap",k:"passive",text:"Combat resource: starts each combat at <b>0</b> (max 10 + INT) and unspent Sap is lost when combat ends. Earned from Harvester vines, Overharvest and Autumn (+1 per flower withered). As a free action she spends it on Verdant and Elder upgrades, feeding a Blooming Heart, and Paragon Degree. Discounts stack, but an upgrade always costs at least 1 Sap."},
    {n:"Vine Tiers",k:"free",text:"<b>Sprout:</b> planted with a job, base statblock. <b>Verdant</b> (free action, once per turn): on the field 2 rounds, spend <b>2 Sap</b>: HP +20, damage die +1, AC +3, reach +10 ft. <b>Elder</b> (free action): Verdant and on the field 4 rounds, spend <b>4 Sap</b>: AC +2, damage die +1, HP +30. A vine gains its job's Verdant* or Elder* ability only once that tier is unlocked in her upgrade tree; without it, the vine still gets the stats."},
    {n:"Harvester (job)",k:"passive",text:"<b>Sprout:</b> makes 1 Sap a round and harvests reagents after combat. <b>Verdant*:</b> +1 Sap a round, and its Gather Reagents roll gets +10. <b>Elder*:</b> +1 Sap a round, and vines within 30 ft of it cost 1 less Sap to upgrade. <b>Interlocked:</b> +1 Sap a round."},
    {n:"Shooter (job)",k:"attack",dmg:"1d8+INT piercing",text:"<b>Sprout:</b> Thorn Launch, 1d8 + INT piercing, 60/180. <b>Verdant*:</b> two thorns per action; a hit lowers the creature's ADR by the damage for the next strike (the thorns don't benefit from each other's reduction). <b>Elder*: Bramble Storm:</b> two thorns at every enemy within 30 ft; the ADR reduction lasts until the start of the creature's next turn. <b>Interlocked:</b> +1 thorn per action."},
@@ -349,6 +349,48 @@ window.CHAR={
    {n:"Overharvest",k:"bonus",cost:"1/turn",text:"If a Harvester vine hasn't taken an action or reaction this round, siphon <b>+2 Sap</b> from it. That vine is inactive until the start of her next turn."},
    {n:"Harvest the Field",k:"passive",text:"When combat ends, each surviving Harvester vine rolls the d100 Gather Reagents table and Beatrix collects the reagents."},
    {n:"Overgrown Roots",k:"reaction",text:"When a creature enters a Blooming Vine's reach, the vine can use its reaction: the creature makes a DEX save or is Restrained."}
+  ]},
+  {id:"heart",title:"Blooming Heart",sub:"a generator, not an ally · live tracker on the Heart & Traps tab",items:[
+   {n:"Blooming Heart",k:"bonus",cost:"1 Rapid Growth or a slot",text:"Instead of a Blooming Vine, plant a Heart within 15 ft. If Rapid Growth plants more than one seed, only one can be a Heart. She can have <b>one</b> at a time, and it counts toward her vine limit. It has no job, action or reaction, can't become Verdant or Elder or be interlocked, and has the same AC and fire vulnerability as a vine. <b>HP:</b> INT + PB, and +INT each time it grows."},
+   {n:"Growing",k:"passive",text:"At the start of each of her turns, after her Sap comes in, the Heart eats the Sap its stage needs. All Sap it eats or is fed during a stage counts toward that stage's threshold; when it gets there it grows one stage and the count starts over, at most once per turn.<br><b>Seedling:</b> eats 1, grows at 1. No mana.<br><b>Vegetating:</b> eats 2, grows at 6. Mana: 1st level or 5 TL. <b>Taking Root:</b> Rapid Growth can be used from the Heart's space.<br><b>Budding:</b> 2 spaces, eats 3, grows at 5. Mana: 2nd level or 5 TL. <b>Bud:</b> the first creature she hits on each of her turns grows 1 flower.<br><b>Flowering:</b> 3 spaces, eats 4, grows at 6. Mana: 3rd level or 10 TL. <b>Bloom:</b> she regains INT + Inventor level HP at the start of her turn.<br><b>Ripening:</b> fully grown, eats 5. Mana: 3rd level or 15 TL. <b>Bloom Harvest:</b> she can pick its fruit."},
+   {n:"Feeding",k:"free",cost:"1/turn",text:"Put any amount of Sap into the Heart. Reagents count too, and can pay for what it eats: Common = 1 Sap, Uncommon = 2, Rare or better = 3."},
+   {n:"Starvation",k:"passive",text:"If she can't pay what it eats, the Heart eats nothing, gives no mana and wilts back one stage. If it starves two turns in a row, or starves as a Seedling, it withers and counts as destroyed. <b>Nothing Wasted:</b> when a Heart is destroyed or withers, she regains 2 Sap per stage it had reached."},
+   {n:"Spreading and Disabling",k:"passive",text:"The Heart starts in one 5 ft space and spreads into an adjacent space of her choice at Budding and another at Flowering. All its spaces share one HP pool.<br>A creature next to one of its spaces can use its action to make an Arcana check against her spell save DC. On a success, that space sleeps until the end of Beatrix's next turn. Each sleeping space lowers the Heart's mana by 5 TL or one slot level and bears no fruit. If every space is asleep, the Heart gives nothing and can't grow."},
+   {n:"Bloom Mana",k:"free",cost:"each turn the Heart eats",text:"She picks one use for mana of the level shown for its stage:<br><b>Refill:</b> regain one expended spell slot of that level or lower.<br><b>Bloom Arrow:</b> use a toxin this turn without spending a slot, as if she spent one of that level.<br><b>Power the Traps:</b> reset one sprung trap piece within 30 ft of the Heart, or fill an empty Flask with a toxin of that level or lower.<br><b>TL:</b> regain the TL shown. At full TL this does nothing, so it never causes Overflow."},
+   {n:"Bloom Harvest",k:"bonus",cost:"free on transformation",text:"Pick a Ripening Heart, at 5 Unease or lower. It bears one fruit per awake space, up to 3. She keeps each fruit or gives it to an ally within 30 ft. A fruit can be eaten right away for free, or carried in an item slot and eaten later as a bonus action; it withers when combat ends. Whoever eats it picks one: <b>20 TL</b> (never past their maximum), <b>4d8 + Beatrix's INT HP</b>, or <b>one spell slot of 3rd level or lower</b>. Her Unease then drops to 0 and the Heart goes back to Vegetating. This doesn't count as destroying it."},
+   {n:"Unease",k:"passive",text:"A Blooming Heart is a reflection of Beatrix's heart. Once per source per round: Heart disabled <b>+1</b>, starves <b>+1</b>, successfully hit <b>+2</b>, destroyed <b>+3</b>. When a Heart is destroyed, she takes 2% of her max HP per stage + 1% per Unease as <b>Mortal damage</b> (can't be reduced). The destroying blow gives only the +3, added before the damage is worked out. Unease caps at 10 and clears when combat ends.<br><b>Soothed</b>, once per source per round: Morale tier increase <b>−2</b>, Rally Action <b>−2</b>."},
+   {n:"Failsafe",k:"passive",text:"When a Heart is destroyed, Beatrix takes its damage first, then her vines lash out by reflex. Roll a d6, no action needed.<br><b>1 Revitalize:</b> the Heart regrows in the same space as a Seedling.<br><b>2 Overgrown:</b> until the start of her next turn, the first hit on each of her vines deals half damage.<br><b>3 Deepen Roots:</b> her save DCs go up by PB until the end of her next turn.<br><b>4 Seedfall:</b> two Sprouts grow within 15 ft of where the Heart stood, with jobs she picks. They count toward her vine limit but cost no Rapid Growth.<br><b>5 Thorn Snare:</b> the nearest enemy makes a DEX save or its speed is 0 and it can't act until the end of its next turn.<br><b>6 Bloom Ward:</b> 2 more Unease (still capped at 10)."},
+   {n:"Reinforce",k:"passive",cost:"1/combat",text:"When a Blooming Vine is destroyed while she has 3 or more Unease, it regrows as a full-HP Sprout at the start of her next turn."},
+   {n:"Frayed Control",k:"passive",text:"Unease lowers her spell save DC but raises the damage and defense of her traps and vines. For every Unease: <b>−1</b> to her save DCs, <b>+1</b> damage to each vine hit, <b>+2</b> damage to her traps, <b>+1 AC</b> to her vines and traps. Bow, blades and potions don't get this bonus, but a potion or poison loaded in a trap counts as a trap."}
+  ]},
+  {id:"traps",title:"Deadly Traps",sub:"contraptions of vines, traps and potions · live tracker on the Heart & Traps tab",items:[
+   {n:"Deadly Traps",k:"attack",cost:"replaces an attack",text:"Beatrix links traps, vines and potions together with roots, so springing one sets off the rest. <b>Trap Seeds:</b> during a rest she compresses her designs into seeds, up to PB per rest. In the ground, a seed unfolds into a finished piece in seconds. She can have <b>3</b> pieces out at once; vines don't count.<br><b>Setting up:</b> depending on the DM, she can plant, link and hide her pieces around the map in the preparation phase. If she just walked in or was ambushed, she can spend her attacks before combat to throw one seed within 30 ft or fire it on an arrow within 80 ft. It unfolds at once, in plain sight."},
+   {n:"Trap Pieces",k:"passive",dmg:"3d8 / 2d8",text:"<b>Thornjaw:</b> two spiked walls up to 15 ft apart slam shut on a creature passing between them. DEX save: 3d8 piercing and Restrained, or half damage on a success.<br><b>Bear Trap:</b> 2d8 piercing, and a DEX save or Restrained.<br><b>Tripvine:</b> a 15 ft line. DEX save or Prone.<br><b>Spring Pod:</b> STR save or thrown 15 ft in a direction she chose.<br><b>Flask:</b> bursts with one prepared creation within 10 ft or on its normal area. It can hold a toxin instead, for a spell slot or Bloom Mana; a creature hit by one makes a CON save or is Poisoned and suffers it."},
+   {n:"Chain Reaction",k:"passive",cost:"1/round",text:"Each piece, vine and Heart must be within 30 ft of the next. An enemy sets off the chain by springing a piece, or Beatrix does by hitting one with an arrow. Allies don't set it off. Every piece in line goes off, even if the creature saves, and a linked vine takes its action for free, once per round. Each piece aims at the creature that sprang it, or the nearest enemy if that one is out of reach."},
+   {n:"Reset the Traps",k:"bonus",text:"She resets every sprung piece except empty Flasks."},
+   {n:"Breaking the Chain",k:"passive",text:"A creature can spot a piece with Perception or Investigation against her spell save DC, then cut it as an action (it has to make sense). Nothing past the cut goes off. A frozen or burning vine can't pass the signal on."}
+  ]},
+  {id:"toxins",title:"Toxins: Green Reaper",sub:"Toxic Tradecraft · one per slot spent · INT save DC",items:[
+   {n:"Attenuate",k:"passive",cost:"1st-level slot",text:"Disadvantage on STR and DEX saves."},
+   {n:"Befuddled",k:"passive",cost:"1st-level slot",text:"Can't speak, read or write, and has disadvantage on Concentration saves."},
+   {n:"Uncoordinated",k:"passive",cost:"1st-level slot",text:"No reactions, Disengage or Dodge."},
+   {n:"Debilitate",k:"passive",cost:"2nd-level slot",text:"No healing for 1 minute."},
+   {n:"Potent",k:"passive",cost:"2nd-level slot",text:"Loses Poison resistance for 1 minute."},
+   {n:"Suffer",k:"passive",cost:"2nd-level slot",text:"+1d6 to the first Poison damage it takes each turn, for 1 minute."},
+   {n:"Lingering",k:"passive",cost:"3rd-level slot",text:"Poisoned for 10 minutes. CON save at the end of each of its turns; three successes end it."},
+   {n:"Supernatural",k:"passive",cost:"3rd-level slot",text:"Loses immunity to Poisoned and is Poisoned for 1 minute. CON save at the end of each of its turns to end it."},
+   {n:"Flesh Eating",k:"passive",cost:"4th-level slot",text:"2d6 Acid at the start of each of its turns."},
+   {n:"Insensate",k:"passive",cost:"4th-level slot",text:"Blinded and Deafened."},
+   {n:"Paraplegia",k:"passive",cost:"4th-level slot",text:"Speed 0 and disadvantage on DEX saves."}
+  ]},
+  {id:"sylvantox",title:"Toxins: Sylvan",sub:"homebrew · used the same way",items:[
+   {n:"Creeper",k:"passive",cost:"1st-level slot",text:"STR save, or roots drag the target up to 15 ft toward a vine, a Heart or a trap piece."},
+   {n:"Sapdrinker",k:"passive",cost:"1st-level slot",text:"Beatrix gains 2 Sap."},
+   {n:"Briar Signal",k:"passive",cost:"2nd-level slot",text:"The arrow marks the target: all vine attack rolls against it get +2 until the end of Beatrix's next turn."},
+   {n:"Spore Burst",k:"passive",cost:"2nd-level slot",text:"Creatures she chooses within 10 ft of the target make a CON save or are Poisoned until the end of her next turn."},
+   {n:"Overbloom",k:"passive",cost:"3rd-level slot",text:"The target grows flowers up to its maximum."},
+   {n:"Heartwood",k:"passive",cost:"3rd-level slot",text:"A Verdant vine with a job she picks bursts out beside the target and acts at once. It costs no Rapid Growth but counts toward her vine limit."},
+   {n:"Mana Overload",k:"passive",cost:"4th-level slot",text:"The target's mana turns unstable until the end of Beatrix's next turn. The first time it casts a spell or spends TL in that time, it takes 4d8 Force and makes a CON save or the spell or ability fails, with the cost still spent. If it does neither, it takes 2d8 Force when the toxin ends."}
   ]},
   /* ---- INVENTOR (Plantsmith) class features, level-gated ---- */
   {id:"inv",title:"Inventor — Plantsmith",sub:"check a feature once she has the level",items:[
@@ -381,7 +423,7 @@ window.CHAR={
    {n:"Deft Explorer",k:"passive",req:"Rgr 2",unlock:true,text:"Expertise in one skill; learn two languages; exploration edges."},
    {n:"Fighting Style",k:"passive",req:"Rgr 2",unlock:true,text:"Adopt a Fighting Style feat (e.g. Archery, Druidic Warrior)."},
    {n:"Envenomed Attack",k:"bonus",req:"Rgr 3",unlock:true,dmg:"1d4 poison",cost:"WIS/long rest",text:"Apply a poison dose to a weapon or 20 ammo (1 min). Attacks deal +1d4 Poison. At Rgr 11 → 2d4 and recharges on a short rest."},
-   {n:"Toxic Tradecraft",k:"passive",req:"Rgr 3",unlock:true,text:"Gain &amp; double PB with a Poisoner's Kit. Once/turn when you deal Poison damage with a weapon attack, expend a slot: +1d6 Poison, target Poisoned, and add a Toxin Effect from the slot-level lists."},
+   {n:"Toxic Tradecraft",k:"passive",req:"Rgr 3",unlock:true,text:"Gain &amp; double PB with a Poisoner's Kit. Once/turn when you deal Poison damage with a weapon attack, expend a slot: +1d6 Poison, the target is Poisoned until the end of her next turn, and she adds one toxin of that slot's level or lower. Every toxin uses her <b>INT</b> spell save DC. The full list is under <b>Toxins</b>."},
    {n:"Green Reaper Spells",k:"passive",req:"Rgr 3",unlock:true,text:"Always prepared by level: 3 detect poison and disease; 5 hold person; 9 bestow curse; 13 greater invisibility; 17 cloudkill."},
    {n:"Extra Attack",k:"passive",req:"Rgr 5",unlock:true,text:"Adds one attack to the Attack action. <b>Gestalt:</b> stacks with the other class's Extra Attack (count on the Character tab)."},
    {n:"Poison Control",k:"passive",req:"Rgr 7",unlock:true,text:"Resistance to Poison damage; advantage vs the Poisoned condition. Cast <i>protection from poison</i> free, WIS mod/long rest."},
@@ -396,11 +438,12 @@ window.CHAR={
    {n:"Foe Slayer",k:"passive",req:"Rgr 20",unlock:true,text:"Once/turn, add WIS mod to an attack or damage roll against your marked target."}
   ]},
   /* ---- Transformation-only abilities (live in the Transformation tab) ---- */
-  {id:"princess",title:"The Flourishing Princess",sub:"while transformed · 80 TL, 10 TL a turn",pane:"transform",items:[
-   {n:"Blooming Forest",k:"passive",text:"On entering the transformation, every Blooming Vine on the field becomes <b>Verdant</b> for free, and she gains <b>+1d8 temp HP</b> per vine evolved this way. Rapid Growth plants one more seed. While transformed, Elder upgrades cost <b>2 Sap</b> instead of 4."},
-   {n:"One with Nature",k:"passive",text:"Vulnerable to fire damage; immune to Blinded. She can use the vines as her sight."},
+  {id:"princess",title:"The Flourishing Princess",sub:"while transformed · 80 TL to raise, 30 TL a round",pane:"transform",items:[
+   {n:"Connection with Sen",k:"passive",text:"Sen is the world tree in Senistria, home of the elves. When she transforms, all of her vines and roots feel the connection to Sen.<br>On entering the transformation, every Blooming Vine and Heart <b>evolves one stage</b> for free, and she gains <b>+1d8 temp HP</b> for each. Rapid Growth plants one more seed, and her Heart cap goes up by 1. A vine planted now starts <b>Verdant</b>, and a Heart starts at <b>Vegetating</b>. Elder upgrades cost <b>2 Sap</b>. Hearts eat <b>1 less Sap</b> (minimum 1) and grow at half the usual threshold, rounded up."},
+   {n:"One with Nature",k:"passive",text:"Vulnerable to fire damage; immune to Blinded. She can use her vines and Hearts as her sight. <b>Unease extends to vines as well as Hearts</b>, and she takes the Mortal damage when a vine is destroyed too: a Sprout counts as stage 1, Verdant as 2, Elder as 3. Once she goes a full round without taking Mortal damage, the Mortal damage from this combat can be healed. Frayed Control's bonuses extend to Sylvan's Oblige."},
+   {n:"Sen's Calling",k:"passive",text:"The powers of Sen reactivate latent parts of Beatrix's genetics and <i>longing</i>. Her fear and desperation make it harder to let go of her form, and Sen answers these feelings.<br><b>Unease 3+:</b> the Heart's yield goes up by 5 TL, and the damage dice of her vines and Sylvan's Oblige go up a size (d8 → d10 → d12 → d20 max).<br><b>Unease 6+:</b> the yield goes up another 5 TL, and her vines take half damage.<br><b>Unease 9+:</b> her vines and Hearts can't be destroyed; if one would drop below 1 HP it regains full HP instead.<br><b>Unease 10:</b> a mana barrier swirls around her. She can't be hit or damaged, move or act, and her Unease only rises for roleplay reasons. It ends only once all active vines are destroyed, and the party has to Soothe her to 8 Unease or lower before they can be. After three rounds, Sen speaks to her and she leaves with it.<br>While the barrier is up, Mortal damage from destroyed plants is stored. When it ends, the transformation ends without a Collapse, her Unease resets to 0, and she takes all the stored Mortal damage at once plus 10% of her max HP. As long as she has leftover TL, this can't reduce her max HP below 1."},
    {n:"Interlocking Roots",k:"bonus",cost:"10 TL",pay:{tl:10},text:"Attach vines' roots to one another. Attached vines gain <b>+1 AC per vine</b>, the <b>Interlocked Bonus</b> on each job, and upgrading a linked vine costs <b>1 less Sap</b>; her arrows can travel through the roots. Several vines can be attached at once, but when one takes damage, the others each take half of it."},
-   {n:"My Baby",k:"reaction",cost:"10+ TL",pay:{tl:10},text:"When a vine is about to die, sacrifice TL to keep it alive at half HP. The first use costs 10 TL and each use after costs 10 more. Resets after a long rest."}
+   {n:"My Baby",k:"reaction",cost:"10+ TL",pay:{tl:10},text:"When a vine or a Heart is about to die, sacrifice TL to keep it alive at half HP. The first use costs 10 TL and each use after costs 10 more. Resets after a long rest. A saved Heart isn't destroyed, and Unease doesn't apply."}
   ]}
  ],
  /* ===== Blooming Vine as a companion statblock ===== */
@@ -593,6 +636,10 @@ function K(api){var S=api.S();if(!S.kit||typeof S.kit!=='object')S.kit={};var k=
  if(k.alchCat==null)k.alchCat='all';
  if(k.alchRar==null)k.alchRar='all';
  if(k.lastRoll==null)k.lastRoll=null;
+ if(!Array.isArray(k.hearts))k.hearts=[];
+ if(!Array.isArray(k.traps))k.traps=[];
+ if(k.unease==null)k.unease=0;
+ if(k.seeds==null)k.seeds=api.compute().pb;
  /* v2 vines (Sap rework): old vines kept their stored reagents; move them into the bag once */
  k.vines.forEach(function(v){if(!v.tier){v.tier=v.state==='verdant'?'verdant':'sprout';delete v.state;}
   if(v.reagents){for(var rk in v.reagents)k.inv[rk]=(k.inv[rk]||0)+v.reagents[rk];delete v.reagents;}
@@ -609,14 +656,14 @@ function tierOpen(j,t){var r=trR((JOBS[j]||{}).node||''),base=JOBS[j]&&JOBS[j].b
 function txOn(api){var S=api.S();return !!(S.tx&&S.tx.on);}
 function interOn(api,v){return v.interlock&&txOn(api);}
 function interCount(api,k){return k.vines.filter(function(x){return interOn(api,x);}).length;}
-function vineAC(api,v,k){return 10+intMod(api)+(v.tier!=='sprout'?3:0)+(v.tier==='elder'?2:0)+(interOn(api,v)?interCount(api,k):0);}
+function vineAC(api,v,k){return 10+intMod(api)+(v.tier!=='sprout'?3:0)+(v.tier==='elder'?2:0)+(interOn(api,v)?interCount(api,k):0)+unease(k);}
 function vineSap(api,v){if(!v.active||v.job!=='harvester')return 0;var n=1;if(v.tier!=='sprout'&&tierOpen('harvester','verdant'))n++;if(v.tier==='elder'&&tierOpen('harvester','elder'))n++;if(interOn(api,v))n++;return n;}
 function upCost(api,v,to){var c=to==='verdant'?2:(txOn(api)?2:4);if(interOn(api,v))c--;if(v.nearElder)c--;return Math.max(1,c);}
 function newVine(api,job){var im=intMod(api),base=5+im+invLevel(api)+10*trR('Hardy Seeds');return {id:api.uid('v'),name:'Vine '+(K(api).vines.length+1),job:job||'harvester',tier:'sprout',hp:base,hpmax:base,rounds:0,active:true,interlock:false,nearElder:false,lastlog:''};}
 
 /* ---- VINES pane ---- */
 function renderVines(api){var host=document.getElementById('body-vines');if(!host)return;var k=K(api),im=intMod(api),sp=sap(api),sm=sapMax(api);
- var act=k.vines.filter(function(v){return v.active;}).length,inc=k.vines.reduce(function(a,v){return a+vineSap(api,v);},0);
+ var act=k.vines.filter(function(v){return v.active;}).length+k.hearts.length,inc=k.vines.reduce(function(a,v){return a+vineSap(api,v);},0);
  var h='<section id="vinetools"><h2>Blooming Vines <span class="sub2">Sap · jobs · tiers</span></h2><div class="card">';
  h+='<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Sap</span><button class="btn sm" data-a="bxsap" data-n="-1">−</button><span class="cz" style="font-size:28px;color:#8fd16c;min-width:44px;text-align:center">'+sp+'</span><span class="sl">/ '+sm+'</span><button class="btn sm" data-a="bxsap" data-n="1">+</button>'+
   '<span class="chip on">+'+inc+' Sap next round</span><span class="chip">Round '+k.round+'</span><span class="chip'+(act>im?' bad':' on')+'">'+act+' / '+im+' active</span>'+(txOn(api)?'<span class="chip ok">Flourishing: Elder costs 2</span>':'')+'</div>';
@@ -631,9 +678,9 @@ function renderVines(api){var host=document.getElementById('body-vines');if(!hos
   var cv=upCost(api,v,'verdant'),ce=upCost(api,v,'elder');
   h+='<section id="vine-'+v.id+'"><div class="card'+(v.active?'':' bxdim')+(v.tier!=='sprout'?' bxverdant':'')+'">'+
    '<h3><input type="text" class="bxname" data-b="kit.vines.'+idx+'.name" value="'+esc(v.name)+'" style="font-family:Cinzel;font-size:16px;color:#fff;background:transparent;border:none;border-bottom:1px solid var(--line2);min-width:110px">'+
-   '<span class="chip on">'+esc((JOBS[v.job]||{n:'No job'}).n)+'</span><span class="chip'+(v.tier==='sprout'?'':' ok')+'">'+TIERN[v.tier]+'</span><span class="tag gold">AC '+ac+'</span><span class="tag">reach '+(v.tier==='sprout'?10:20)+' ft</span>'+(vineSap(api,v)?'<span class="tag veil">+'+vineSap(api,v)+' Sap/rd</span>':'')+
+   '<span class="chip on">'+esc((JOBS[v.job]||{n:'No job'}).n)+'</span><span class="chip'+(v.tier==='sprout'?'':' ok')+'">'+TIERN[v.tier]+'</span><span class="tag gold">AC '+ac+'</span><span class="tag">reach '+(v.tier==='sprout'?10:20)+' ft</span>'+(unease(k)?'<span class="tag">+'+unease(k)+' dmg</span>':'')+(vineSap(api,v)?'<span class="tag veil">+'+vineSap(api,v)+' Sap/rd</span>':'')+
    '<span style="margin-left:auto" class="row"><button class="star'+(v.interlock?' on':'')+'" data-a="bxinter" data-id="'+v.id+'" title="Interlocking Roots (only counts while transformed)">⚭</button><button class="btn sm'+(v.active?' pri':'')+'" data-a="bxactive" data-id="'+v.id+'">'+(v.active?'active':'inactive')+'</button><button class="btn sm dgr" data-a="bxvdel" data-id="'+v.id+'">×</button></span></h3>'+
-   '<div class="row"><span class="lbl" style="margin:0">HP</span><button class="btn sm" data-a="bxhp" data-id="'+v.id+'" data-n="-5">−</button><input class="num w44" type="number" data-a="bxhpset" data-id="'+v.id+'" value="'+v.hp+'"><span class="sl">/</span><input class="num w44" type="number" data-a="bxhpmax" data-id="'+v.id+'" value="'+v.hpmax+'"><button class="btn sm" data-a="bxhp" data-id="'+v.id+'" data-n="5">+</button>'+
+   '<div class="row"><span class="lbl" style="margin:0">HP</span><button class="btn sm" data-a="bxhp" data-id="'+v.id+'" data-n="-5">−</button><input class="num w44" type="number" data-a="bxhpset" data-id="'+v.id+'" value="'+v.hp+'"><span class="sl">/</span><input class="num w44" type="number" data-a="bxhpmax" data-id="'+v.id+'" value="'+v.hpmax+'"><button class="btn sm" data-a="bxhp" data-id="'+v.id+'" data-n="5">+</button><input class="num w44" type="number" id="bxd-'+v.id+'" aria-label="Damage to this vine"><button class="btn sm" data-a="bxvhit" data-id="'+v.id+'" title="One hit. While transformed this applies Unease and Sen\'s Calling">hit</button><button class="btn sm dgr" data-a="bxvkill" data-id="'+v.id+'" title="Destroyed by an enemy: Reinforce, and Unease and Mortal damage while transformed">destroyed</button>'+
    '<span class="lbl" style="margin:0 0 0 12px">Field rounds</span><button class="btn sm" data-a="bxrd" data-id="'+v.id+'" data-n="-1">−</button><span class="cur">'+v.rounds+'</span><button class="btn sm" data-a="bxrd" data-id="'+v.id+'" data-n="1">+</button>'+
    '<label class="sub" style="margin:0 0 0 12px"><input type="checkbox" data-b="kit.vines.'+idx+'.nearElder"'+(v.nearElder?' checked':'')+'> within 30 ft of an Elder Harvester</label></div>'+
    '<div class="meter"><i style="width:'+pct+'%;background:linear-gradient(90deg,#2f7a3a,#8fd16c)"></i></div>'+
@@ -706,8 +753,152 @@ function drawAlchList(api){var host=document.getElementById('bxAlchList');if(!ho
 /* ---- action handlers ---- */
 function vineById(k,id){return k.vines.filter(function(v){return v.id===id;})[0];}
 function rollField(biome,bonus){var roll=Math.min(100,Math.ceil(Math.random()*100)+(bonus||0));var row=ROLLTABLE[biome].find(function(r){return roll>=r[0]&&roll<=r[1];});var items=[];(row?row[2]:[]).forEach(function(it){items.push({cat:it[0],rar:it[1],qty:rollDie(it[2])});});return {roll:roll,items:items};}
-function syncVineCount(api){var k=K(api),S=api.S();if(S.res&&typeof S.res.vines!=='undefined'){S.res.vines=k.vines.filter(function(v){return v.active;}).length;}}
+function syncVineCount(api){var k=K(api),S=api.S();if(S.res&&typeof S.res.vines!=='undefined'){S.res.vines=k.vines.filter(function(v){return v.active;}).length+k.hearts.length;}}
 
+
+/* ---- BLOOMING HEART · UNEASE · DEADLY TRAPS (rules: The Harvesting Princess doc) ---- */
+var STAGES=['Seedling','Vegetating','Budding','Flowering','Ripening'],EATS=[1,2,3,4,5],GROWS=[1,6,5,6,0],MLV=[0,1,2,3,3],MTL=[0,5,5,10,15],SPACES=[1,1,2,3,3];
+var STAGEFX=['No mana yet.','Taking Root: she can use Rapid Growth from the Heart\'s space.','Bud: the first creature she hits on each of her turns grows 1 flower.','Bloom: she regains HP equal to INT + Inventor level at the start of her turn.','Bloom Harvest: she can pick its fruit.'];
+var REAGV={C:1,U:2,R:3,VR:3,L:3};
+var FAILSAFE=['','Revitalize: the Heart regrows in the same space as a Seedling.','Overgrown: until the start of her next turn, the first hit on each vine deals half damage.','Deepen Roots: her save DCs go up by PB until the end of her next turn.','Seedfall: two free Sprouts within 15 ft of where the Heart stood. Plant them with the job buttons; no Rapid Growth spent.','Thorn Snare: the nearest enemy makes a DEX save or has speed 0 and can\'t act until the end of its next turn.','Bloom Ward: +2 Unease.'];
+var TRAPS={thornjaw:{n:'Thornjaw',d:3,t:'Two spiked walls up to 15 ft apart slam shut on a creature passing between them. DEX save: 3d8 piercing and Restrained, half damage on a success.'},bear:{n:'Bear Trap',d:2,t:'2d8 piercing, and a DEX save or Restrained.'},trip:{n:'Tripvine',d:0,t:'A 15 ft line. DEX save or Prone.'},spring:{n:'Spring Pod',d:0,t:'STR save or thrown 15 ft in a direction she chose.'},flask:{n:'Flask',d:0,t:'Bursts with one prepared creation (within 10 ft or its normal area) or a toxin. A creature hit by a toxin makes a CON save or is Poisoned and suffers it.'}};
+var TOXINS=[[1,'Attenuate'],[1,'Befuddled'],[1,'Uncoordinated'],[1,'Creeper'],[1,'Sapdrinker'],[2,'Debilitate'],[2,'Potent'],[2,'Suffer'],[2,'Briar Signal'],[2,'Spore Burst'],[3,'Lingering'],[3,'Supernatural'],[3,'Overbloom'],[3,'Heartwood'],[4,'Flesh Eating'],[4,'Insensate'],[4,'Paraplegia'],[4,'Mana Overload']];
+function unease(k){return clampn(k.unease||0,0,10);}
+function barrierUp(k){return !!k.barrier;}
+function spendBonus(api,what){var b=api.S().eco&&api.S().eco.bon;if(b&&b.left<1&&!window.confirm('No bonus action left this turn. '+what+' anyway?'))return false;if(b)b.left=Math.max(0,b.left-1);return true;}
+function checkBarrier(api){var k=K(api);if(!k.barrier&&txOn(api)&&unease(k)>=10){k.barrier={start:k.round,stored:0};api.log('Unease 10: a mana barrier swirls around Beatrix. She can\'t be hit, move or act.');}}
+/* src = once per source per round; no src = a manual change. Behind the barrier only roleplay (manual) raises it. */
+function addUnease(api,n,src,why){var k=K(api);if(!k.uSrc)k.uSrc={};
+ if(src){if(k.uSrc[src])return false;if(n>0&&barrierUp(k))return false;k.uSrc[src]=1;}
+ var was=unease(k);k.unease=clampn(was+n,0,10);if(k.unease!==was)api.log('Unease '+was+' → '+k.unease+(why?' · '+why:''));checkBarrier(api);return true;}
+function mortal(api,n,why){var S=api.S(),k=K(api);n=Math.floor(n);if(n<=0)return;S.hp.scar=api.num(S.hp.scar)+n;S.hp.cur=Math.max(0,api.num(S.hp.cur)-n);k.mortal=(k.mortal||0)+n;k.mortalRound=k.round;api.log('Mortal damage '+n+' · '+why);}
+/* 2% of max HP per stage + 1% per Unease; stored while the barrier is up */
+function plantLost(api,stage,why){var k=K(api),n=Math.floor(api.compute().hpMax*(2*stage+unease(k))/100);
+ if(barrierUp(k)){k.barrier.stored+=n;k.barrier.lost=(k.barrier.lost||0)+1;api.log(why+': '+n+' Mortal damage stored behind the barrier');}else mortal(api,n,why);}
+function heartCap(api){return txOn(api)?2:1;}
+function heartEats(api,h){return txOn(api)?Math.max(1,EATS[h.stage]-1):EATS[h.stage];}
+function heartGrows(api,h){return txOn(api)?Math.ceil(GROWS[h.stage]/2):GROWS[h.stage];}
+function heartById(k,id){return k.hearts.filter(function(h){return h.id===id;})[0];}
+function asleep(k,h){var n=0;for(var i=0;i<SPACES[h.stage];i++)if((h.sleep[i]||0)>=k.round&&h.sleep[i])n++;return n;}
+function awake(k,h){return SPACES[h.stage]-asleep(k,h);}
+function setStage(api,h,to){var im=intMod(api),df=(to-h.stage)*im;h.stage=to;h.prog=0;h.hpmax+=df;h.hp=df>0?h.hp+df:Math.min(h.hp,h.hpmax);}
+function newHeart(api,stage){var im=intMod(api),b=im+api.compute().pb+stage*im;return {id:api.uid('h'),stage:stage,prog:0,hp:b,hpmax:b,sleep:[0,0,0],due:0,paid:0,starved:0,grew:-1,mana:null};}
+function tryGrow(api,h){var k=K(api),t=heartGrows(api,h);if(h.stage>=4||h.grew===k.round||!awake(k,h)||h.prog<t)return;setStage(api,h,h.stage+1);h.grew=k.round;api.log('The Heart grows: '+STAGES[h.stage]);}
+function eat(api,h,extra){var k=K(api);h.mana=null;if(h.stage>0){var z=asleep(k,h);if(z<SPACES[h.stage]){var bon=txOn(api)?(unease(k)>=6?10:unease(k)>=3?5:0):0;h.mana={lv:Math.max(0,MLV[h.stage]-z),tl:Math.max(0,MTL[h.stage]+bon-5*z)};}}
+ h.prog+=heartEats(api,h)+(extra||0);h.due=0;h.paid=0;h.starved=0;tryGrow(api,h);}
+function tryPay(api,h){if(!h.due)return;var need=Math.max(0,h.due-h.paid);if(sap(api)<need)return;var over=Math.max(0,h.paid-h.due);setSap(api,sap(api)-need);eat(api,h,over);api.log('The Heart eats'+(need?' '+need+' Sap':' the reagents'));}
+function starve(api,h){var k=K(api);h.due=0;h.prog+=h.paid;h.paid=0;h.mana=null;h.starved++;addUnease(api,1,'starve','the Heart starves');
+ if(h.stage===0||h.starved>=2){api.log('The Heart withers');destroyHeart(api,h);return;}
+ setStage(api,h,h.stage-1);api.log('The Heart starves and wilts back to '+STAGES[h.stage]);}
+function destroyHeart(api,h){var k=K(api),st=h.stage+1;k.hearts=k.hearts.filter(function(x){return x!==h;});addUnease(api,3,'destroy','the Heart is destroyed');plantLost(api,st,'Heart destroyed at '+STAGES[h.stage]);setSap(api,sap(api)+2*st);
+ var r=Math.ceil(Math.random()*6);k.failsafe={r:r,round:k.round};api.log('Nothing Wasted: +'+2*st+' Sap · Failsafe d6 = '+r+' · '+FAILSAFE[r]);
+ if(r===1)k.hearts.push(newHeart(api,0));if(r===3)k.deep=k.round+1;if(r===6)addUnease(api,2,'','Bloom Ward');syncVineCount(api);}
+function destroyVine(api,v){var k=K(api),re=!k.reinforced&&unease(k)>=3;
+ if(txOn(api)){addUnease(api,3,'destroy',v.name+' is destroyed');plantLost(api,v.tier==='elder'?3:v.tier==='verdant'?2:1,v.name+' destroyed');}
+ if(re){k.reinforced=true;v.regrow=true;v.active=false;v.hp=0;v.lastlog='Reinforce: regrows as a full-HP Sprout at the start of her next turn.';api.log(v.name+' destroyed · Reinforce');}
+ else{k.vines=k.vines.filter(function(x){return x!==v;});api.log(v.name+' destroyed');}syncVineCount(api);}
+function hitPlant(api,p,n,kind){var k=K(api),tx=txOn(api);n=Math.max(0,Math.floor(n));if(!n)return;if(kind==='vine'&&tx&&unease(k)>=6)n=Math.floor(n/2);
+ function hurt(x,m){x.hp-=m;if(x.hp<1&&tx&&unease(k)>=9){x.hp=x.hpmax;api.log('Unease 9+: '+(x.name||'the Heart')+' can\'t be destroyed and springs back to full HP');}x.hp=Math.max(0,x.hp);}
+ hurt(p,n);if(p.hp>0&&(kind==='heart'||tx))addUnease(api,2,'hit',(kind==='heart'?'the Heart':p.name)+' is hit');
+ if(kind==='vine'&&interOn(api,p))k.vines.forEach(function(x){if(x!==p&&interOn(api,x))hurt(x,Math.floor(n/2));});}
+function evolveAll(api){var k=K(api),n=0;k.txRound=api.S().round;k.vines.forEach(function(v){if(v.regrow)return;if(v.tier==='sprout'){v.tier='verdant';v.hpmax+=20;v.hp+=20;n++;}else if(v.tier==='verdant'){v.tier='elder';v.hpmax+=30;v.hp+=30;n++;}});
+ k.hearts.forEach(function(h){if(h.stage<4){setStage(api,h,h.stage+1);n++;}});
+ var t=0;for(var i=0;i<n;i++)t+=Math.ceil(Math.random()*8);if(t){var S=api.S();S.hp.temp=Math.max(api.num(S.hp.temp),0)+t;}api.log('Connection with Sen: '+n+' plant'+(n===1?'':'s')+' evolved'+(t?' · +'+t+' temp HP':''));checkBarrier(api);}
+function endBarrier(api){var S=api.S(),k=K(api),st=k.barrier.stored,ten=Math.floor(api.compute().hpMax*0.1),n=st+ten,c=api.compute();
+ if(api.num(S.tl.cur)>0)n=Math.min(n,Math.max(0,c.hpCeil-1));k.barrier=null;k.unease=0;S.tx.on=false;S.tx.mode='';S.tx.fractured=false;S.tx.burning=false;S.tx.collapse='';
+ mortal(api,n,'the barrier ends ('+st+' stored + '+ten+')');if(api.num(S.tl.cur)>0)S.hp.cur=Math.max(1,S.hp.cur);api.log('The barrier ends: transformation over without a Collapse, Unease 0');}
+/* start of her turn: Hearts wake, unpaid ones starve, then each eats */
+function heartTurn(api){var k=K(api);k.uSrc={};
+ k.hearts.slice().forEach(function(h){if(h.due)starve(api,h);});
+ k.hearts.forEach(function(h){h.mana=null;h.due=heartEats(api,h);h.paid=0;tryPay(api,h);
+  if(h.stage>=3&&awake(k,h)){var n=intMod(api)+invLevel(api);api.heal(n);}});
+ k.vines.forEach(function(v){if(!v.regrow)return;var f=newVine(api,v.job);v.regrow=false;v.active=true;v.tier='sprout';v.rounds=0;v.hp=v.hpmax=f.hpmax;v.lastlog='Regrown by Reinforce.';});
+ if(k.mortal&&k.round>k.mortalRound+1&&!barrierUp(k)){var S=api.S();S.hp.scar=Math.max(0,api.num(S.hp.scar)-k.mortal);api.log('A full round without Mortal damage: '+k.mortal+' can be healed again');k.mortal=0;}}
+function seedMax(api){return api.compute().pb;}
+function trapDmg(k,t){var d=TRAPS[t.type].d,u=2*unease(k);return d?d+'d8'+(u?'+'+u:''):(u&&t.type==='flask'?'+'+u+' damage':'');}
+function manaHeart(k,lv){return k.hearts.filter(function(h){return h.mana&&h.mana.lv>=(lv||1);})[0];}
+function toxLv(n){var x=TOXINS.filter(function(z){return z[1].toLowerCase()===String(n||'').trim().toLowerCase();})[0];return x?x[0]:0;}
+
+function renderHeart(api){var host=document.getElementById('body-heart');if(!host)return;var k=K(api),S=api.S(),u=unease(k),tx=txOn(api),d=api.compute(),h='',B=k.barrier;
+ function b(a,l,o){o=o||{};return '<button class="btn sm'+(o.c?' '+o.c:'')+'" data-a="'+a+'"'+(o.id!=null?' data-id="'+esc(o.id)+'"':'')+(o.n!=null?' data-n="'+o.n+'"':'')+(o.x!=null?' data-x="'+esc(o.x)+'"':'')+(o.off?' disabled':'')+(o.t?' title="'+esc(o.t)+'"':'')+'>'+l+'</button>';}
+ h+='<section id="bxhearts"><h2>Blooming Heart <span class="sub2">'+k.hearts.length+' / '+heartCap(api)+' planted · '+sap(api)+' Sap</span></h2><div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">'+
+  b('bxhplant','+ Plant a Heart',{c:'pri',off:k.hearts.length>=heartCap(api),t:'Bonus action, in place of a vine: 1 Rapid Growth use or a spell slot'})+b('bxround','↻ Advance round',{t:'Start of her turn: Harvesters make Sap, then each Heart eats'})+
+  (k.fruit?'<span class="chip ok">'+k.fruit+' fruit</span>'+b('bxfruit','eat · 20 TL',{id:'tl'})+b('bxfruit','eat · 4d8+INT HP',{id:'hp'})+[1,2,3].map(function(l){var s=(S.spells.slots||{})[l];return s&&s.max?b('bxfruit','eat · level '+l+' slot',{id:'s'+l,off:s.left>=s.max}):'';}).join('')+b('bxfruit','give away',{id:'give'}):'')+'</div>'+
+  '<p class="note" style="margin:8px 0 0">Every Heart eats at the start of her turn, after Sap comes in. A fruit is free to eat when picked, a bonus action later, and withers when combat ends.'+(tx?' <b>Flourishing:</b> Hearts eat 1 less Sap and grow at half the threshold.':'')+'</p></div></section>';
+ k.hearts.forEach(function(x){var need=heartGrows(api,x),aw=awake(k,x),m=x.mana,pct=clampn(x.hp/Math.max(1,x.hpmax)*100,0,100),short=x.due?Math.max(0,x.due-x.paid-sap(api)):0;
+  h+='<section><div class="card bxverdant"><h3>'+STAGES[x.stage]+' <span class="tag gold">AC '+(10+intMod(api)+u)+'</span><span class="tag">eats '+heartEats(api,x)+' Sap</span>'+(x.stage<4?'<span class="tag veil">'+x.prog+' / '+need+' to grow</span>':'<span class="tag veil">fully grown</span>')+(x.starved?'<span class="chip bad">starved last turn</span>':'')+'</h3>'+
+   '<p class="sub">'+esc(STAGEFX[x.stage])+' Vulnerable to fire.</p>'+
+   '<div class="row"><span class="lbl" style="margin:0">HP</span><b>'+x.hp+' / '+x.hpmax+'</b>'+b('bxhhp','−1',{id:x.id,n:-1})+b('bxhhp','+1',{id:x.id,n:1})+'<input class="num w44" type="number" id="bxd-'+x.id+'" aria-label="Damage to the Heart">'+b('bxhhit','hit',{id:x.id,t:'One successful hit: damage and +2 Unease'})+(x.hp<=0?b('bxhkill','Destroyed',{id:x.id,c:'dgr'}):'')+b('bxhbaby','♥ My Baby',{id:x.id,off:!tx})+(x.hp>0?b('bxhkill','destroy',{id:x.id,c:'dgr'}):'')+'</div>'+
+   '<div class="meter"><i style="width:'+pct+'%;background:linear-gradient(90deg,#8a2f5a,#ff8fc0)"></i></div>';
+  h+='<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span class="lbl" style="margin:0">Spaces</span>';for(var i=0;i<SPACES[x.stage];i++){var z=x.sleep[i]&&x.sleep[i]>=k.round;h+=b('bxhsleep',(i+1)+(z?' asleep':' awake'),{id:x.id,n:i,c:z?'dgr':'',t:'A creature beside it passes an Arcana check vs her save DC: asleep until the end of her next turn, +1 Unease'});}h+='</div>';
+  if(x.due)h+='<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span class="chip bad">Hungry: '+short+' short</span><span class="sub" style="margin:0">pay with reagents below, gain Sap, or</span>'+b('bxheatnow','eat now',{id:x.id,off:short>0})+b('bxhstarve','let it starve',{id:x.id,c:'dgr'})+'</div>';
+  var fed=x.fed===k.round;h+='<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span class="lbl" style="margin:0">'+(x.due?'Pay':'Feed'+(x.stage>=4?' (fully grown)':fed?' (used this turn)':''))+'</span>';
+  if(!x.due)h+='<input class="num w44" type="number" min="1" id="bxf-'+x.id+'" value="1" aria-label="Sap to feed">'+b('bxhfeed','Sap',{id:x.id,off:x.stage>=4||fed||!sap(api),t:'Free action, once per turn'});
+  Object.keys(k.inv).filter(function(q){var p=q.split('_');return k.inv[q]>0&&/^(cur|rea|poi)$/.test(p[0])&&REAGV[p[1]];}).forEach(function(q){var p=q.split('_');h+=b('bxhreag',RARNAME[p[1]]+' '+CATNAME[p[0]]+' ×'+k.inv[q]+' (+'+REAGV[p[1]]+')',{id:x.id,x:q,off:!x.due&&(x.stage>=4||(fed&&!x.feeding))});});h+='</div>';
+  if(m){h+='<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span class="lbl" style="margin:0">Bloom Mana'+(m.lv?' · level '+m.lv:'')+' · pick one</span>';
+   for(var l=1;l<=m.lv;l++){var s=(S.spells.slots||{})[l];if(s&&s.max)h+=b('bxmana','Refill level '+l,{id:x.id,x:'s'+l,off:s.left>=s.max});}
+   if(m.lv)h+=b('bxmana','Bloom Arrow',{id:x.id,x:'arrow',t:'Use a toxin this turn without a slot, as if she spent this level'});
+   h+=b('bxmana','+'+m.tl+' TL',{id:x.id,x:'tl',off:!m.tl||api.num(S.tl.cur)>=d.tlMax})+'<span class="sub" style="margin:0">or reset or refill a trap below</span></div>';}
+  if(x.stage===4)h+='<div class="row" style="margin-top:8px">'+b('bxharvest','✿ Bloom Harvest · '+aw+' fruit',{id:x.id,c:'pri',off:u>=6||!aw,t:'Bonus action, free the round she transforms. Unease drops to 0 and the Heart goes back to Vegetating'})+(u>=6?'<span class="sub" style="margin:0">She can\'t harvest at 6 or more Unease.</span>':'')+'</div>';
+  h+='</div></section>';});
+ var us=k.uSrc||{};function src(id,n,l){return b('bxusrc',l+' '+(n>0?'+':'−')+Math.abs(n),{id:id,n:n,off:!!us[id]||(n>0&&!!B),t:'Once per source per round'});}
+ h+='<section id="bxunease"><h2>Unease <span class="sub2">clears when combat ends</span></h2><div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">'+b('bxu','−',{n:-1})+'<span class="cz" style="font-size:30px;color:'+(u>=6?'#ff8f9a':u>=3?'#e8b04a':'#8fd16c')+';min-width:50px;text-align:center">'+u+'</span>'+b('bxu','+',{n:1,t:'Manual or roleplay change'})+
+  '<span class="chip">Save DC '+d.dc+'</span><span class="chip">vines +'+u+' damage</span><span class="chip">traps +'+2*u+' damage</span><span class="chip">vines and traps +'+u+' AC</span>'+(tx&&u?'<span class="chip">Sylvan\'s Oblige +'+u+' damage</span>':'')+'</div><div class="meter"><i style="width:'+u*10+'%;background:linear-gradient(90deg,#8fd16c,#e8b04a,#d8434f)"></i></div>'+
+  '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span class="lbl" style="margin:0">Raise</span>'+src('disable',1,'Disabled')+src('starve',1,'Starved')+src('hit',2,'Hit')+'<span class="lbl" style="margin:0 0 0 10px">Soothe</span>'+src('morale',-2,'Morale tier up')+src('rally',-2,'Rally')+'</div>';
+ if(k.failsafe&&k.failsafe.round===k.round)h+='<p class="note"><b>Failsafe '+k.failsafe.r+'.</b> '+esc(FAILSAFE[k.failsafe.r])+'</p>';
+ if(k.mortal)h+='<p class="note">'+k.mortal+' Mortal damage this combat. It can be healed after a full round without taking any.</p>';
+ if(tx)h+='<ul class="sub" style="margin:8px 0 0 18px;padding:0">'+[[3,'3+: Heart yield +5 TL; vine and Sylvan\'s Oblige damage dice go up a size (max d20).'],[6,'6+: Heart yield +5 TL more; vines take half damage.'],[9,'9+: vines and Hearts can\'t be destroyed; below 1 HP they return to full.'],[10,'10: the mana barrier.']].map(function(r){return '<li style="opacity:'+(u>=r[0]?1:.5)+'">'+r[1]+'</li>';}).join('')+'</ul>';
+ if(B)h+='<div class="collapse"><h3>Mana barrier · round '+(k.round-B.start+1)+' of 3</h3><p>She can\'t be hit, damaged, move or act. The party must Soothe her to 8 or lower, then destroy every active vine. After three rounds Sen speaks to her and she leaves with it.</p><p><b>'+B.stored+'</b> Mortal damage stored from '+(B.lost||0)+' plant(s), plus 10% of max HP when it ends.</p><div class="row">'+b('bxbarend','End the barrier',{c:'dgr'})+'</div></div>';
+ h+='</div></section>';
+ h+='<section id="bxtraps"><h2>Deadly Traps <span class="sub2">'+k.traps.length+' / 3 out · '+k.seeds+' / '+seedMax(api)+' seeds</span></h2><div class="card"><div class="row" style="flex-wrap:wrap;gap:5px">'+Object.keys(TRAPS).map(function(t){return b('bxtrap','+ '+TRAPS[t].n,{id:t,off:k.traps.length>=3||k.seeds<1,t:TRAPS[t].t});}).join('')+b('bxseed','−',{n:-1})+b('bxseed','+ seed',{n:1})+'</div>';
+ if(k.traps.length)h+='<div class="row" style="margin-top:8px;gap:6px">'+b('bxchain','⚙ Set off the chain',{c:'pri',off:k.trapRound===k.round,t:'Every linked piece goes off, once per round'})+b('bxtreset','Reset sprung pieces',{t:'Bonus action. Empty Flasks stay empty'})+'</div>';
+ k.traps.forEach(function(t,i){var T=TRAPS[t.type],mh=manaHeart(k),em=t.type==='flask'&&!String(t.load||'').trim();
+  h+='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><div class="row" style="flex-wrap:wrap;gap:6px"><b class="cz">'+T.n+'</b><span class="chip'+(t.sprung?' bad':' ok')+'">'+(t.sprung?'sprung':em?'empty':'armed')+'</span>'+(trapDmg(k,t)?'<span class="tag gold">'+trapDmg(k,t)+'</span>':'')+
+   (t.type==='flask'?'<input type="text" list="bxtox" data-b="kit.traps.'+i+'.load" value="'+esc(t.load||'')+'" placeholder="creation or toxin" style="max-width:190px">'+b('bxtfill','fill with Bloom Mana',{id:t.id,off:!mh,t:'Type a toxin of the Heart\'s mana level or lower first'}):(t.sprung?b('bxtmana','reset with Bloom Mana',{id:t.id,off:!mh}):''))+
+   b('bxtspring',t.sprung?'mark armed':'spring only this',{id:t.id})+b('bxtdel','×',{id:t.id,c:'dgr'})+'</div><p class="sub" style="margin:4px 0 0">'+esc(T.t)+'</p></div>';});
+ if(k.trapLog)h+='<div class="sub mono" style="margin-top:8px;color:var(--gold)">'+esc(k.trapLog)+'</div>';
+ h+='<datalist id="bxtox">'+TOXINS.map(function(z){return '<option value="'+z[1]+'">level '+z[0]+'</option>';}).join('')+'</datalist></div></section>';
+ host.innerHTML=h;}
+
+function useMana(h){h.mana=null;}
+function springTrap(k,t){var T=TRAPS[t.type],u=2*unease(k),s=T.n;if(T.d){var r=0;for(var i=0;i<T.d;i++)r+=Math.ceil(Math.random()*8);s+=' '+(r+u)+' piercing';}else if(t.type==='flask'){s+=' ('+(t.load||'empty')+(u&&t.load?', +'+u+' damage if it deals any':'')+')';t.load='';}t.sprung=true;return s;}
+function heartAct(a,el,api){var k=K(api),S=api.S(),id=el.getAttribute('data-id'),n=api.num(el.getAttribute('data-n')),x=el.getAttribute('data-x'),h=heartById(k,id),t=k.traps.filter(function(z){return z.id===id;})[0],inp,s;
+ switch(a){
+  case 'bxhplant':if(k.hearts.length>=heartCap(api))return false;if(!spendBonus(api,'Plant'))return false;k.hearts.push(newHeart(api,txOn(api)?1:0));syncVineCount(api);api.log('Planted a Blooming Heart ('+(txOn(api)?'Vegetating':'Seedling')+')');return true;
+  case 'bxhhp':if(h)h.hp=clampn(h.hp+n,0,h.hpmax);return true;
+  case 'bxhhit':inp=document.getElementById('bxd-'+id);if(h&&inp)hitPlant(api,h,api.num(inp.value),'heart');return true;
+  case 'bxvhit':var v=vineById(k,id);inp=document.getElementById('bxd-'+id);if(v&&inp)hitPlant(api,v,api.num(inp.value),'vine');return true;
+  case 'bxvkill':case 'bxhkill':if(txOn(api)&&unease(k)>=9){api.flash('At 9 or more Unease her plants can\'t be destroyed. Soothe her first');return false;}if(a==='bxhkill'){if(h)destroyHeart(api,h);}else{v=vineById(k,id);if(v)destroyVine(api,v);}return true;
+  case 'bxhbaby':if(!h)return false;var cost=10+k.babyUses*10;if(!api.spendTL(cost,true,'My Baby'))return true;h.hp=Math.ceil(h.hpmax/2);k.babyUses++;return true;
+  case 'bxhsleep':if(!h)return false;if(h.sleep[n]&&h.sleep[n]>=k.round)h.sleep[n]=0;else{h.sleep[n]=k.round+1;addUnease(api,1,'disable','the Heart is disabled');}return true;
+  case 'bxheatnow':if(h)tryPay(api,h);return true;
+  case 'bxhstarve':if(h&&h.due)starve(api,h);return true;
+  case 'bxhfeed':inp=document.getElementById('bxf-'+id);if(!h||!inp||h.fed===k.round)return false;s=Math.min(sap(api),Math.max(0,Math.floor(api.num(inp.value))));if(!s)return false;setSap(api,sap(api)-s);h.fed=k.round;h.prog+=s;api.log('Fed the Heart '+s+' Sap');tryGrow(api,h);return true;
+  case 'bxhreag':if(!h||!(k.inv[x]>0))return false;k.inv[x]--;s=REAGV[x.split('_')[1]];if(h.due){h.paid+=s;tryPay(api,h);}else{h.prog+=s;h.fed=k.round;h.feeding=true;tryGrow(api,h);}return true;
+  case 'bxmana':if(!h||!h.mana)return false;
+   if(x==='tl'){s=Math.min(h.mana.tl,Math.max(0,api.compute().tlMax-api.num(S.tl.cur)));S.tl.cur=api.num(S.tl.cur)+s;api.log('Bloom Mana: +'+s+' TL');}
+   else if(x==='arrow')api.log('Bloom Arrow: one toxin this turn as if she spent a level '+h.mana.lv+' slot');
+   else{s=S.spells.slots[x.slice(1)];if(!s||s.left>=s.max)return false;s.left++;api.log('Bloom Mana: level '+x.slice(1)+' slot back');}
+   useMana(h);return true;
+  case 'bxharvest':if(!h||h.stage!==4||unease(k)>=6)return false;var f=awake(k,h);if(!f)return false;if(!(txOn(api)&&k.txRound===S.round)&&!spendBonus(api,'Harvest'))return false;k.fruit=(k.fruit||0)+f;setStage(api,h,1);h.sleep=[0,0,0];k.unease=0;api.log('Bloom Harvest: '+f+' fruit · Unease 0 · the Heart is Vegetating again');return true;
+  case 'bxfruit':if(!(k.fruit>0))return false;
+   if(id==='tl')S.tl.cur=Math.max(api.num(S.tl.cur),Math.min(api.compute().tlMax,api.num(S.tl.cur)+20));
+   else if(id==='hp'){s=intMod(api);for(var i=0;i<4;i++)s+=Math.ceil(Math.random()*8);api.heal(s);}
+   else if(id!=='give'){s=S.spells.slots[id.slice(1)];if(!s||s.left>=s.max)return false;s.left++;}
+   k.fruit--;api.log(id==='give'?'Gave a fruit to an ally':'Ate a fruit · '+(id==='tl'?'20 TL':id==='hp'?s+' HP':'level '+id.slice(1)+' slot'));return true;
+  case 'bxu':addUnease(api,n,'','');return true;
+  case 'bxusrc':addUnease(api,n,id,el.textContent.replace(/\s[+−]\d+$/,''));return true;
+  case 'bxbarend':if(!k.barrier)return false;if(!window.confirm('End the barrier? The transformation ends and all stored Mortal damage lands.'))return false;endBarrier(api);return true;
+  case 'bxtrap':if(k.traps.length>=3||k.seeds<1||!TRAPS[id])return false;k.seeds--;k.traps.push({id:api.uid('t'),type:id,sprung:false,load:''});api.log('Trap set: '+TRAPS[id].n);return true;
+  case 'bxseed':k.seeds=clampn(k.seeds+n,0,seedMax(api));return true;
+  case 'bxchain':var go=k.traps.filter(function(z){return !z.sprung&&!(z.type==='flask'&&!String(z.load||'').trim());});if(!go.length){api.flash('No armed pieces');return false;}k.trapRound=k.round;k.trapLog='Chain: '+go.map(function(z){return springTrap(k,z);}).join(' · ');api.log(k.trapLog);return true;
+  case 'bxtspring':if(!t)return false;if(t.sprung)t.sprung=false;else{k.trapLog=springTrap(k,t);api.log(k.trapLog);}return true;
+  case 'bxtreset':if(!k.traps.some(function(z){return z.sprung;})||!spendBonus(api,'Reset'))return false;k.traps.forEach(function(z){z.sprung=false;});api.log('Traps reset');return true;
+  case 'bxtmana':h=manaHeart(k);if(!t||!h)return false;t.sprung=false;useMana(h);api.log('Bloom Mana resets the '+TRAPS[t.type].n);return true;
+  case 'bxtfill':if(!t)return false;s=toxLv(t.load);if(!s){api.flash('Type a toxin in the Flask first');return false;}h=manaHeart(k,s);if(!h){api.flash(t.load+' needs level '+s+' Bloom Mana');return false;}t.sprung=false;useMana(h);api.log('Bloom Mana fills a Flask with '+t.load);return true;
+  case 'bxtdel':k.traps=k.traps.filter(function(z){return z.id!==id;});return true;
+ }
+ return null;}
 
 /* ---- SYLVAN'S OBLIGE: one weapon, two forms ---- */
 var FORMS={
@@ -740,9 +931,15 @@ function injectWeapon(api){["body-kit","body-equip"].forEach(function(id){var ho
 
 C.hooks=C.hooks||{};
 var prevRender=C.hooks.render,prevAct=C.hooks.act,prevInit=C.hooks.init;
-C.hooks.render=function(api,d){try{renderVines(api);renderHarvest(api);renderAlchemy(api);injectWeapon(api);}catch(e){if(window.console)console.error('bx render',e);}if(prevRender)prevRender(api,d);};
+C.hooks.render=function(api,d){try{renderVines(api);renderHeart(api);renderHarvest(api);renderAlchemy(api);injectWeapon(api);}catch(e){if(window.console)console.error('bx render',e);}if(prevRender)prevRender(api,d);};
 C.hooks.init=function(api){K(api);ensureWeapon(api);if(prevInit)prevInit(api);};
-C.hooks.act=function(a,el,api){var k=K(api),id=el.getAttribute('data-id'),n=api.num(el.getAttribute('data-n')),v;
+/* Frayed Control: -1 save DC per Unease; Failsafe 3 (Deepen Roots): +PB until the end of her next turn */
+C.hooks.dc=function(d,S){var k=S.kit||{};return -clampn(k.unease||0,0,10)+(k.deep!=null&&k.deep>=(k.round||0)?d.pb:0);};
+C.hooks.txStart=function(api){evolveAll(api);};
+C.hooks.txEnd=function(api){K(api).barrier=null;};
+C.hooks.shortRest=function(api){var k=K(api);k.seeds=seedMax(api);};
+C.hooks.longRest=function(api){var k=K(api);k.seeds=seedMax(api);k.unease=0;k.uSrc={};k.babyUses=0;k.mortal=0;k.fruit=0;k.barrier=null;};
+C.hooks.act=function(a,el,api){var hr=heartAct(a,el,api);if(hr!==null)return hr;var k=K(api),id=el.getAttribute('data-id'),n=api.num(el.getAttribute('data-n')),v;
  switch(a){
   case 'bxform':var it=ensureWeapon(api),S=api.S();if(it.form===id)return true;
    var freeSw=trR("Sylvan Indulgence")>=1&&k.sylLast===S.round&&k.sylFree!==S.round;
@@ -755,9 +952,9 @@ C.hooks.act=function(a,el,api){var k=K(api),id=el.getAttribute('data-id'),n=api.
   case 'bxsylequip':var it2=ensureWeapon(api),S2=api.S();(S2.items||[]).forEach(function(x){if(x!==it2&&(x.loc==="w1"||(it2.twoSlot&&x.loc==="w2")))x.loc="storage";});it2.loc="w1";api.log("Equipped Sylvan's Oblige");return true;
   case 'bxbiome':k.biome=id;return true;
   case 'bxsap':setSap(api,sap(api)+n);return true;
-  case 'bxplant':if(!jobOpen(id||'harvester')){api.flash('Unlock '+JOBS[id].node+' in the upgrade tree first');return false;}k.vines.push(newVine(api,id));syncVineCount(api);api.log('Planted a '+JOBS[id||'harvester'].n+' vine');return true;
-  case 'bxround':k.round++;var gain=0;k.vines.forEach(function(v){if(v.active){gain+=vineSap(api,v);v.rounds++;}else{v.active=true;v.lastlog='Active again at the start of her turn.';}});setSap(api,sap(api)+gain);syncVineCount(api);api.log('Round '+k.round+': Harvesters make +'+gain+' Sap ('+sap(api)+'/'+sapMax(api)+')');return true;
-  case 'bxendcombat':var bio=k.biome,got=[],extra=trR('Harvester Vine')>=3;k.vines.forEach(function(v){if(v.job!=='harvester'||v.hp<=0)return;var rolls=1+(extra&&v.tier!=='sprout'?1:0),bonus=(v.tier!=='sprout'&&tierOpen('harvester','verdant'))?10:0;for(var ri=0;ri<rolls;ri++){var r=rollField(bio,bonus);r.items.forEach(function(it){var key=it.cat+'_'+it.rar;k.inv[key]=(k.inv[key]||0)+it.qty;});got.push(esc(v.name)+' d100='+r.roll+': '+itemsLabel(r.items));}});setSap(api,0);k.round=0;k.verdTurn=-1;k.vines.forEach(function(v){v.rounds=0;});api.log('End of combat · Sap lost · Harvest the Field: '+(got.length?got.join(' | '):'no Harvesters'));return true;
+  case 'bxplant':if(!jobOpen(id||'harvester')){api.flash('Unlock '+JOBS[id].node+' in the upgrade tree first');return false;}var nv=newVine(api,id);if(txOn(api)){nv.tier='verdant';nv.hp+=20;nv.hpmax+=20;}k.vines.push(nv);syncVineCount(api);api.log('Planted a '+JOBS[id||'harvester'].n+' vine');return true;
+  case 'bxround':k.round++;var gain=0;k.vines.forEach(function(v){if(v.regrow)return;if(v.active){gain+=vineSap(api,v);v.rounds++;}else{v.active=true;v.lastlog='Active again at the start of her turn.';}});setSap(api,sap(api)+gain);k.hearts.forEach(function(h){h.feeding=false;});heartTurn(api);syncVineCount(api);api.log('Round '+k.round+': Harvesters make +'+gain+' Sap ('+sap(api)+'/'+sapMax(api)+')');return true;
+  case 'bxendcombat':var bio=k.biome,got=[],extra=trR('Harvester Vine')>=3;k.vines.forEach(function(v){if(v.job!=='harvester'||v.hp<=0)return;var rolls=1+(extra&&v.tier!=='sprout'?1:0),bonus=(v.tier!=='sprout'&&tierOpen('harvester','verdant'))?10:0;for(var ri=0;ri<rolls;ri++){var r=rollField(bio,bonus);r.items.forEach(function(it){var key=it.cat+'_'+it.rar;k.inv[key]=(k.inv[key]||0)+it.qty;});got.push(esc(v.name)+' d100='+r.roll+': '+itemsLabel(r.items));}});setSap(api,0);k.round=0;k.verdTurn=-1;k.overTurn=-1;k.vines=k.vines.filter(function(v){return !v.regrow;});k.vines.forEach(function(v){v.rounds=0;});k.hearts.forEach(function(h){h.due=0;h.paid=0;h.starved=0;h.grew=-1;h.fed=-1;h.mana=null;h.sleep=[0,0,0];});k.unease=0;k.uSrc={};k.fruit=0;k.reinforced=false;k.deep=null;k.failsafe=null;k.trapRound=-1;k.barrier=null;if(k.mortal)k.mortalRound=0;syncVineCount(api);api.log('End of combat · Sap lost · Harvest the Field: '+(got.length?got.join(' | '):'no Harvesters'));return true;
   case 'bxinter':v=vineById(k,id);if(v)v.interlock=!v.interlock;return true;
   case 'bxactive':v=vineById(k,id);if(v)v.active=!v.active;syncVineCount(api);return true;
   case 'bxvdel':v=vineById(k,id);if(v){k.vines=k.vines.filter(function(x){return x.id!==id;});syncVineCount(api);}return true;
@@ -794,6 +991,7 @@ document.addEventListener('input',function(e){var el=e.target;var a=el.getAttrib
 /* ---- custom panes ---- */
 C.panes=(C.panes||[]).concat([
  {id:'vines',n:'Blooming Vines',c:'#4fd18a',eb:'Core Plantsmith mechanic',bl:'Sap, vine jobs and tiers: plant, grow Sap each round, upgrade to Verdant and Elder, and Harvest the Field when combat ends.'},
+ {id:'heart',n:'Heart & Traps',c:'#ff8fc0',eb:'Blooming Heart · Unease · Deadly Traps',bl:'Feed the Heart, spend its Bloom Mana, track Unease, and set, spring and reset her traps.'},
  {id:'harvest',n:'Harvest',c:'#5fd2c0',eb:'Gather Reagents',bl:'Pick the biome, roll the d100 table, and keep the Alchemy Bag stocked.'},
  {id:'alchemy',n:'Alchemy',c:'#d9b154',eb:'Crafting list',bl:'Every potion, concoction, oil, explosive, dust and poison from the Kibbles list. Search and filter.'}
 ]);
@@ -808,7 +1006,7 @@ document.head.appendChild(st);
 
 })();
 ;(function(C){if(!C)return;C.tabs=C.tabs||{};C.tabs.battalions=true;})(window.CHAR);
-;(function(C){if(!C)return;var U={"kitSrc": {"inv": "class", "princess": "tx", "rgr": "class", "vines": "feat", "weapon": "feat"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
+;(function(C){if(!C)return;var U={"kitSrc": {"heart": "feat", "traps": "feat", "toxins": "class", "sylvantox": "class", "inv": "class", "princess": "tx", "rgr": "class", "vines": "feat", "weapon": "feat"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#6cc070";C.theme={name:"Harvest",ac2:"#e3c27a"};}})(window.CHAR);
 </script><script>
 (function(){"use strict";
@@ -1865,7 +2063,7 @@ function compute(){
  d.attacks=Math.max(1,d.attacksBase+ex+num(S.atkBonus));d.drMax=d.stat.noRx?0:Math.max(0,stApply(3+num(S.drBonus),"dr",d.stat));
  SKILLS.forEach(function(k){var l=S.skills[k[0]]||0;d.skill[k[0]]=d.mod[k[1]]+(l===1?d.pb:l===2?d.pb*2:0)+num(S.skillMisc[k[0]]);});
  d.passive=10+d.skill.Perception;
- var sp=C.spellStat||"wis";d.dc=8+d.pb+d.mod[sp]+num(S.dcMisc);d.spellAtk=d.pb+d.mod[sp];
+ var sp=C.spellStat||"wis";d.dc=8+d.pb+d.mod[sp]+num(S.dcMisc);if(C.hooks&&C.hooks.dc)d.dc+=num(C.hooks.dc(d,S));d.spellAtk=d.pb+d.mod[sp];
  d.init=stApply(d.mod.dex+(C.initAddsPB?d.pb:0)+num(S.initMisc)+d.im.init,"init",d.stat);
  var tls=S.tl.stat&&d.mod[S.tl.stat]!=null?S.tl.stat:"wis";d.tlStat=tls;d.tlBase=(d.mod.con+d.mod[tls])*10;d.tlFormula=d.tlBase+num(S.tl.bonus);
  if(C.tlStat==null&&C.tx&&typeof C.tx.tlMax==="function"){d.tlFormula=C.tx.tlMax(d);d.tlLegacy=true;}
@@ -1932,7 +2130,7 @@ function afterTL(){var d=compute();S.tl.cur=Math.max(0,num(S.tl.cur));if(!C.tx)r
  if(S.tl.cur<=0&&!S.tx.burning&&!S.tx.collapse){S.tx.collapse="pending";logline("TL hit 0. Collapse: choose Revert or Burn");}
  if(C.hooks&&C.hooks.afterTL)C.hooks.afterTL(api,p);}
 function txStart(){if(S.tx.locked){flash("Collapsed earlier. No transforming until a long rest");return;}
- if(!spendTL(C.tx.activate||0,false,C.tx.name+" raised"))return;S.tx.on=true;afterTL();}
+ if(!spendTL(C.tx.activate||0,false,C.tx.name+" raised"))return;S.tx.on=true;if(C.hooks&&C.hooks.txStart)C.hooks.txStart(api);afterTL();}
 function txEnd(why){S.tx.on=false;S.tx.mode="";S.tx.fractured=false;S.tx.burning=false;S.tx.collapse="";
  if(C.hooks&&C.hooks.txEnd)C.hooks.txEnd(api);logline(why||"Transformation ended");}
 function txRevert(){txEnd("Collapse, Revert: transformation ends, stunned 1 round, locked until long rest");S.tx.locked=true;
