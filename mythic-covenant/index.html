@@ -6,7 +6,7 @@
 <title>Mythic Covenant — Party Sheets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --void:#08080a;--char:#100f12;--char2:#16151a;--panel:#1c1a21;--panel2:#232029;
@@ -15,24 +15,22 @@
     --shadow:0 8px 30px rgba(0,0,0,.6);--glow:0 0 18px rgba(224,86,91,.3);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Cormorant Garamond',serif;background:
-    radial-gradient(1100px 560px at 82% -8%, rgba(224,86,91,.07), transparent 60%),
-    radial-gradient(900px 500px at -8% 108%, rgba(216,178,90,.05), transparent 60%),var(--void);
+  body{font-family:'Alegreya Sans',system-ui,sans-serif;background:var(--void);
     color:var(--bone);font-size:18px;line-height:1.5;min-height:100vh;padding:40px 18px 90px}
   .wrap{max-width:1080px;margin:0 auto}
   header{text-align:center;margin-bottom:8px}
-  .eyebrow{font-family:'Cinzel',serif;letter-spacing:6px;font-size:12px;text-transform:uppercase;color:var(--crimson);opacity:.85;margin-bottom:10px}
-  h1{font-family:'Cinzel Decorative',serif;font-weight:900;font-size:clamp(30px,6vw,56px);line-height:1;
-    background:linear-gradient(180deg,#fff,var(--bone) 30%,var(--gold-soft) 130%);
+  .eyebrow{font-family:'Cinzel',serif;font-size:13.5px;color:var(--crimson);opacity:.85;margin-bottom:10px}
+  h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(30px,6vw,56px);line-height:1;
+    background:#fff 30%,var(--gold-soft) 130%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .sub{font-family:'Cinzel',serif;font-style:italic;color:var(--bone-dim);margin-top:10px;font-size:16px;letter-spacing:1px}
-  .synced-note{font-family:'Fira Code',monospace;font-size:12px;color:var(--bone-faint);margin-top:14px}
+  .sub{font-family:'Cinzel',serif;font-style:italic;color:var(--bone-dim);margin-top:10px;font-size:16px;}
+  .synced-note{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:var(--bone-faint);margin-top:14px}
   .synced-note b{color:#7c7}
-  h2.grouphead{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-soft);
+  h2.grouphead{font-family:'Cinzel',serif;font-size:15px;color:var(--gold-soft);
     margin:38px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
   h2.grouphead::before{content:"";width:22px;height:2px;background:var(--crimson);box-shadow:var(--glow)}
   .grid{display:grid;gap:15px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-  a.sheet{display:block;text-decoration:none;background:linear-gradient(180deg,var(--panel),var(--char2));
+  a.sheet{display:block;text-decoration:none;background:var(--panel);
     border:1px solid var(--line);border-radius:14px;padding:20px 20px;box-shadow:var(--shadow);
     position:relative;overflow:hidden;transition:.16s}
   a.sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--crimson);opacity:.55;transition:.16s}
@@ -41,77 +39,77 @@
   a.sheet[style*="--cc"] .nm{color:var(--cc)}
   a.sheet:hover::before{opacity:1}
   a.sheet.rules::before{background:var(--gold)}
-  a.sheet .nm{font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--bone);line-height:1.1}
-  a.sheet .ti{font-family:'Cinzel',serif;font-size:13px;color:var(--gold-soft);margin-top:7px;letter-spacing:.5px}
-  a.sheet .ti.tbd{color:var(--amber);background:rgba(216,162,74,.1);border:1px solid #6a5a2a;border-radius:6px;padding:2px 8px;display:inline-block;font-family:'Fira Code',monospace;font-size:11px}
-  a.sheet .go{position:absolute;right:16px;bottom:14px;color:var(--bone-faint);font-family:'Fira Code',monospace;font-size:12px;transition:.16s}
+  a.sheet .nm{font-family:'Cinzel',serif;font-size:22px;color:var(--bone);line-height:1.1}
+  a.sheet .ti{font-family:'Cinzel',serif;font-size:13.5px;color:var(--gold-soft);margin-top:7px;}
+  a.sheet .ti.tbd{color:var(--amber);background:rgba(216,162,74,.1);border:1px solid #6a5a2a;border-radius:6px;padding:2px 8px;display:inline-block;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px}
+  a.sheet .go{position:absolute;right:16px;bottom:14px;color:var(--bone-faint);font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;transition:.16s}
   a.sheet:hover .go{color:var(--cc,var(--crimson))}
-  .footer{text-align:center;margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--bone-faint);font-size:13px;font-family:'Fira Code',monospace}
+  .footer{text-align:center;margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--bone-faint);font-size:13.5px;font-family:'Alegreya Sans',system-ui,sans-serif}
 
   .tabs{display:flex;justify-content:center;gap:8px;margin:26px 0 4px;flex-wrap:wrap}
-  .tab{font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--bone-dim);background:transparent;border:1px solid var(--line);border-radius:30px;padding:8px 22px;cursor:pointer;transition:.16s}
+  .tab{font-family:'Cinzel',serif;font-size:14px;color:var(--bone-dim);background:transparent;border:1px solid var(--line);border-radius:30px;padding:8px 22px;cursor:pointer;transition:.16s}
   .tab:hover{color:var(--gold-soft);border-color:var(--gold)}
   .tab.on{color:#1a1206;background:var(--gold);border-color:var(--gold);font-weight:600}
   .tabpane[hidden]{display:none}
   .mk-bar{display:flex;justify-content:flex-end;margin-top:14px}
-  .syncpill{font-family:'Fira Code',monospace;font-size:11px;color:var(--bone-faint);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+  .syncpill{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:var(--bone-faint);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
   .syncpill.ok{color:#7c7;border-color:#3c6a3c} .syncpill.bad{color:#f08a92;border-color:#5a2a33}
   .waiting{text-align:center;padding:60px 18px;color:var(--bone-dim);font-style:italic}
   .waiting h1{font-size:clamp(26px,5vw,40px);margin-bottom:10px;font-style:normal}
-  .pv .pm-updated{font-family:'Fira Code',monospace;font-size:11px;color:#7a7288;margin-top:8px}
+  .pv .pm-updated{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;margin-top:8px}
   .pv{padding-top:10px!important}
 
 .pv{max-width:1100px;margin:0 auto;padding:26px 18px 60px;color:#ece6d8;}
-.pv h1,.pv h2,.pv h4{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.02em;}
+.pv h1,.pv h2,.pv h4{font-family:'Cinzel',serif;font-weight:600;}
 .pv .pm-head{text-align:center;margin-bottom:26px;}
-.pv .pm-eb{font-family:'Cinzel';font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#d9b154;}
-.pv .pm-head h1{font-family:'Cinzel Decorative','Cinzel',serif;font-weight:900;font-size:clamp(28px,5vw,44px);color:#fff;margin:8px 0 4px;line-height:1.1;}
+.pv .pm-eb{font-family:'Cinzel';font-size:13.5px;color:#d9b154;}
+.pv .pm-head h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(28px,5vw,44px);color:#fff;margin:8px 0 4px;line-height:1.1;}
 .pv .pm-sub{font-style:italic;color:#a9a0b2;font-size:19px;}
-.pv .pm-sale{display:inline-block;margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1a1206;background:#d9b154;border-radius:20px;padding:3px 14px;}
+.pv .pm-sale{display:inline-block;margin-top:10px;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#1a1206;background:#d9b154;border-radius:20px;padding:3px 14px;}
 .pv .pm-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px;}
-.pv .pm-nav a{font-family:'Cinzel';font-size:12.5px;color:#ece6d8;text-decoration:none;border:1px solid #453a52;border-radius:20px;padding:4px 13px;background:#150f1c;}
+.pv .pm-nav a{font-family:'Cinzel';font-size:13.5px;color:#ece6d8;text-decoration:none;border:1px solid #453a52;border-radius:20px;padding:4px 13px;background:#150f1c;}
 .pv .pm-nav a:hover{border-color:#d9b154;color:#d9b154;}
-.pv .pm-shop{background:linear-gradient(180deg,#17131e,#130f19);border:1px solid #2e2638;border-radius:14px;padding:18px 18px 10px;margin-bottom:20px;scroll-margin-top:16px;}
+.pv .pm-shop{background:#17131e;border:1px solid #2e2638;border-radius:14px;padding:18px 18px 10px;margin-bottom:20px;scroll-margin-top:16px;}
 .pv .pm-sh{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
 .pv .pm-ic{width:44px;height:44px;border-radius:11px;border:1px solid #d9b15466;background:#100c15;color:#d9b154;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none;}
 .pv .pm-sh h2{font-size:21px;color:#fff;line-height:1.15;}
-.pv .pm-sh small{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a9a0b2;font-weight:400;letter-spacing:0;}
-.pv .pm-off{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#d9b154;border:1px solid #d9b15466;border-radius:20px;padding:2px 10px;}
+.pv .pm-sh small{display:block;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#a9a0b2;font-weight:400;}
+.pv .pm-off{margin-left:auto;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#d9b154;border:1px solid #d9b15466;border-radius:20px;padding:2px 10px;}
 .pv table{width:100%;border-collapse:collapse;font-size:16px;}
-.pv th{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#d9b154;text-align:left;padding:7px 8px;border-bottom:1px solid #453a52;}
+.pv th{font-family:'Alegreya Sans',system-ui,sans-serif;font-weight:500;font-size:13.5px;color:#d9b154;text-align:left;padding:7px 8px;border-bottom:1px solid #453a52;}
 .pv td{padding:8px;border-bottom:1px solid #1f1927;vertical-align:top;}
-.pv td.pm-n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#7a7288;width:30px;}
+.pv td.pm-n{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;width:30px;}
 .pv .pm-r{text-align:right;white-space:nowrap;}
 .pv .pm-name{font-weight:600;color:#fff;font-size:17px;}
-.pv .pm-k{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#a9a0b2;}
-.pv .pm-price{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#fff;}
-.pv .pm-price s{color:#7a7288;font-size:11px;margin-right:4px;}
-.pv .pm-sold{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#f08a92;border:1px solid #5a2a33;border-radius:4px;padding:0 5px;}
+.pv .pm-k{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#a9a0b2;}
+.pv .pm-price{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#fff;}
+.pv .pm-price s{color:#7a7288;font-size:13.5px;margin-right:4px;}
+.pv .pm-sold{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#f08a92;border:1px solid #5a2a33;border-radius:4px;padding:0 5px;}
 .pv tr.pm-x td{opacity:.45;}
 .pv tr.pm-f td{background:linear-gradient(90deg,#d9b15420,transparent);}
-.pv .pm-star{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#1a1206;background:#d9b154;border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap;}
-.pv .pm-rb{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;border:1px solid;border-radius:20px;padding:0 7px;margin-left:6px;vertical-align:2px;white-space:nowrap;}
+.pv .pm-star{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#1a1206;background:#d9b154;border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap;}
+.pv .pm-rb{display:inline-block;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;border:1px solid;border-radius:20px;padding:0 7px;margin-left:6px;vertical-align:2px;white-space:nowrap;}
 .pv .r0{color:#b9b2c2;border-color:#b9b2c255;} .pv .r1{color:#6fcf8e;border-color:#6fcf8e55;} .pv .r2{color:#6aa8ff;border-color:#6aa8ff55;} .pv .r3{color:#c2abff;border-color:#c2abff66;} .pv .r4{color:#d9b154;border-color:#d9b15477;}
 .pv details{margin-top:3px;}
-.pv summary{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7a7288;cursor:pointer;}
+.pv summary{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;cursor:pointer;}
 .pv details p{font-style:italic;color:#a9a0b2;font-size:15px;margin-top:3px;}
-.pv .pm-empty,.pv .pm-foot{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7a7288;margin-top:18px;}
+.pv .pm-empty,.pv .pm-foot{text-align:center;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;margin-top:18px;}
 .pv .pm-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding-bottom:8px;}
 .pv .pm-bat{border:1px solid #2e2638;border-top:3px solid var(--tc,#d9b154);border-radius:12px;padding:12px 14px;background:#120f17;display:flex;flex-direction:column;}
 .pv .pm-bat.Bronze{--tc:#c08457;} .pv .pm-bat.Silver{--tc:#c9ced6;} .pv .pm-bat.Gold{--tc:#d9b154;}
 .pv .pm-bh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
-.pv .pm-tier{font-family:'Cinzel';font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc);}
-.pv .pm-type{font-family:'IBM Plex Mono',monospace;font-size:9.5px;border:1px solid #453a52;border-radius:20px;padding:0 7px;color:#a9a0b2;}
+.pv .pm-tier{font-family:'Cinzel';font-weight:700;font-size:13.5px;color:var(--tc);}
+.pv .pm-type{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;border:1px solid #453a52;border-radius:20px;padding:0 7px;color:#a9a0b2;}
 .pv .pm-type.Physical{color:#f0a37a;border-color:#f0a37a55;} .pv .pm-type.Magical{color:#c2abff;border-color:#c2abff55;} .pv .pm-type.Support{color:#5fd2c0;border-color:#5fd2c055;}
 .pv .pm-bat h4{font-size:17px;color:#fff;margin:6px 0 2px;line-height:1.2;}
-.pv .pm-gam{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a9a0b2;}
+.pv .pm-gam{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#a9a0b2;}
 .pv .pm-gam b{color:#ece6d8;font-weight:500;}
 .pv .pm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 8px;}
 .pv .pm-stats div{background:#17131e;border:1px solid #2e2638;border-radius:8px;padding:5px 4px;text-align:center;}
-.pv .pm-stats small{display:block;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#7a7288;}
+.pv .pm-stats small{display:block;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;}
 .pv .pm-stats b{font-family:'Cinzel';font-size:18px;color:#fff;}
-.pv .pm-dep,.pv .pm-acc{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#ece6d8;margin-bottom:4px;}
-.pv .pm-dep small{color:#7a7288;text-transform:uppercase;letter-spacing:.08em;font-size:9px;margin-right:4px;}
+.pv .pm-dep,.pv .pm-acc{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#ece6d8;margin-bottom:4px;}
+.pv .pm-dep small{color:#7a7288;font-size:13.5px;margin-right:4px;}
 .pv .pm-acc{color:#d9b154;}
 .pv .pm-bat p{font-size:15.5px;margin:4px 0 8px;flex:1;}
 .pv .pm-bf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2e2638;padding-top:7px;}
@@ -122,30 +120,44 @@
   .pv td{border:0;padding:3px 8px;}
   .pv td.pm-n{display:none;}
   .pv td[data-l]{display:flex;gap:10px;align-items:baseline;}
-  .pv td[data-l]:before{content:attr(data-l);flex:0 0 92px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#7a7288;}
+  .pv td[data-l]:before{content:attr(data-l);flex:0 0 92px;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:13.5px;color:#7a7288;}
   .pv td[data-l="Item"]{display:block;padding-bottom:5px;}
   .pv td[data-l="Item"]:before{display:none;}
   .pv .pm-r{text-align:left;}
 }
+
+body{font-variant-numeric:lining-nums}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  h1{-webkit-text-fill-color:currentColor;background:none}
+  body{font-size:17px;padding:0 0 80px}
+  .wrap{max-width:1160px;padding:0 24px}
+  header{text-align:left;padding:44px 0 18px;margin:0;display:flex;align-items:flex-end;justify-content:space-between;gap:18px 30px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(32px,5vw,46px)} .sub{font:400 17px/1.4 'Alegreya Sans',system-ui,sans-serif;margin-top:8px;color:var(--bone-dim)}
+  .tabs{margin:0;gap:6px} .tab{font:700 16px/1 'Alegreya Sans',system-ui,sans-serif;border-radius:9px;padding:11px 20px;color:var(--bone-dim)}
+  .tab.on{color:#fff;background:rgba(216,178,90,.16);border-color:var(--gold)}
+  h2.grouphead{font-size:21px;color:#fff;border:0;padding:0;margin:34px 0 14px} h2.grouphead::before{display:none}
+  a.sheet{background:color-mix(in srgb,var(--cc,#a99bb8) 9%,#0d0c10);border-color:color-mix(in srgb,var(--cc,#a99bb8) 26%,#221f27);border-radius:12px;padding:18px 20px 20px;box-shadow:none;min-height:104px}
+  a.sheet::before{display:none} a.sheet:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--cc,#a99bb8) 17%,#0d0c10);border-color:var(--cc,var(--gold))}
+  a.sheet .nm{font:600 23px/1.15 'Cinzel',Georgia,serif;color:var(--cc,var(--bone))} a.sheet .ti{font:400 16px/1.35 'Alegreya Sans',system-ui,sans-serif;color:var(--bone-dim)}
+  .footer{font-size:15px;text-align:left}
+  .mk-bar{margin-top:18px} .pv{max-width:none;padding-left:0!important;padding-right:0!important}
+  @media(max-width:560px){.wrap{padding:0 14px}header{padding-top:26px}.grid{grid-template-columns:1fr 1fr;gap:9px}#grid-reference{grid-template-columns:1fr}a.sheet{padding:14px;min-height:88px}a.sheet .nm{font-size:19px}a.sheet .ti{font-size:15px}.tabs{width:100%}.tab{flex:1}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">The Dark Pantheon</div>
-    <h1>Party Sheets</h1>
-    <div class="sub">Mythic Covenant · live combat &amp; ability references</div>
-    <div class="synced-note">Trackers sync across the table in real time · look for <b>●&nbsp;synced</b> in the corner of each sheet</div>
+    <div><h1>The Dark Pantheon</h1><div class="sub">Mythic Covenant character sheets. Everything you change syncs to the table.</div></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-tab="sheets" aria-selected="true">Sheets</button>
+      <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
+    </nav>
   </header>
-
-  <nav class="tabs" role="tablist">
-    <button class="tab on" role="tab" data-tab="sheets" aria-selected="true">Sheets</button>
-    <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
-  </nav>
 
   <section class="tabpane" id="pane-sheets">
 
-  <h2 class="grouphead">Player Characters</h2>
+  <h2 class="grouphead">Characters</h2>
   <div class="grid" id="grid-players"></div>
 
   <h2 class="grouphead">Reference</h2>
@@ -157,8 +169,6 @@
     <div class="mk-bar"><span class="syncpill" id="mk-pill">connecting…</span></div>
     <div id="mk-out"><div class="waiting"><h1>Market</h1><p>Loading today's stalls…</p></div></div>
   </section>
-
-  <div class="footer">The Dark Pantheon · edit the SHEETS array at the bottom of this file to rename cards or add players.</div>
 </div>
 
 <script>
@@ -173,7 +183,7 @@ var SHEETS = [
   { group:'players', file:'beatrix.html',      name:'Beatrix',     subtitle:'The Harvesting Princess', tbd:false },
   { group:'players', file:'yohan.html',      name:'Yohan',     subtitle:'The Diamond in the Rough', tbd:false },
   { group:'players', file:'melissa.html',      name:'Melissa',     subtitle:'Seals of the Ancients', tbd:false },
-  { group:'reference', file:'rules.html',     name:'Mythic Covenant', subtitle:'System Reference · rules, rulings &amp; calculators', rules:true },
+  { group:'reference', file:'rules.html',     name:'Rules', subtitle:'The player\'s handbook, with rulings and calculators', rules:true },
   { group:'reference', file:'trees.html',     name:'Upgrade Trees', subtitle:'Equipment upgrades (character trees are in Foundry)', rules:true },
   { group:'reference', file:'sector-map.html', name:'Sector Map', subtitle:'Labs &amp; forest sections · live disturbance reports', rules:true },
   { group:'reference', file:'barrier-hunt.html', name:'The Bloom Barrier', subtitle:'Final sector hunt · live generator map', rules:true }
@@ -187,7 +197,7 @@ function card(s){
   var ti = s.tbd
     ? '<div class="ti tbd">set subtitle — TBD</div>'
     : '<div class="ti">'+ (s.subtitle||'') +'</div>';
-  a.innerHTML='<div class="nm">'+s.name+'</div>'+ti+'<div class="go">open →</div>';
+  a.innerHTML='<div class="nm">'+s.name+'</div>'+ti;
   return a;
 }
 SHEETS.forEach(function(s){
