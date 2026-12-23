@@ -164,7 +164,7 @@ label.rl input{font:16px "Alegreya Sans",sans-serif;background:#0f1d16;color:var
       </ul></details>
       <details><summary>The labs</summary><ul>
         <li>Each lab's main building stands in row A (1A to 10A), and most labs keep field stations (▲) further down their column. The labs are still running: each round something may happen at a main building or a station, spilling onto the sectors around it for that round. Check the top of this page; the area is outlined in gold on the map.</li>
-        <li><b>Amnesia fog</b> hangs over Labs 5–6, starting at rows A–B, from the memory research. Leaks can push it further down. You need at least a Basic gas mask to go in, and a weak mask may not keep all of the gas out.</li>
+        <li><b>Amnesia fog</b> hangs over Labs 5–6, starting at rows A–B, from the memory research. Leaks can push it further down. You need at least a Basic gas mask to go in, and a weak mask may not keep all of the gas out: if it gets through, roll a Constitution saving throw.</li>
       </ul></details>
       <details><summary>Winning</summary><p>Disable every generator, then get a group into 10A. Beat the father there, with nothing following whoever enters, for the best outcome.</p></details>
     </div>
@@ -257,18 +257,22 @@ function control(){
   const el=document.getElementById("ctl");
   if(el.contains(document.activeElement)&&document.activeElement.matches("input,textarea"))return;
   const roll=(document.getElementById("roll")||{}).value||"";
+  const keepV={};el.querySelectorAll("input[id]").forEach(i=>{if(i.id!=="roll"&&i.value)keepV[i.id]=i.value});
   let h=`<h2>Your turn</h2>`;
   if(!P.roster.length){el.innerHTML=h+`<p class="tag">Waiting for the DM to start the hunt.</p>`;return}
   h+=`<p class="note" style="margin:0 0 6px">I'm playing:</p><div class="btns">${P.roster.map((r,i)=>`<button class="t sm" data-me="m${i}" aria-pressed="${!!me&&me.k==="m"&&me.i===i}">${esc(r.name)}</button>`).join("")}${P.sup.map((s,i)=>`<button class="t sm" data-me="s${i}" aria-pressed="${!!me&&me.k==="s"&&me.i===i}">${esc(s.name)}</button>`).join("")}</div>`;
   if(P.phase==="father")h+=`<div class="banner bad">The father is moving. Hold until the next round.</div>`;
   {const cg=myGroup();if(cg&&cg.check)h+=`<div class="banner bad"><b>The swarm is on you!</b> Roll Stealth${cg.m.length>=3?" (disadvantage: big group)":""} to stay unseen.<label class="rl" style="margin-top:6px">Roll total <input id="sroll" type="number" inputmode="numeric" placeholder="e.g. 31"></label><div class="btns"><button class="t sm" data-req="swarm">Send roll</button></div></div>`}
+  {const cg=myGroup(),gs=cg?(P.gas||[]).filter(i=>cg.m.includes(i)):[];
+    gs.forEach(i=>{h+=`<div class="banner bad"><b>The memory gas gets through to ${esc((P.roster[i]||{}).name)}!</b> Roll a Constitution saving throw to keep a clear head.<label class="rl" style="margin-top:6px">Save total <input id="gas${i}" type="number" inputmode="numeric" placeholder="e.g. 24"></label><div class="btns"><button class="t sm" data-req="gas" data-m="${i}">Send save</button></div></div>`})}
   if(!canSend())h+=`<div class="banner bad">Offline: you can look, but moves can't be sent.</div>`;
   const mg=myGroup(),ms=mySup();
   if(mg){
     const left=mv(mg)-mg.steps;
     h+=`<h3>${esc(gName(mg))} · ${nm(mg.x,mg.y)}</h3><p class="note" style="margin:0">Gear: ${mg.m.map(i=>{const r=P.roster[i]||{},it=(P.items||{})[r.item];return`${esc(r.name)} (${({none:"no mask",basic:"Basic mask",improved:"Improved mask",expert:"Expert mask"})[r.mask||"basic"]}${it?`, <span title="${esc(it.d)}" style="color:var(--ink)">${esc(it.n)}</span>${r.item==="cell"&&r.cellUsed?" spent":""}`:""})`}).join(" · ")}</p><p class="note" style="margin:0">Moves left ${left} of ${mv(mg)}${mg.acted?` · <b style="color:var(--gold)">acted (${esc(mg.acted)})</b>`:""}${mg.relay?" · Relay +5 ready":""}${mg.hid?' · <span style="color:var(--elf)">hidden this round</span>':""}${mg.fly?` · <span style="color:#ff9a8a">${mg.fly} fl${mg.fly===1?"y":"ies"} found on you</span>`:""}${mg.lost?' · <span style="color:#ff9a8a">loses this action</span>':""}${mg.snare?` · <span style="color:#ff9a8a">can't move ${mg.snare==="now"?"this":"next"} round</span>`:""}${mg.mud?' · <span style="color:#ff9a8a">stuck in mud (−1 move)</span>':""}${mg.cut?` · <span style="color:#ff9a8a">cut off: ${mg.cut} sector this round</span>`:mg.cutNext?' · <span style="color:#ff9a8a">cut off next round</span>':""}</p>`;
     h+=`<div class="btns" style="margin-top:8px"><button class="t sm" data-tool="move" aria-pressed="${tool==="move"}">Move</button>${mg.x===9?`<button class="t sm" data-tool="burrow" aria-pressed="${tool==="burrow"}">Ride the Burrow</button>`:""}</div>`;
-    h+=`<p class="note" style="margin:6px 0">${tool==="sky"?"Skyward: tap any sector for Damas to fly to (not 10A while the barrier stands). Tap Fly again to cancel.":tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs a Geology check: put your roll in the box first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
+    h+=`<p class="note" style="margin:6px 0">${tool==="sky"?"Skyward: tap any sector for Damas to fly to (not 10A while the barrier stands). Tap Fly again to cancel.":tool==="burrow"?`Tap any Lab 9 sector. Uses your whole move.${P.burrow?"":` The first ride needs a Geology check: put it in the Geology box below first.`}`:"Tap a highlighted sector to move there. You reveal every sector on the way. Move first, then act."}</p>`;
+    if(tool==="burrow"&&!P.burrow)h+=`<label class="rl">Geology roll for 9B <input id="geo" type="number" inputmode="numeric" placeholder="e.g. 30"></label>`;
     h+=`<label class="rl">Your roll total <input id="roll" type="number" inputmode="numeric" value="${esc(roll)}" placeholder="e.g. 31"></label>
       <div class="btns"><button class="t sm" data-req="disable" ${(P.cells[K(mg.x,mg.y)]||{}).r==="hit"?"":"disabled title='Only on a Hit'"}>Disable (Arcana${((P.bfx||[])[bandOf(mg.y)]||{}).og?", overgrown":""})</button><button class="t sm" data-req="hide">Hide (Stealth)</button></div>
       <p class="note" style="margin:6px 0 0">Move first. Then one action: on a Hit, Disable or Hide; on a Miss, Hide. Hiding means the father's swarm and scavengers can't find you this round, and you shake off anything following you. The more closely you're followed, the harder hiding gets. Roll with your own modifiers; Relay's +5 is added for you.</p>`;
@@ -297,7 +301,7 @@ function control(){
   }else h+=`<p class="tag" style="margin-top:8px">Pick who you're playing.</p>`;
   const mine=sent.slice(-4).reverse().map(id=>{const a=(P.acks||[]).find(x=>x.id===id);return a?`<li class="${a.ok?"ok":"no"}">${a.ok?"✓":"✕"} ${esc(a.msg)}</li>`:`<li class="wait">… Sent. Waiting for the DM's page${P.auto===false?" (the DM is approving moves by hand)":""}.</li>`}).join("");
   if(mine)h+=`<ul class="plain res">${mine}</ul>`;
-  el.innerHTML=h;
+  el.innerHTML=h;Object.entries(keepV).forEach(([k,v])=>{const i=document.getElementById(k);if(i)i.value=v});
 }
 function side(){
   const u=P.unease;
@@ -331,7 +335,7 @@ g.addEventListener("click",e=>{
   if(mg&&tool==="sky"){tool="move";send({t:"ability",g:mg.id,m:skyM,x,y});return}
   if(mg&&tool==="whistle"){if(!b.classList.contains("reach"))return;tool="move";send({t:"whistle",g:mg.id,n:whN,x,y});return}
   if(mg&&b.classList.contains("reach")){
-    if(tool==="burrow"){const r=(document.getElementById("roll")||{}).value;send({t:"burrow",g:mg.id,x,y,roll:+r||0});tool="move";return}
+    if(tool==="burrow"){const r=+((document.getElementById("geo")||{}).value)||+((document.getElementById("roll")||{}).value)||0;if(!P.burrow&&!r){alertLine("Put your Geology roll in the box first: the collapsed stretch at 9B needs it.");return}send({t:"burrow",g:mg.id,x,y,roll:r});tool="move";return}
     send({t:"move",g:mg.id,x,y});return;
   }
   if(ms&&tool!=="move"){
@@ -348,6 +352,7 @@ document.getElementById("ctl").addEventListener("click",e=>{
   if(b.dataset.me){const k=b.dataset.me[0],i=+b.dataset.me.slice(1);me={k,i};tool=k==="m"?"move":"scan";try{localStorage.setItem("bh_me",JSON.stringify(me))}catch(x){}render();return}
   if(b.dataset.tool){tool=tool===b.dataset.tool&&(b.dataset.n==null||+b.dataset.n===whN)?"move":b.dataset.tool;if(b.dataset.m)skyM=+b.dataset.m;if(b.dataset.n!=null)whN=+b.dataset.n;render();return}
   const r=b.dataset.req;if(!r)return;const mg=myGroup(),ms=mySup(),roll=+((document.getElementById("roll")||{}).value)||0;
+  if(r==="gas"&&mg){const i=+b.dataset.m,v=+((document.getElementById("gas"+i)||{}).value)||0;if(!v){alertLine("Put the saving throw in the box first.");return}send({t:"gas",g:mg.id,m:i,roll:v});return}
   if(r==="swarm"&&mg){const v=+((document.getElementById("sroll")||{}).value)||0;if(!v){alertLine("Put your Stealth roll in the box first.");return}send({t:"swarm",g:mg.id,roll:v});return}
   if(["disable","hide","talk"].includes(r)){if(!mg)return;if(!roll){alertLine("Put your roll total in the box first.");return}send({t:r,g:mg.id,roll});document.getElementById("roll").value="";return}
   if(r==="ability"&&mg){const ms2=document.getElementById("msup");send({t:"ability",g:mg.id,m:+b.dataset.m,dir:b.dataset.dir||"",s:ms2?+ms2.value:0});return}
