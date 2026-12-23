@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Arcadian Winter */
 :root{--void:#060506;--panel:#191412;--line:#372d2a;--line2:#4d403d;--bone:#f3f1ee;--dim:#ada5a3;--dimmer:#867c79;--gold:#ff9a5c;--soul:#e2572b;--veil:#f3f6fb;--ac:#e2572b;--brand:#e2572b;--fd:'IM Fell English SC',var(--fh);}
@@ -542,5 +542,75 @@ return {
 ;(function(C){if(!C)return;C.hitSeed={"weapons": {"Pale Embrace": {"stat": "dex", "prof": true, "bonuses": [["Upgrades", 2], ["Weapon XP", 1]]}}};})(window.CHAR);
 ;(function(C){if(C){C.accent="#e2572b";C.theme={name:"Arcadian Winter",ac2:"#f3f6fb"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;},r=function(S,k){return Number(S.res[k])||0;},mode=function(m){return function(S){return S.tx.on&&S.tx.mode===m;};};
+C.guide={
+plan:"Land three claw hits in a row to set a Witch's Mark, then put a hex on it. In the Iron Maiden, your faction decides the rest.",
+now:[
+ [function(S){return S.tx.on&&!S.tx.mode;},"No faction is channelled. That's a bonus action and 20 TL.","Channel Faction"],
+ [function(S,d){return S.tx.on&&S.tl.cur<d.tlMax/4&&S.tl.cur>0;},"TL is under a quarter: Overblaze is running and costs you HP each turn.","Overblaze"],
+ [mode("aeth"),"Aethyra: heal and shield the group with Veiled spirits."],
+ [mode("bast"),"Bastem: hold the line and let them hit you."],
+ [mode("croq"),"Croqur: chase marked targets and stack Mind Spikes."],
+ [function(S){return S.combat.on&&!r(S,"tempo");},"No Tempo left: Wave Dashing and Parry are off until a short rest."]],
+turn:[
+ ["start","Start of turn",[
+  ["Rotating Spark","Each online core gives 10 TL.",{form:true}],
+  ["Sorrowed Life","Sorrowed HP turns into real HP.",{w:mode("aeth")}],
+  ["Chosen Sorrow","Name a damage type to resist.",{w:mode("aeth")}]]],
+ ["bon","Bonus action: pick one",[
+  ["Wave Dashing (on her turn)","Not in reach yet? Close in and commit a rhythm."],
+  ["Flurry of Blows","In reach: more strikes, more hits in a row.",{as:"Flurry of Blows",tl:0}],
+  ["Channel Faction","Swap or start a faction.",{form:true}],
+  ["Rotating Spark","Bring another core online early in the fight.",{form:true}],
+  ["Hex of Misfortune","The target is marked: hex it. This one ruins attacks and saves.",{as:"Hex (Misfortune)"}],
+  ["Hex of Binding","The marked target wants to run.",{as:"Hex (Binding)"}],
+  ["Veiled Sacrifice","An ally needs a burst of healing now.",{w:mode("aeth")}],
+  ["Psychic Harvest","Three spikes on a target: damage and a stun.",{w:mode("croq")}]]],
+ ["act","Action: pick one",[
+  ["Pale Embrace","Default: claw attacks. Three hits in a row set the Mark.",{as:"Attack with the claws"}],
+  ["Waywire: Reel","Swap one attack to pull a target in. It speeds up the Mark."],
+  ["Weeping Veil","Put Veiled spirits on the field first.",{w:mode("aeth")}],
+  ["Cathedral Rupture","Fire every nail at a crowd around you.",{w:mode("bast")}],
+  ["Devour Thought","Strip a spiked target's reactions.",{w:mode("croq")}],
+  ["Infinite Palm Strike","Enemies in a line and HP to spare."]]],
+ ["free","Free",[
+  ["Lost Essence","Attach a Veiled to an ally.",{w:mode("aeth")}],
+  ["Astral Displacement","Before a hit: take away an arm, a leg or its reactions for 50 HP."],
+  ["Slayer’s Initiative","A second bonus action this turn. Free after a crit or a kill."]]],
+ ["end","Before you end",[
+  ["=Watch the Mark","It lasts three rounds. Extend it for 10 TL if you still need it."],
+  ["=Keep one Tempo and one reaction","That's what Wave Dashing and Parry need."]]]],
+react:[
+ ["You're hit in the Iron Maiden","Riftbound","Halve it and gain TL, once per round.",{form:true}],
+ ["An enemy moves or misses within 20 ft","Wave Dashing","Punish it right away."],
+ ["A melee attack hits you","Parry","Strike back. If you lose the roll it hurts more."],
+ ["An attack hits you outside the form","Deflect Attacks","Cut the damage.",{form:false}],
+ ["A spell targets you or an ally in reach","Wheel of the Wayward","Throw it off course. It costs HP by spell level."],
+ ["A marked enemy hits you","Bounded by Fate","Give up the Mark to halve the damage."],
+ ["An ally within 30 ft takes damage","Shared Lament","Take up to half of it.",{w:mode("aeth")}],
+ ["You take 20 or more from one source","Bastem's Judgement","Answer with a nail.",{w:mode("bast")}],
+ ["A target has two Mind Spikes","Possession","Move it or force its attack.",{w:mode("croq")}]],
+open:[
+ ["Wave Dashing (on her turn)","Get in and start the streak."],
+ ["Pale Embrace","Three hits on one target. Don't split them until it's marked.",{as:"Claws on one target"}],
+ ["=Raise the Iron Maiden","75 TL, then 20 TL each round before your cores.",{tl:75,form:false}],
+ ["Rotating Spark","Cores pay back more the earlier they start.",{form:true}]],
+big:[
+ ["Waywire: Severance Cradle","Croqur, on a marked target: a full claw flurry with advantage.",{w:mode("croq")}],
+ ["Malefic Imprint","Several marked creatures: hex them all at once."],
+ ["Ultimate Hex of Tragedy","The strongest single hex, for the main target."],
+ ["Slayer’s Initiative","Use the second bonus action for a flurry and a hex together."],
+ ["Open the gates","Trap the fight inside the Shroud."]],
+low:[
+ ["Riftbound","For 15 more TL it negates a physical hit completely.",{form:true}],
+ ["Rejuvenating Mark","Turn a Mark into temporary HP."],
+ ["Weeping Veil","Aethyra: spirits heal you and the group.",{w:mode("aeth")}],
+ ["Quick Thought","More reactions for three rounds."],
+ ["=Mind your HP costs","Geibo techniques are paid in HP. Stop using them when you're low."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

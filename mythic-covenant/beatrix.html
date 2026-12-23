@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Playfair+Display+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Harvest */
 :root{--void:#050904;--panel:#111c10;--line:#273b26;--line2:#3a5237;--bone:#eef0e2;--dim:#a1b1a0;--dimmer:#778a75;--gold:#e3c27a;--soul:#6cc070;--veil:#e3c27a;--ac:#6cc070;--brand:#6cc070;--fd:'Playfair Display SC',var(--fh);}
@@ -767,5 +767,72 @@ document.head.appendChild(st);
 ;(function(C){if(!C)return;var U={"kitSrc": {"heart": "feat", "traps": "feat", "toxins": "class", "sylvantox": "class", "inv": "class", "princess": "tx", "rgr": "class", "vines": "feat", "weapon": "feat"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#6cc070";C.theme={name:"Harvest",ac2:"#e3c27a"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;},sap=function(n){return function(S){return Number(S.res.sap)>=n;};};
+C.guide={
+plan:"Grow vines early, let them pay you in Sap, and shoot or slash while the garden works for you. Keep a reaction for whoever walks into range.",
+now:[
+ [function(S){return S.combat.on&&!S.res.vines&&S.res.rapid>0;},"No vines are out. Spend a bonus action to plant one.","Rapid Growth"],
+ [sap(4),"You have 4 or more Sap: upgrade a vine that has been out long enough, or feed the Heart.","Vine Tiers"],
+ [function(S,d){return !S.tx.on&&half(S,d)&&S.tl.cur>=80;},"You're below half HP and can afford the transformation (80 TL)."],
+ [function(S,d){return half(S,d)&&S.res.baby>0&&S.tl.cur>=10&&S.res.vines>0;},"Save 10 TL so a dying vine can be kept alive.","My Baby"]],
+turn:[
+ ["start","Start of turn",[
+  ["Sap","Collect it first: each Harvester pays 1, more once upgraded."],
+  ["Growing","If the Heart is out it eats now. Have the Sap ready or it wilts a stage."],
+  ["Bloom Mana","When the Heart eats, pick one use for the mana."]]],
+ ["free","Free, any time this turn",[
+  ["Vine Tiers","Verdant: 2 Sap for a vine that has been out 2 rounds. Elder: 4 Sap after 4 rounds."],
+  ["Feeding","Extra Sap goes into the Heart, once per turn."],
+  ["Coated Strikes","Coat this turn's arrows with a prepared potion or poison.",{as:"Coated Strikes (Bow)"}]]],
+ ["bon","Bonus action: pick one",[
+  ["Rapid Growth","No garden yet? Plant a vine. This is the usual first choice."],
+  ["Blooming Heart","Vines are up and the fight will be long: plant the Heart instead."],
+  ["Natural Cycle","Swap weapon form for a bonus. To Bow: flowers and accuracy. To Blades: spend flowers for damage and Sap."],
+  ["Overharvest","A Harvester that hasn't acted gives 2 more Sap, then rests until your next turn."],
+  ["Envenomed Attack","Poison your weapon before a big round of attacks."],
+  ["Nature's Veil","You need to vanish until the end of your next turn."]]],
+ ["act","Attack action",[
+  ["=Bow: 3 arrows","From range. Split them, or stack one target that already has flowers."],
+  ["=Blades: 2 strikes","Up close. Land both for temporary HP."],
+  ["Extra Attack (Plantsmith)","Swap an attack to command a vine when the vine is in a better spot than you.",{as:"Direct a vine"}],
+  ["Deadly Traps","Swap an attack to set or spring a trap piece."],
+  ["=Add a toxin","Once per turn, when a poisoned weapon deals damage, spend a slot for a toxin."],
+  ["Uncoordinated","Stop it from answering back.",{as:"Toxin: no reactions"}],
+  ["Paraplegia","Keep it where the vines are.",{as:"Toxin: can't move"}]]],
+ ["end","Before you end",[
+  ["=Check your distance","Stay within 20 ft of where enemies will enter so Thorny Approach can fire."],
+  ["=Keep a reaction","Your reactions do as much work as your turn."]]]],
+react:[
+ ["An enemy comes within 20 ft","Thorny Approach","Shoot it and pin it in place."],
+ ["An enemy enters a vine's reach","Overgrown Roots","Uses the vine's reaction, not yours."],
+ ["A melee attack targets you (Blades out)","Leafy Torrent","Spin away and answer it, once per turn."],
+ ["A flowered enemy misses you","Bloom and Wither","Grow another flower on it."],
+ ["You're about to take a big hit","Pain Tolerance","Temporary HP just before the damage lands."],
+ ["A vine or the Heart is dying","My Baby","Pay TL to keep it at half HP."]],
+open:[
+ ["Sylvan's Oblige","Pick Bow or Blades for the fight."],
+ ["Rapid Growth","First bonus action: a Harvester, so Sap starts coming in."],
+ ["Shooter (job)","Second vine: a Shooter for damage, or another Harvester in a long fight."],
+ ["Favored Enemy","Mark the main target with hunter's mark.",{as:"Hunter's Mark"}],
+ ["Blooming Heart","From round two or three, once Sap covers what it eats."]],
+big:[
+ ["Bloom Harvest","Bring a Ripening Heart to the transformation, at 5 Unease or lower. The harvest is free when you transform."],
+ ["=Transform into the Flourishing Princess","80 TL, then 30 TL each round.",{tl:80,form:false}],
+ ["Interlocking Roots","Link vines that stand together so each protects the others.",{form:true}],
+ ["Natural Cycle","Stack flowers with the Bow, then swap to Blades and cash them in."],
+ ["Stinging Application","5th-level toxin before a full round of attacks on one target."]],
+low:[
+ ["Nature's Veil","Turn invisible and reposition."],
+ ["Pain Tolerance","Use it on the biggest hit you can see coming."],
+ ["Paraplegia","Stop the one enemy that can reach you."],
+ ["Cross Pollination","Clear space around you or a vine."],
+ ["Potion of Healing","Drink one, or a better one from your bag."],
+ ["Rapid Growth","Put a vine between you and them. Leaving its side is slow."],
+ ["Tireless","Temporary HP as an action when nothing better is up."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

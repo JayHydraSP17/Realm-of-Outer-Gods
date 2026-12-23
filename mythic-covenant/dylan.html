@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Pirata+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Betrayal Banner */
 :root{--void:#080505;--panel:#1a1112;--line:#392829;--line2:#4f3a3c;--bone:#f1ece6;--dim:#afa2a3;--dimmer:#887778;--gold:#e8e4df;--soul:#e0565b;--veil:#e8e4df;--ac:#e0565b;--brand:#e0565b;--fd:'Pirata One',var(--fh);--ally:#d9b154;--foe:#e0565b;--self:#a877e0;}
@@ -528,5 +528,71 @@ return {
 ;(function(C){if(!C)return;var U={"kitSrc": {"bearerkit": "tx", "flagkit": "feat", "origin": "origin", "ravkit": "class", "vagkit": "class"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#e0565b";C.theme={name:"Betrayal Banner",ac2:"#e8e4df"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;};
+C.guide={
+plan:"Walk in, plant the flag where the fight is, and swing. You are toughest at full HP and below half, and you hit hardest below half.",
+now:[
+ [half,"Below half HP: 4 attacks, advantage on weapon attacks, +2 AC and resistance to all damage. Swing now."],
+ [function(S,d){return half(S,d)&&S.res.talent>0;},"Your 42 temporary HP is ready.","Indomitable Will"],
+ [function(S,d){return S.hp.cur>=d.hpMax&&S.combat.on;},"Full HP: you resist all damage, so be the first one in."],
+ [function(S){return S.combat.on&&!S.res.bd;},"Out of battle dice. Once per turn you can lose 12 HP to gain one.","Overexertion"]],
+turn:[
+ ["start","Start of turn",[
+  ["Battle Instinct","If you added it to initiative, its 3d6 damage lands at the start of your second turn."],
+  ["Flag of Treason","Plant the flag and choose one aura. One per turn.",{form:true}]]],
+ ["free","Which aura?",[
+  ["Mutual Ruin","Allies gain 5 AC, or enemies become vulnerable to a type you name. You lose 3 AC.",{form:true}],
+  ["Crimson Wager","Allies attack with advantage for 50 HP a round. You can't be healed.",{form:true}],
+  ["Hunter's Mark","More damage to the nearest enemy. You always count as the nearest target.",{form:true}],
+  ["Veined Ledger","Allies heal from the damage you take, but you take 1.5 times as much.",{form:true}],
+  ["Risky Road","The group needs to move or dodge. You can't fly or teleport.",{form:true}],
+  ["Final Hour","The finisher: double damage for allies below half HP. You drop to half HP and take double damage.",{form:true}],
+  ["Unbreakable Semaphore","Flip which way the banner faces, once per turn.",{form:true}]]],
+ ["bon","Bonus action: pick one",[
+  ["I Can Do Better","Advantage and 2d6 psychic on every hit this round. Costs 30 Morale after, then 3 rounds to cool down.",{form:true}],
+  ["=A bonus action maneuver","If you know one that fits, such as Bull Rush to shove or Dodge Roll to move. It's your one maneuver this turn.",{form:false}],
+  ["Indomitable Will","Below half HP and the temporary HP is still unused.",{res:{talent:1}}],
+  ["Look, I got one!","Pin one enemy to the flag.",{form:true}],
+  ["Flagbearer's Arrival","The flag is somewhere better than you are.",{form:true}],
+  ["Recall the Flag","The fight has moved away from it.",{form:true}]]],
+ ["act","Attack action",[
+  ["=Swing Bescyl 3 times","4 times below half HP. Use both hands for the Aftershock bonus."],
+  ["Battle Edge","On a hit, add a battle die to damage. Twice per turn."],
+  ["Battle Tactics","On top of that, one maneuver per turn. Pick from the ones you know."],
+  ["Reckless Onslaught","Two more attacks for 3d10 damage to yourself. Use it when a target is close to dropping.",{res:{onslaught:1}}],
+  ["Flagevin Throw","Instead of attacking: throw the flag at a group and plant it there.",{form:true}]]],
+ ["end","Before you end",[
+  ["Unforgivable Sensation","Each hit drains 10 Morale. If you broke a tier, you have an extra action to use.",{form:true}],
+  ["=Stand next to an ally's target","Enemies that try to leave within 10 ft can be grabbed."]]]],
+react:[
+ ["An enemy within 10 ft tries to leave","Where You Goin'?","Grab it in a chokehold."],
+ ["An enemy targets an ally inside the flag's radius","Better Off Alone","Shove the ally out of the way."],
+ ["You beat a fear effect","No, I'm Dylan","Send the fear back."],
+ ["A melee attack misses you","Craven","Step 5 ft without provoking."],
+ ["An opportunity attack comes up","Heel-Cutter","Add a battle die and stop it from running."]],
+open:[
+ ["Battle Instinct","Add your proficiency bonus to initiative if going first matters."],
+ ["Lightning Reflexes","One battle die on initiative, if you know this maneuver."],
+ ["Ambush Reflexes","On initiative, move up to your speed without provoking."],
+ ["Ruthless Ambusher","Then spend a battle die for a free weapon attack."],
+ ["Underhanded Blow","Hit something that hasn't acted yet to weaken it.",{res:{underhanded:1}}],
+ ["=Raise the Flagbearer of Betrayal","80 TL, then 50 TL each round, so raise it when you're already in reach.",{tl:80,form:false}]],
+big:[
+ ["Final Hour","Best when you're already below half HP. You take double damage while it stands.",{form:true}],
+ ["I Can Do Better","Advantage and extra psychic damage on every swing.",{form:true}],
+ ["Reckless Onslaught","Two more attacks before the turn ends.",{res:{onslaught:1}}],
+ ["Overexertion","Trade 12 HP for another battle die."],
+ ["Ceremonious End","A kill plants another flag on the spot.",{form:true}]],
+low:[
+ ["=Below half isn't bad for you","You resist everything and hit harder. Below a quarter, start protecting yourself."],
+ ["Indomitable Will","Temporary HP as a bonus action.",{res:{talent:1}}],
+ ["Veined Ledger","Heals the group from the damage you take. You take 1.5 times as much, so only while you resist it.",{form:true}],
+ ["Breather","Spend an action and a hit die to recover."],
+ ["Bloodthirsty Resolve","The first drop to 0 HP doesn't have to take you down.",{res:{resolve:1}}]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>
