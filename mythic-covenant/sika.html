@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Italiana&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Mindful Melodies */
 :root{--void:#070408;--panel:#16101b;--line:#31263b;--line2:#463851;--bone:#f1ecf6;--dim:#a9a0b0;--dimmer:#807689;--gold:#f0d57a;--soul:#a77bff;--veil:#7fd27a;--ac:#a77bff;--brand:#a77bff;--fd:'Italiana',var(--fh);}
@@ -598,5 +598,63 @@ function skAct(a,el,api){var id=el.getAttribute("data-id"),nn=n(el.getAttribute(
 ;(function(C){if(!C)return;var U={"kitSrc": {"bard": "class", "feat": "feat", "mindwhisper": "class", "traits": "origin", "trb": "class", "whispers": "class"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#a77bff";C.theme={name:"Mindful Melodies",ac2:"#7fd27a"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var mp=function(S){return Number(S.res.mp)||0;};
+C.guide={
+plan:"Keep one Melody going, play one free hymn every turn, and hand your attacks to allies as concordant notes.",
+now:[
+ [function(S){return S.combat.on&&mp(S)<8&&mp(S)>=3;},"MP is low. Stay with 3 MP hymns, or drink for 5 more.","Alcoholic"],
+ [function(S){return S.combat.on&&mp(S)<3;},"Not enough MP for a hymn. Drink, or use Bardic Inspiration and spells.","Alcoholic"],
+ [function(S,d){return S.hp.cur<=d.hpMax/2;},"You're below half HP. Harmony heals you too.","Melody of Harmony"]],
+turn:[
+ ["bon","Bonus action: start or change the Melody",[
+  ["Melody of Triumph","Allies need to hit or make saves."],
+  ["Melody of Serenity","Allies are being hit."],
+  ["Melody of Harmony","Allies are hurt: heals once per round."],
+  ["Melody of Mysticism","Your casters are about to go."],
+  ["Melody of Sorrow","Weaken enemy attacks and Morale."],
+  ["Melody of Madness","Someone is about to force a save."],
+  ["Bardic Inspiration","Melody already right? Give out a die instead."]]],
+ ["free","One free hymn, from the Melody you're playing",[
+  ["Hymn of the Hero","Triumph: one ally's next hit does much more."],
+  ["Hymn of Tranquility","Serenity: one ally resists all attacks this round."],
+  ["Hymn of Renewal","Harmony: extra healing for everyone."],
+  ["Hymn of Arcane Seal","Mysticism: stop enemies from casting."],
+  ["Hymn of Withering","Sorrow: damage and Morale loss."],
+  ["Hymn of Dread","Madness: frighten enemies."],
+  ["Masterful Performer","Pair a Mystic Song with the Melody for two rounds."]]],
+ ["act","Action: pick one",[
+  ["Concordance","Take the Attack action and give the attacks away as notes to allies."],
+  ["Telepathic Intrusion","Protect yourself from one enemy: it attacks you with disadvantage."],
+  ["=Cast a spell","When control or healing beats two notes. Your spells are on the Spells tab."],
+  ["Shattering Song","Break a magical silence or another barrier to your music."]]],
+ ["end","Before you end",[
+  ["=Stay within 30 ft","Creatures that leave your range stop being targets."],
+  ["=Hold 6 MP if you can","A hymn as a reaction costs 3 MP more than usual."]]]],
+react:[
+ ["Something happens that a hymn answers","Hymns","Play one as a reaction for 3 extra MP."],
+ ["Someone within 30 ft fails against charm or fear","Countercharm","They reroll."],
+ ["Another creature spends MP, or a Morale check comes up","Resonant Mindpower","Share MP, or spend 3 to help the check."],
+ ["You or an ally fail a Charisma skill check","Honeyed Words","Add 1d6 to it."],
+ ["A concordant note deals damage","Stunning Solo","Only while that Mystic Song is playing."],
+ ["A humanoid dies within 30 ft","Mantle of Whispers","Take its shadow for later.",{res:{mantle:1}}]],
+open:[
+ ["Melody of Triumph","A safe first Melody: it helps attacks and saves."],
+ ["Mental Music","If the fight starts with talking, begin a Mystic Song unseen."],
+ ["Bardic Inspiration","Give a die to whoever goes next."]],
+big:[
+ ["Hymn of Relentlessness","Triumph, 8 MP: one ally gets an extra action."],
+ ["Impossible Song","A second extra action for an ally in your Mystic Song."],
+ ["Alcoholic","Drink first: your Charisma modifier doubles and you gain a free hymn."],
+ ["Hymn of the Berserker","Madness, 8 MP: turn an enemy on its friends."]],
+low:[
+ ["Melody of Harmony","Heals everyone in range, you included."],
+ ["Hymn of Tranquility","Serenity: put the resistance on yourself."],
+ ["Telepathic Intrusion","Blunt the one enemy that is on you."],
+ ["Wasted","Over three drinks makes you Dizzy. Hymns become free, but you may lose the Melody."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

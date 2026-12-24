@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Violet Necrolien */
 :root{--void:#050407;--panel:#150f1c;--line:#30253c;--line2:#443653;--bone:#ece6f4;--dim:#a89fb1;--dimmer:#7f748b;--gold:#c9b2ff;--soul:#9b6bff;--veil:#5fe6b8;--ac:#9b6bff;--brand:#9b6bff;--fd:'Cinzel Decorative',var(--fh);}
@@ -1072,5 +1072,70 @@ window.CHAR={
 ;(function(C){if(!C)return;C.hitSeed={"weapons": {"Rayth": {"stat": "cha", "prof": true, "bonuses": [["Upgrades", 2], ["Rayth base", 3], ["Weapon XP", 1]]}, "Elyse": {"modes": [{"n": "Donned", "stat": "cha", "prof": true, "bonuses": [["Elyse", 4]]}, {"n": "Undonned", "stat": "none", "prof": false, "bonuses": [["Elyse", 4]]}]}}};})(window.CHAR);
 ;(function(C){if(C){C.accent="#9b6bff";C.theme={name:"Violet Necrolien",ac2:"#5fe6b8"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;},r=function(S,k){return Number(S.res[k])||0;};
+C.guide={
+plan:"Get next to the target, stack Hollow with Rayth until it is Hollowed, then cash in. One bonus action for control or an ally.",
+now:[
+ [function(S){return r(S,"carn")>=5;},"Carnage is full: your next attack explodes, and the blast includes you.","Carnage Feedback Loop"],
+ [function(S){return r(S,"hollow")>=5;},"Emptiness is full. Check the Senseless State before you move.","The Senseless State"],
+ [function(S){return r(S,"tithe")>=3;},"Three Tithes: hold them for bigger dice, or cash them all in.","Hollowed Cleave"],
+ [function(S){return S.combat.on&&r(S,"mp")<5;},"MP is under 5, so Resolute Mind is off. Avoid costs that take it lower.","MP Threshold Passives"]],
+turn:[
+ ["start","Start of turn",[
+  ["The Emptiness that Follows","Gain 1 Emptiness for each Hollowed creature within 10 ft."],
+  ["MP Threshold Passives","Your MP is checked now. Note which passives are on."]]],
+ ["free","Free",[
+  ["Merging Souls","Merge two souls into the colour you need, once per turn."],
+  ["Cursed Blow","Before an attack: make the target vulnerable to necrotic."],
+  ["Commands from Master","Move Elyse: cover an ally, carry someone, or call her back."]]],
+ ["bon","Bonus action: pick one",[
+  ["Rallying Mark","Default: mark the target so the next ally hits harder."],
+  ["Paladin's Smite","You just landed a hit that matters. With Rayth it becomes Hollowed Smite."],
+  ["Form: Mighty Reign","Put a Hollow stack on up to three targets at range."],
+  ["Form: Holy Weave","You're about to be focused: more AC and half damage, but blinded."],
+  ["Decay","Knock an enemy's active effect down with Sand."],
+  ["Urgent Orders","An ally is stuck: get them moving."],
+  ["Lay on Hands","Someone is dropping."]]],
+ ["act","Action: pick one",[
+  ["Rayth","Attack action: 4 attacks while you hold Rayth. The first Hollow hit adds a stack.",{as:"Attack with Rayth"}],
+  ["Emptying Save","Once per round, when Hollow damage lands, force the save for another stack."],
+  ["Battlefield Presence","Swap one attack to give an ally an extra attack."],
+  ["Hollowed Cleave","Several enemies in a line, or Tithes to spend."],
+  ["Soul Bomba","A group at range. Needs 2 Red souls."],
+  ["Weaken Mind","Before the big hits: targets take more Hollow. Needs 2 Blue souls."]]],
+ ["end","Before you end",[
+  ["=Stay beside Hollow targets","Within 10 ft of you their stacks don't fade."],
+  ["=Count your reactions","You have a lot of uses for them. Pick one or two to hold."]]]],
+react:[
+ ["An ally deals weapon damage, or is attacked","Demoralization Dice","Add damage, or cut the attack roll. Spend these before they fade."],
+ ["An enemy comes within 20 ft","Snare Reflex","Grab it and pull it in."],
+ ["An ally Elyse covers is targeted","Swirling Guard","Extra AC, and she takes the hit if it lands."],
+ ["Someone within 5 ft takes damage","Divine Allegiance","Take it for them. You can't reduce it."],
+ ["An attack or area effect is coming at you","Astral Reaping","Block it, if it has recharged.",{plain:true}],
+ ["An enemy uses an ability in your aura","Grains Against the Glass","Weaken or cancel it with Sand."],
+ ["An enemy provokes","Cinder Reprisal","Hit it with Rayth and push it."],
+ ["You need damage off your turn","Soulshard","Fire stored souls at a target you can see."]],
+open:[
+ ["Barrier Wreath","Elyse starts each fight with her dandelions."],
+ ["Unapproachable","The first attack on an ally near you has disadvantage."],
+ ["Rallying Mark","Pick the first target for the group."],
+ ["=Close the distance","Most of what you do works within 10 to 20 ft."]],
+big:[
+ ["Weaken Mind","First turn: soften the target. Needs 2 Blue souls."],
+ ["Magnum Hollow","Then the cone. Better on targets that already have stacks. Needs 2 Purple souls."],
+ ["Claim of the Hollow","Once per long rest. Double damage if the target is below half HP."],
+ ["② Anger","In the grief cycle, bigger dice on every attack for 2 MP each."],
+ ["Soul Haste","An extra action, but you lose your next turn after it ends. Needs 1 Cyan soul."]],
+low:[
+ ["Form: Holy Weave","The fastest way to halve what's coming in."],
+ ["① Denial","In the grief cycle, ignore one hit completely."],
+ ["Soul Invigoration","Resist almost everything and clear statuses. Needs 2 Green souls."],
+ ["Beastfang","Trade a stored soul for healing."],
+ ["Lay on Hands","It works on you too."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

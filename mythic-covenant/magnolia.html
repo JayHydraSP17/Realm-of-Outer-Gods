@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Marcellus+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Jade Serpent */
 :root{--void:#040908;--panel:#0f1d1a;--line:#243d38;--line2:#35544e;--bone:#e6f2ee;--dim:#9fb2ae;--dimmer:#738c87;--gold:#d9c27a;--soul:#2fbf9b;--veil:#d9c27a;--ac:#2fbf9b;--brand:#2fbf9b;--fd:'Marcellus SC',var(--fh);}
@@ -506,5 +506,61 @@ window.CHAR={
 ;(function(C){if(!C)return;var U={"kitSrc": {"feat": "feat", "sb": "class", "traits": "origin", "wiz": "class"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#2fbf9b";C.theme={name:"Jade Serpent",ac2:"#d9c27a"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var r=function(S,k){return Number(S.res[k])||0;};
+C.guide={
+plan:"One spell and one fan strike most turns. Use wind spells through the Twin Gales, and spend TL to shape the spell that matters.",
+now:[
+ [function(S){return S.combat.on&&r(S,"fans")<1;},"Both fans are out. Call one back before you attack or use the Gales."],
+ [function(S,d){return S.hp.cur<=d.hpMax/2;},"You're below half HP. Leave melee before anything else.","Ride the Winds"],
+ [function(S){return S.combat.on&&r(S,"surge")<1;},"No Arcane Surge left. A spell slot can buy more as a bonus action.","Arcane Recuperation"]],
+turn:[
+ ["free","Free, before you commit",[
+  ["Recall","Call back a thrown fan, once per turn.",{plain:true}],
+  ["Arcane Surge","Advantage on an attack, or teleport 15 ft. You can pick two options."],
+  ["Aeromancer","Wind spell through the fans: add to its DC, damage or range."],
+  ["Divine Modifications","Spend TL to change the spell. Build it on the Perfect Casting tab."]]],
+ ["bon","Bonus action: pick one",[
+  ["Spellstrike","In melee: put a spell into the fan, then hit with it."],
+  ["Quickening Surge","Cast a Spellblade spell as a bonus action and keep your action."],
+  ["Ride the Winds","Get out of reach, or into position."],
+  ["Deafening Winds","Throw the fans to silence casters."],
+  ["Vacuum Pull","Pull a target to you and knock it down."]]],
+ ["act","Action: pick one",[
+  ["=Attack action with the fans","After Spellstrike. The spell goes off on the hit."],
+  ["Lightning Bolt","Enemies in a line. One free cast each long rest."],
+  ["Fireball","Enemies in a group. Allies you choose are safe."],
+  ["Aero Barrage","One target at range, with knockback."],
+  ["Steel Wind Strike","Up to five targets spread out near you."],
+  ["Suffocate","Hold down one dangerous target."],
+  ["Tornado","Control an area for the rest of the fight."]]],
+ ["end","Before you end",[
+  ["=One concentration spell at a time","Check that the new one didn't end the old one."],
+  ["=Stand near a second target","Winds of Change can send an attack into another creature within 5 ft."]]]],
+react:[
+ ["An enemy attacks you or someone within 5 ft","Winds of Change","Turn the attack onto someone else."],
+ ["You're hit","Arcane Deflection","Cast Shield. One free use per rest."],
+ ["An enemy casts a spell","Counterspell","Stop it. Higher slots are safer."],
+ ["A charmable enemy targets you","Flirtatious","It can't target you or come closer."]],
+open:[
+ ["Arcane Armor","Check that your Aegis is up before the fight."],
+ ["Mirror Image","One free cast each long rest. Good before melee."],
+ ["Fireball","Strongest while enemies are still bunched up."],
+ ["Tornado","Or shape the field first and fight around it."]],
+big:[
+ ["Convergence","Merge two spells into one cast."],
+ ["Swift Performance","Make a big spell faster and fit another in the turn."],
+ ["Piercing Fate","The target resists your damage type or has cover."],
+ ["Chain Lightning","Your widest single-cast damage."],
+ ["Divine Correction","Pay for a second try if the attack roll must land."]],
+low:[
+ ["Ride the Winds: Enhancement","60 ft away, and you can bring someone."],
+ ["Misty Step","Out of a grab or a corner."],
+ ["Investiture of Wind","Fly, and make ranged attacks against you worse."],
+ ["Scatter","Send up to five enemies away from the group."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

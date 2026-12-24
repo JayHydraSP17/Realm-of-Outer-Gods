@@ -1193,9 +1193,67 @@ document.addEventListener("click",function(e){if(MENU&&!(e.target.closest&&e.tar
  if(document.body.classList.contains("nav-on")&&!(e.target.closest&&e.target.closest("#rail,[data-a='nav']")))document.body.classList.remove("nav-on");});
 if(SMALL.addEventListener)SMALL.addEventListener("change",function(){renderAll();});
 
+/* ===================== TURN GUIDE ===================== */
+/* What to do, in order, at the top of the Turn tab. Each character's page sets CHAR.guide (an object, or a function of (S, d) that returns one):
+   plan   one line: how the character fights
+   now    [[test(S,d), "advice", "Kit ability"?], ...]   shown only while the test holds
+   turn   [["start|free|bon|act|end", "Heading", [entries]], ...]   the steps of a turn, in order
+   react  [["When this happens", "Kit ability", "tip", options?], ...]
+   open / big / low   [entries]   start of the fight, the big turn, when it goes wrong
+   An entry is ["Kit ability", "tip", options?]. The name must match the Kit, which supplies the rules text, the cost and the pay button.
+   "=Label" is a plain step with no Kit entry. Options: as (short name to show), form (true: only while transformed, false: only before; left out of the turn and reactions when it doesn't apply, dimmed in the other tabs),
+   tl / res (a cost to check that the Kit entry doesn't carry), w(S,d) (show only when true),
+   plain (still show it, without rules text, when an older save's equipment doesn't list it).
+   Abilities the character hasn't taken yet are left out. */
+var GD_TABS=[["turn","Your turn"],["react","Reactions"],["open","Fight starts"],["big","Big turn"],["low","In trouble"]],GD_OPEN={};
+function gdConf(d){try{return typeof C.guide==="function"?C.guide(S,d):C.guide;}catch(e){if(window.console)console.error("guide",e);return null;}}
+function gdKit(){var m={};kxAll().forEach(function(k){var n=String(k.a.n).toLowerCase(),o=m[n];if(!o||(!gdOwn(o)&&gdOwn(k)))m[n]=k;});return m;}
+/* Taken = ticked in the Kit. If nobody has ticked or unticked it yet, a class-level requirement ("Rgr 14") is checked against the class levels. */
+function gdOwn(k){if(k.a.lock)return false;if(!k.a.unlock||S.kitOwn[k.key])return true;if(S.kitOwn[k.key]===false)return false;
+ var m=/^([A-Za-z]+) (\d+)$/.exec(k.a.req||""),re=m&&new RegExp("^"+m[1].split("").join("[a-z]*"),"i");
+ return !!m&&S.classes.some(function(c){return re.test(c.name)&&num(c.level)>=num(m[2]);});}
+function gdTest(f,d){try{return !!f(S,d);}catch(e){if(window.console)console.error("guide",e);return false;}}
+function gdPhase(){if(!(S.combat&&S.combat.on))return "out";var P=phase();return P.en?"off":(num(S.round)<=1&&!P.st)?"open":"turn";}
+function gdTab(){var ph=gdPhase()+S.round,g=S.ui.gd||{};if(g.tab&&g.ph===ph)return g.tab;var p=gdPhase();return p==="off"?"react":p==="open"?"open":"turn";}
+/* Why an entry can't be used right now, or "" when it can. */
+function gdBlock(k,o,step){var a=k?k.a:{},p=a.pay||{},tl=o.tl||p.tl,r=Object.assign({},p.res||{},o.res||{}),i;
+ if(C.tx&&o.form===true&&!S.tx.on)return "after transforming";
+ if(C.tx&&o.form===false&&S.tx.on)return "already transformed";
+ if(!tl&&a.cost){i=/^(\d+) TL\b/.exec(a.cost);if(i)tl=num(i[1]);}
+ if(tl&&C.tl!==false&&num(S.tl.cur)<tlCostFor(tl,true))return "needs "+tlCostFor(tl,true)+" TL";
+ for(i in r)if(S.res[i]!=null&&num(S.res[i])<r[i]){var R=(C.resources||[]).filter(function(x){return x.id===i;})[0];return "no "+(R?R.name.replace(/ \(.*| ·.*/,""):i)+" left";}
+ if(p.hp&&num(S.hp.cur)<=p.hp)return "needs "+p.hp+" HP";
+ if(step==="react"&&S.eco.rx&&S.eco.rx.left<1)return "no reactions left";
+ return "";}
+function gdRow(kit,e,d,step,when){var n=e[0],o=e[2]||{},k=n.charAt(0)==="="?null:kit[n.toLowerCase()];
+ if(o.w&&!gdTest(o.w,d))return "";
+ if(C.tx&&o.form!=null&&o.form!==!!S.tx.on&&!/^(open|big|low)$/.test(step))return "";
+ if(n.charAt(0)!=="="&&(k?!gdOwn(k):!o.plain))return "";
+ var no=gdBlock(k,o,step),lab=o.as||(k?k.a.n:n.replace(/^=/,"")),id=step+"|"+n+"|"+(when||""),cost=k&&k.a.cost;
+ var top=(when?'<span class="gd-w">'+esc(when)+'</span>':'')+'<span class="gd-n">'+esc(lab)+'</span>'+(cost?'<span class="tag gold">'+esc(cost)+'</span>':'')+(no?'<span class="tag gd-no">'+esc(no)+'</span>':'')+'<span class="gd-t">'+e[1]+'</span>';
+ if(!k)return '<div class="gd-i'+(no?' off':'')+'"><div class="gd-s">'+top+'</div></div>';
+ return '<details class="gd-i'+(no?' off':'')+'" data-gd="'+esc(id)+'"'+(GD_OPEN[id]?' open':'')+'><summary class="gd-s" title="Show the full rules">'+top+'</summary><div class="gd-x"><div>'+(k.a.text||"")+'</div><div class="row">'+
+  (k.a.pay&&!no?'<button class="btn sm pri" data-a="pay" data-id="'+esc(k.key)+'">'+payLabel(k.a.pay)+'</button>':'')+(k.a.dmg?'<button class="btn sm" data-a="kxcalc" data-id="'+esc(k.key)+'">→ damage</button>':'')+'<button class="btn sm" data-a="gdgo" data-id="'+esc(k.key)+'">Open in the Kit</button></div></div></details>';}
+function renderGuide(d){var G=gdConf(d);if(!G)return "";var kit=gdKit(),off=!!S.ui.gdOff,tab=gdTab(),h='<section id="guide" class="gd"><div class="gd-h"><h2>Turn guide</h2>';
+ if(!off){h+='<div class="gd-tabs" role="tablist">';GD_TABS.forEach(function(t){if((G[t[0]]||[]).length)h+='<button class="chip'+(tab===t[0]?' on':'')+'" role="tab" aria-selected="'+(tab===t[0])+'" data-a="gdtab" data-id="'+t[0]+'">'+t[1]+'</button>';});h+='</div>';}
+ h+='<button class="btn sm gd-hide" data-a="gdoff" aria-expanded="'+!off+'">'+(off?'Show':'Hide')+'</button></div>';
+ if(off)return h+'</section>';
+ if(G.plan)h+='<p class="gd-plan">'+G.plan+'</p>';
+ var now=(G.now||[]).filter(function(x){if(x[2]){var k=kit[x[2].toLowerCase()];if(!k||!gdOwn(k))return false;}return gdTest(x[0],d);}).slice(0,4);
+ if(S.eco.rx&&S.eco.rx.left<1&&S.combat&&S.combat.on)now.unshift([0,"No Dynamic Reactions left: you are <b>Vulnerable</b> until they refresh."]);
+ if(now.length)h+='<div class="gd-now"><b>Right now</b><ul>'+now.map(function(x){return '<li>'+x[1]+(x[2]?' <button class="gd-l" data-a="gdgo" data-id="'+esc(kit[x[2].toLowerCase()].key)+'">Rules</button>':'')+'</li>';}).join("")+'</ul></div>';
+ if(tab==="turn"){var P=phase();h+='<ol class="gd-steps">';(G.turn||[]).forEach(function(s){
+   var used=s[0]==="start"?P.st:s[0]==="end"?P.en:s[0]==="bon"?S.eco.bon&&S.eco.bon.left<1:s[0]==="act"?(S.eco.act&&S.eco.act.left<1)||(S.eco.atk&&S.eco.atk.left<1):false;
+   var rows=s[2].map(function(e){return gdRow(kit,e,d,s[0]);}).join("");if(!rows)return;
+   h+='<li class="gd-step'+(used?' used':'')+'"><h3>'+esc(s[1])+(used?' <span class="tag">done</span>':'')+'</h3>'+rows+'</li>';});h+='</ol>';}
+ else h+='<div class="gd-list">'+(G[tab]||[]).map(function(e){return tab==="react"?gdRow(kit,[e[1],e[2],e[3]],d,"react",e[0]):gdRow(kit,e,d,tab);}).join("")+'</div>';
+ return h+'</section>';}
+document.addEventListener("toggle",function(e){var t=e.target,id=t&&t.getAttribute&&t.getAttribute("data-gd");if(id)GD_OPEN[id]=t.open;},true);
+
 /* ===================== RENDER: TURN ===================== */
 function renderTurn(d){var h="";
  if(S.dead)h+='<div class="collapse"><h3>Dead</h3><p>Her max HP reached 0 while burning. No death saves. A long rest (or the DM) clears this flag.</p></div>';
+ h+=renderGuide(d);
  if(C.tx)h+=txHome()?renderTxSummary(d):renderTx(d);
  h+='<section id="economy"><h2>Action economy <span class="sub2">action, bonus and attacks refill at end of round · reactions at start of turn</span></h2><div class="grid3">';
  econDefs().forEach(function(e){var st=S.eco[e.id];h+='<div class="res"><div class="rn">'+esc(e.name)+'<small>'+st.left+'/'+st.max+'</small></div><div class="pips">';
@@ -2288,6 +2346,9 @@ function uiAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("
  case "kxcompact":S.ui.kxCompact=!S.ui.kxCompact;return true;
  case "kxclear":S.ui.kitKind="all";S.ui.kitSrc="all";S.ui.kitQ="";return true;
  case "kxgo":var sec=document.getElementById("kx-"+id);if(sec){if(sec.hidden){S.ui.kitKind="all";S.ui.kitSrc="all";S.ui.kitQ="";save();renderAll();sec=document.getElementById("kx-"+id);}if(sec)sec.scrollIntoView({block:"start"});}return false;
+ case "gdtab":S.ui.gd={tab:id,ph:gdPhase()+S.round};return true;
+ case "gdoff":S.ui.gdOff=!S.ui.gdOff;return true;
+ case "gdgo":jump({ab:1,key:id});return false;
  case "kxopen":if(window.getSelection&&String(window.getSelection())!=="")return false;el.classList.toggle("open");return false;
  case "kxcalc":var hit=kxAll().filter(function(x){return x.key===id;})[0];if(!hit||!hit.a.dmg)return false;S.dmg.expr=(typeof exprFrom==="function"&&exprFrom(hit.a.dmg))||hit.a.dmg;S.dmg.label=hit.a.n;S.dmg.fromSrc=true;S.dmg.atk=hit.a.k==="attack";S.ui.pane="turn";save();renderAll();setTimeout(function(){var x=$("damage");if(x)x.scrollIntoView({block:"start"});},40);flash(hit.a.n+" sent to the damage calculator");return false;
  case "hitedit":S.ui.hitOpen=S.ui.hitOpen===id?"":id;return true;
@@ -2302,6 +2363,7 @@ function uiAct(a,el,d){var id=el.getAttribute("data-id"),n=num(el.getAttribute("
   var msg=(m?m.name:"Barrier")+" broke · stored "+st+": the creature that broke it makes a CHA save. Fail: "+st+" damage and Stunned. Success: "+Math.floor(st/2)+".";logline(msg);flash(msg);return true;}
  return null;}
 function uiAfterRender(d){uiState();
+ var gd=$("guide"),tb=$("body-turn");if(gd&&tb&&!S.dead&&tb.firstElementChild!==gd)tb.insertBefore(gd,tb.firstChild);/* above the panels a page's own render hook puts first */
  var t=!!(S.tx&&S.tx.on);if(S.pct.txWas!==t){var ch=false;uiMods().forEach(function(m){if(m.tx){if(S.pct.on[m.id]!==t)ch=true;S.pct.on[m.id]=t;}});S.pct.txWas=t;if(ch){save();renderSoon();}}
  (C.streaks||[]).forEach(function(z){if(!z.gate)return;var t=S.streak[z.id],g=stkGate(z);if(t.gw&&!g&&num(t.n)){t.n=0;save();renderSoon();}t.gw=g;});
  KX_HIDDEN={};(C.kitPanes||[]).forEach(function(p){var b=$("body-"+p.id),btn=document.querySelector('.rail-btn[data-id="'+p.id+'"]');

@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Diamond in the Rough */
 :root{--void:#090704;--panel:#1c160f;--line:#3c3125;--line2:#534636;--bone:#f4eee2;--dim:#b1a99f;--dimmer:#8b8074;--gold:#e3b85e;--soul:#e3b85e;--veil:#f2f6ff;--ac:#e3b85e;--brand:#e3b85e;--fd:'Rozha One',var(--fh);}
@@ -485,5 +485,66 @@ return C;})();
 ;(function(C){if(!C)return;var U={"kitSrc": {"dragonfly": "class", "feats": "feat", "mom": "feat", "origin": "origin", "rage": "class", "stance": "feat", "tech": "class"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#e3b85e";C.theme={name:"Diamond in the Rough",ac2:"#f2f6ff"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;},r=function(S,k){return Number(S.res[k])||0;};
+C.guide={
+plan:"Move first, then hit. Every 10 ft builds Momentum, so a straight charge is worth more than standing still.",
+now:[
+ [function(S,d){return r(S,"md")>=d.pb;},"Momentum Dice are full. Spend them all on one creature.","Dunebreaker Strike"],
+ [function(S){return r(S,"stacks")>=3;},"Three or more Dune Stacks: you have an extra attack.","Dune: Momentum Stacks"],
+ [function(S,d){return half(S,d)&&r(S,"ki")>=2;},"You're below half HP. Make attacks against you worse for a round.","Majestic"]],
+turn:[
+ ["start","Move first",[
+  ["Dune: Momentum Stacks","Run in a straight line: 10 ft is a stack and an extra weapon die, up to 6. A turn in the line resets it.",{as:"Charge in a straight line"}],
+  ["Sandstorm: Momentum Dice","Moving also builds Momentum Dice, as long as you don't retrace your path."],
+  ["Dunewall Charge","Enemies in the way? Spend 1 die each to knock them aside."]]],
+ ["bon","Bonus action: pick one",[
+  ["Rage","First turn of a hard fight."],
+  ["Rising Dawn","No room to run: gain 3 dice, but lose half your speed."],
+  ["Red Dunes","Stance for damage after a charge."],
+  ["Sirocco","Stance against ranged attackers and rough ground."],
+  ["Scorpion","Stance for holding a spot next to enemies."],
+  ["Buried Tomb","Stance when you can't move: resist almost everything."],
+  ["Buried Momentum","Keep this turn's dice for next turn."],
+  ["Falter Fleeting","You need more distance: much more movement for 1 ki."]]],
+ ["free","Free, with your attacks",[
+  ["Thunder Joust","After a 10 ft straight run: advantage on the next attack."],
+  ["Reckless Attack","Advantage on Strength attacks, but they get it against you."],
+  ["Dunebreaker Strike","On a hit: spend all your dice for damage and a status, once per turn."]]],
+ ["act","Attack action",[
+  ["=Swing Horizon's Reach","Pick piercing to cut AC, slashing to cause bleeding."],
+  ["Sunpiercer Descent","Jump in for radiant damage and a possible blind."],
+  ["Blasting Spear","Several enemies in a line."],
+  ["Mighty Blow","On a hit: more damage and knockback."],
+  ["Overwhelming Advance","A miss that mattered: reroll it for 1 ki."],
+  ["Glancing Blow","Missed one? Hit the enemy beside it."]]],
+ ["end","Before you end",[
+  ["Lone Sand","With no ally within 20 ft you have 2 more AC."],
+  ["=Dice fade now","Your reactions run on them. To keep them, use Buried Momentum before you end."]]]],
+react:[
+ ["You're targeted by an attack","Shifting Sands","More AC, and you slip away if it misses."],
+ ["A melee weapon attack is coming","Falcon Wing Deflection","AC until your next turn for 2 ki."],
+ ["An enemy within 5 ft hits you","Prickly Cactus","Make it pay. Free while Buried."],
+ ["You're knocked down or thrown","Rolling Tumbleweed","Roll with it and gain dice."]],
+open:[
+ ["Rage","You can also rage while rolling initiative."],
+ ["=Line up a 30 ft run","That gives three stacks and the extra attack on your first turn."],
+ ["Thunder Joust","Open with advantage."],
+ ["Honor Duel","Pull the biggest enemy onto you."]],
+big:[
+ ["=60 ft straight line","Six stacks: six extra weapon dice, and the strike is an automatic crit."],
+ ["Falter Fleeting","The extra distance to get there."],
+ ["Dunebreaker Strike","All your dice on the first hit."],
+ ["Bloodthirsty Critical","On a crit: another attack."],
+ ["Disorienting Blow","Slow the target so it can't answer."]],
+low:[
+ ["Majestic","Disadvantage on every attack against you."],
+ ["Buried Tomb","Move less than 15 ft and resist all damage but psychic."],
+ ["Mythic Resilience","Spend Exploit Dice to cut a big hit."],
+ ["Cunning Vertical","Disengage as a bonus action and start a new run."]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>

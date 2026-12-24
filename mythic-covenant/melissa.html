@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="covenant.css?v=1">
+<link rel="stylesheet" href="covenant.css?v=2">
 <style id="char-theme">
 /* Seals of the Ancients */
 :root{--void:#080505;--panel:#1a1312;--line:#372b29;--line2:#4e3e3c;--bone:#f0e8d8;--dim:#aea4a3;--dimmer:#867a79;--gold:#e9dcc0;--soul:#e24a52;--veil:#e9dcc0;--ac:#e24a52;--brand:#e24a52;--fd:'Uncial Antiqua',var(--fh);}
@@ -415,5 +415,64 @@ return {
 ;(function(C){if(!C)return;var U={"kitSrc": {"bmcore": "class", "bmknown": "class", "cobalt": "class", "fightcore": "class", "flow": "feat", "identity": "origin", "monkahead": "class", "monkcore": "class", "strikes": "class"}};for(var k in U)if(k!=="kitAdd")C[k]=U[k];if(U.kitAdd){C.kit=C.kit||[];U.kitAdd.forEach(function(x){if(!C.kit.some(function(y){return y.id===x.id;}))C.kit.push(x);});}})(window.CHAR);
 ;(function(C){if(C){C.accent="#e24a52";C.theme={name:"Seals of the Ancients",ac2:"#e9dcc0"};}})(window.CHAR);
 </script>
-<script src="covenant.js?v=1"></script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var half=function(S,d){return S.hp.cur<=d.hpMax/2;},r=function(S,k){return Number(S.res[k])||0;};
+C.guide={
+plan:"Hit, seal, then dodge. Seals do the damage over time, and every dodge makes you harder to hit.",
+now:[
+ [function(S,d){return r(S,"flow")>=d.pb;},"Flow is full. Spend one to turn the next hit into a dodge.","Still Water"],
+ [function(S,d){return half(S,d)&&r(S,"sw")>0;},"You're below half HP and Second Wind is ready.","Second Wind"],
+ [function(S){return S.combat.on&&S.eco.rx&&S.eco.rx.left<1&&r(S,"ki")>0;},"Out of reactions: 1 Ki buys one more this turn.","Mind of Mercury"],
+ [function(S){return S.combat.on&&r(S,"ki")<3;},"Ki is low. Save it for Undertow and Stunning Strike."]],
+turn:[
+ ["start","Start of turn",[
+  ["=Your own seals tick","Seals drain at the start of the sealed creature's turn, so check yours if you sealed yourself."]]],
+ ["act","Attack action: 4 strikes",[
+  ["Palm","Default strike."],
+  ["Elbow","The target has temporary HP."],
+  ["Knee","Push it 5 ft."],
+  ["Kick","Push it 10 ft, but a miss leaves you Vulnerable."],
+  ["Place a Seal","On a hit, use a reaction to seal it. One seal per creature."],
+  ["Stunning Strike","Once a hit lands on the target that matters, 1 Ki."],
+  ["Trip Attack","Add a superiority die and knock it down."]]],
+ ["bon","Bonus action: pick one",[
+  ["Undertow","Two or more sealed creatures within 20 ft: tick them all."],
+  ["Flurry of Blows","One main target: three more strikes, and you can read its weaknesses."],
+  ["Patient Defense","You expect to be focused."],
+  ["Step of the Wind","You need to get to someone, or carry an ally."],
+  ["Seal Herself","No one is in reach, or you want the Angelic healing."]]],
+ ["free","Which seal?",[
+  ["=Demonic on an enemy","Drains HP, then cuts its AC and speed as it climbs."],
+  ["=Draconic on an ally or on you","Attack and damage first, then protection. It drains their Ki, or HP if they have none."],
+  ["=Angelic on an ally or on you","Clears light statuses, then AC, then healing every round. It drains their TL."],
+  ["Action Surge","One more action when a target is nearly down.",{res:{surge:1}}]]],
+ ["end","Before you end",[
+  ["Composed","If you didn't attack or cast, you gain 5 to Dodge until your next turn."],
+  ["=Keep Ki and a reaction","Most of your defense is off your turn."]]]],
+react:[
+ ["You're about to be hit","Still Water","Spend 1 Flow: it becomes a dodge, once per round."],
+ ["You dodged","Waking Tiger","Seal the attacker without spending another reaction, once per turn."],
+ ["You were hit","Deflect Attacks","Cut the damage. For 1 Ki, send it back if it reaches 0."],
+ ["A melee attack hits you","Parry","Spend a Tempo to answer it with an attack.",{res:{tempo:1}}],
+ ["A sealed creature misses or fails a save","Rushing Current","Move for 1 Ki, once per round."],
+ ["You used a reaction and need another","Mind of Mercury","1 Ki, once per turn."]],
+open:[
+ ["Uncanny Metabolism","On initiative: all your Ki back, once per long rest.",{res:{um:1}}],
+ ["Know Your Enemy","Learn what the main target resists.",{res:{kye:1}}],
+ ["Place a Seal","Get seals out early. They grow every third tick."]],
+big:[
+ ["Action Surge","Eight strikes in a turn.",{res:{surge:1}}],
+ ["Undertow","Push every seal toward its next tier before or after."],
+ ["Stunning Strike","A stunned target can't dodge the rest."],
+ ["Sweeping Attack","Carry damage to a second enemy."]],
+low:[
+ ["Second Wind","Heal and move half your speed.",{res:{sw:1}}],
+ ["Patient Defense","For 1 Ki: Disengage, Dodge and temporary HP."],
+ ["Evasive Footwork","Disengage and add a die to your AC."],
+ ["Indomitable","Reroll a save you can't afford to fail.",{res:{indom:1}}]]};
+})(window.CHAR);
+</script>
+<script src="covenant.js?v=2"></script>
 </body></html>
