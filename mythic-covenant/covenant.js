@@ -2633,15 +2633,20 @@ var TRP=null;
    proving the DM passphrase: it must decrypt the sealed tree draft the console saves (nothing secret lives in the sheet). */
 var TRDM=false;
 function trB64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+/* DM_CHECK is a small blob sealed with the same passphrase as the sealed DM pages; decrypting it proves the DM passphrase.
+   Works offline. The older tree-draft check is kept as a fallback for a passphrase that only opens that draft. */
+var DM_CHECK={"v":1,"iter":600000,"salt":"d2vYbVK+lvFUk5mUIxtFSw==","iv":"JPUfRgnOSPxRwBnw","ct":"pkU3v7yU2RG+ppBIVy5hvuQXpTsLE872JBPHNlU2"};
+function dmPassOk(pass,P){var enc=new TextEncoder();return crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:trB64(P.salt),iterations:P.iter||300000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);})
+ .then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:trB64(P.iv)},key,trB64(P.ct));});}
+function dmPassCheck(pass){return dmPassOk(pass,DM_CHECK).catch(function(){
+ if(!window.firebase||!firebase.apps||!firebase.apps.length)return Promise.reject();
+ return firebase.firestore().collection("campaigns").doc(window.CAMPAIGN_ID||"astrology-club").collection("shared").doc("treesDraft").get().then(function(snap){var doc=snap&&snap.exists?snap.data():null;if(!doc||!doc.ct||!doc.salt)return Promise.reject();return dmPassOk(pass,doc);});});}
 function trDmUnlock(){if(TRDM){TRDM=false;flash("DM mode off: upgrades and infusions locked again");renderAll();return;}
- if(!window.firebase||!firebase.apps||!firebase.apps.length||!window.crypto||!crypto.subtle){flash("Offline: the DM passphrase can't be checked");return;}
- firebase.firestore().collection("campaigns").doc(window.CAMPAIGN_ID||"astrology-club").collection("shared").doc("treesDraft").get().then(function(snap){
-  var doc=snap&&snap.exists?snap.data():null;if(!doc||!doc.ct||!doc.salt){flash("Save the tree draft once in the DM console first");return;}
-  var pass=null;try{pass=localStorage.getItem("covenant-dm-pass");}catch(e){}if(!pass)pass=window.prompt("DM passphrase");if(!pass)return;
-  return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:trB64(doc.salt),iterations:doc.iter||300000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);})
-   .then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:trB64(doc.iv)},key,trB64(doc.ct));})
-   .then(function(){TRDM=true;flash("DM mode: upgrades and infusions can be changed");renderAll();},function(){flash("That isn't the DM passphrase");});
- },function(){flash("Couldn't reach the cloud to check the DM passphrase");});}
+ if(!window.crypto||!crypto.subtle){flash("This browser can't check the DM passphrase");return;}
+ function ok(pass){TRDM=true;try{localStorage.setItem("covenant-dm-pass",pass);}catch(e){}flash("DM mode: upgrades and infusions can be changed");renderAll();}
+ function ask(){var pass=window.prompt("DM passphrase");if(!pass)return;dmPassCheck(pass).then(function(){ok(pass);},function(){flash("That isn't the DM passphrase");});}
+ var saved=null;try{saved=localStorage.getItem("covenant-dm-pass");}catch(e){}
+ if(saved)dmPassCheck(saved).then(function(){ok(saved);},ask);else ask();}
 /* published trees: {trees:{id:tree}, order:[]} from campaigns/{id}/shared/trees */
 function trS(){if(!S.tree||typeof S.tree!=="object")S.tree={};var T=S.tree;if(T.pts==null)T.pts=0;if(!T.own||typeof T.own!=="object")T.own={};if(!T.mat||typeof T.mat!=="object")T.mat={};if(!Array.isArray(T.log))T.log=[];return T;}
 function trMine(){if(!TRP||!TRP.trees)return [];var ids=Array.isArray(TRP.order)?TRP.order.slice():[];Object.keys(TRP.trees).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k);});
