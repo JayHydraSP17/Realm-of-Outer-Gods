@@ -1035,11 +1035,12 @@ function defense(d){
 
 /* ===================== TRANSFORMATION ===================== */
 function togOn(){return (C.tx&&C.tx.toggles||[]).filter(function(t){return S.tx.tog[t.id];});}
-function abCut(){var c=0;togOn().forEach(function(t){c+=num(t.abCut);});return c;}
+function abCut(){var c=traitOn("Efficiency")?5:0;togOn().forEach(function(t){c+=num(t.abCut);});return c;}
 function tlCostFor(cost,isAb){var d=compute();return Math.max(0,num(cost)-(isAb?abCut():0))+(isAb&&d.st?d.st.sur:0);}
 function upkeep(d){if(!C.tx)return {cost:0,gain:0,base:0};
  var m=S.tx.mode&&C.tx.modes?C.tx.modes.filter(function(x){return x.id===S.tx.mode;})[0]:null;
  var base=m?num(m.upkeep):num(C.tx.upkeep),cut=0,gain=0,add=0;
+ if(traitOn("Long Lasting"))cut+=d&&d.pb?d.pb:2+Math.floor((Math.max(1,num(S.level,1))-1)/4);
  togOn().forEach(function(t){cut+=num(t.cut);gain+=num(t.gain);add+=num(t.add);});if(C.hooks&&C.hooks.txGain)gain+=num(C.hooks.txGain(d,S));
  return {base:base,cut:cut,gain:gain,add:add,cost:Math.max(0,base-cut)+add,mode:m};}
 function spendTL(cost,isAb,what){var c=tlCostFor(cost,isAb);
@@ -1432,7 +1433,7 @@ function traitSummary(d){var T=d.traits||traitState(d),eq=traitsEq(),owners=[""]
   mine.forEach(function(t){var on=!!T.on[t.own+"|"+t.n];h+='<div class="inf'+(on?' eq':'')+'"><div class="row"><b class="cz" style="color:#fff;font-size:15px">'+esc(t.n)+'</b><span class="tag">'+esc(traitBase(t.cls))+' · '+t.g+'</span>'+(on?'':'<span class="chip">locked: grade below '+t.g+'</span>')+'<span style="margin-left:auto"><button class="btn sm" data-a="traiteq" data-id="'+esc(t.key)+'">unequip</button></span></div><p style="font-size:14.5px;margin-top:3px">'+esc(t.t)+'</p></div>';});
   if(avail.length)h+='<div class="lbl" style="margin:10px 0 4px">Unlocked, not equipped</div>'+avail.map(function(t){return '<div class="row" style="align-items:flex-start;margin:3px 0"><span class="rank r-'+t.g+'" style="font-size:12px;min-width:26px">'+t.g+'</span><div style="flex:1;min-width:200px"><b>'+esc(t.n)+'</b> <span class="tag">'+esc(traitBase(t.cls))+'</span> <span class="sub" style="margin:0">'+esc(t.t)+'</span></div>'+traitBtn(t,false,own)+'</div>';}).join("");
   h+='</div>';});
- h+='<p class="note">Each class grants a passive trait at grades C, B, A and S. Reaching a grade teaches its trait; while the grade is below that letter the trait is locked and does nothing. Traits only affect the character who has them. The sheet applies the stat, item slot, infusion slot, max TL, durability and Weapon Sense numbers; apply the rest at the table.</p></section>';return h;}
+ h+='<p class="note">Each class grants a passive trait at grades C, B, A and S. Reaching a grade teaches its trait; while the grade is below that letter the trait is locked and does nothing. Traits only affect the character who has them. The sheet applies the stat, item slot, infusion slot, max TL, durability, Weapon Sense, Efficiency and Long Lasting numbers; apply the rest at the table.</p></section>';return h;}
 function renderSchool(d){var host=$("body-school");if(!host)return;var Sc=S.school,h="";
  h+='<section id="servants"><h2>Servants <span class="sub2">'+Sc.servants.length+'</span></h2>';
  if(!Sc.servants.length)h+='<div class="empty">No servants.</div>';
