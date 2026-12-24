@@ -835,7 +835,7 @@ function hitResolve(r,E,autoStat,profDef){var mi=Array.isArray(E.modes)&&E.modes
 function hitRows(d){d=d||compute();var H=hitState(),rows=[],cls=(S.classes||[]).map(function(c){return c.name;}).join(" ");
  equipped().forEach(function(it){if(it.cat!=="weapon")return;var E=hitItemState(it);
   var hr=hitResolve({kind:"it",id:it.id,name:it.name||"Weapon",sub:it.weaponType||"",rank:hitRankBonus(it),listed:hitListed(it),dmg:exprFrom(it.dmg)},E,hitStatAuto(it,d),hitProfDefault(it));
-  if(!wMeets(it)){hr.prof=false;hr.sub+=" · needs rank "+it.req;}rows.push(hr);});
+  if(!wMeets(it))return;rows.push(hr);});
  var us=/pugilist|empowered/i.test(cls)?"str":(/monk/i.test(cls)?"best":(C.unarmedStat||"str")),urow=profRow("Unarmed");
  rows.push(hitResolve({kind:"un",id:"un",name:"Unarmed strike",sub:"",rank:urow&&rankIdx(urow)>=2?1:0},H.un,us,true));
  H.list.forEach(function(x,i){rows.push(hitResolve({kind:"cu",id:x.id,i:i,name:x.name||"Attack",sub:"custom",rank:0,dmg:x.dmg||""},x,hitClassStat()||"str",true));});
@@ -960,8 +960,8 @@ function profRow(type){var t=String(type||"").toLowerCase();if(!t)return null;
  for(var i=0;i<S.prof.length;i++)if(S.prof[i].type.toLowerCase()===t)return S.prof[i];
  for(i=0;i<S.prof.length;i++){var p=S.prof[i].type.toLowerCase();if(t.indexOf(p)>-1||p.indexOf(t)>-1)return S.prof[i];}return null;}
 /* WEAPON TAGS (Fire Emblem style): weaponType can hold several bands, e.g. "Polearm / Axe" for a scythe.
-   The weapon uses the wielder's best rank among its tags. it.req is the rank needed to wield it properly:
-   below it the wielder adds no PB and gets no properties or infusions from it. */
+   The weapon uses the wielder's best rank among its tags. it.req is the rank needed to wield it (DM ruling: below it the
+   weapon is unusable): it can't be equipped, gets no attack row, properties or infusions. */
 function wTags(it){return String((it&&it.weaponType)||"").split(/\s*[\/,+&]\s*/).map(function(t){return t.trim();}).filter(Boolean);}
 function wRow(it){var best=null;wTags(it).forEach(function(t){var r=profRow(t);if(r&&(!best||rankIdx(r)>rankIdx(best)))best=r;});return best;}
 function wReqIdx(it){var i=RANKS.indexOf(String((it&&it.req)||""));return i<0?0:i;}
@@ -1114,6 +1114,7 @@ function splitOne(it){if(num(it.qty,1)<=1)return it;it.qty=num(it.qty)-1;var n=m
 function toStorage(it){if(!it)return;var same=S.items.filter(function(x){return x!==it&&x.loc==="storage"&&x.name===it.name&&x.cat===it.cat&&(x.cat==="consumable"||x.cat==="material"||x.cat==="resource");})[0];
  if(same){same.qty=num(same.qty,1)+num(it.qty,1);S.items.splice(S.items.indexOf(it),1);}else it.loc="storage";}
 function equip(id,slot){var it=itemById(id);if(!it)return;var cat=it.cat;
+ if(cat==="weapon"&&!wMeets(it)){flash((it.name||"This weapon")+" needs rank "+it.req+" in "+(wTags(it).join(" or ")||"its type")+" to wield");return;}
  if(!slot){slot=SLOTS.filter(function(s){return s[2]===cat&&!slotItem(s[0]);}).map(function(s){return s[0];})[0]||SLOTS.filter(function(s){return s[2]===cat;}).map(function(s){return s[0];})[0];}
  if(!slot||SLOTCAT[slot]!==cat){flash("No "+(CATN[cat]||cat)+" slot for that item");return;}
  it=splitOne(it);
@@ -1559,7 +1560,7 @@ function pay(key){var k=findKit(key);if(!k||!k.a.pay)return;var p=k.a.pay;
 function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub2">tap a slot to open it</span></h2><div class="slots">';
  SLOTS.forEach(function(s){var it=slotItem(s[0]),held=it&&s[0]==="w2"&&it.loc==="w1";
   h+='<button class="slot'+(it?'':' empty')+(held?' held':'')+(S.ui.slot===s[0]?' open':'')+'" data-a="slot" data-id="'+s[0]+'"><div class="sn">'+s[1]+'</div><div class="it">'+(it?esc(it.name):'— empty —')+'</div>'+
-   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType?it.weaponType+(it.req?' ('+it.req+')':''):'',it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
+   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType?it.weaponType+(it.req?' ('+it.req+')':'')+(it.cat==='weapon'&&!wMeets(it)?' · can\'t wield':''):'',it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
  h+='</div>';
  if(S.ui.slot){var it=slotItem(S.ui.slot);h+='<div class="detail">';
   if(it)h+=itemEditor(it,d,true);
@@ -1629,7 +1630,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
   '<div class="fld"><span class="lbl">Quantity</span><input class="num" type="number" data-it="'+it.id+'" data-f="qty" value="'+it.qty+'"></div>';
  if(it.cat==="weapon"){var r=rankIdx(wRow(it)),mx=durMax(it);
   h+='<div class="fld"><span class="lbl">Weapon tags</span><input type="text" data-it="'+it.id+'" data-f="weaponType" value="'+esc(it.weaponType)+'" list="wtypes" placeholder="e.g. Polearm / Axe"></div>'+
-   '<div class="fld"><span class="lbl">Rank to wield</span><select class="sel" data-it="'+it.id+'" data-f="req"><option value="">none</option>'+RANKS.map(function(x){return '<option'+(it.req===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select>'+(it.req?(wMeets(it)?'<span class="chip ok">you: '+RANKS[r]+'</span>':'<span class="chip bad">you: '+RANKS[r]+' · too low</span>'):'')+'</div>'+
+   '<div class="fld"><span class="lbl">Rank to wield</span><select class="sel" data-it="'+it.id+'" data-f="req"><option value="">none</option>'+RANKS.map(function(x){return '<option'+(it.req===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select>'+(it.req?(wMeets(it)?'<span class="chip ok">you: '+RANKS[r]+'</span>':'<span class="chip bad">you: '+RANKS[r]+' · can\'t wield</span>'):'')+'</div>'+
    '<div class="fld"><span class="lbl">To hit (as written)</span><input type="text" data-it="'+it.id+'" data-f="atk" value="'+esc(it.atk)+'"></div><div class="fld"><span class="lbl">Damage</span><input type="text" data-it="'+it.id+'" data-f="dmg" value="'+esc(it.dmg)+'"></div>'+
    '<div class="fld"><label class="sub"><input type="checkbox" data-it="'+it.id+'" data-f="twoSlot"'+(it.twoSlot?' checked':'')+'> takes both weapon slots</label></div></div>';
   h+='<div class="card" style="margin-top:10px"><div class="row"><span class="lbl" style="margin:0">Durability</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="-1">−</button><span class="cur" style="font-size:17px">'+it.dur+'</span><span class="sl">/ '+mx+'</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="1">+</button><button class="btn sm" data-a="refine" data-id="'+it.id+'">refine ('+Math.max(0,mx-num(it.dur))*50+' gp)</button>'+(num(it.dur)<=0&&mx?'<span class="chip bad">Worn</span>':'')+(!mx?'<span class="tbd">set rarity</span>':'')+'</div><div class="dur">';
