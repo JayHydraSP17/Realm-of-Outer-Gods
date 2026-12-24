@@ -179,7 +179,7 @@ var DEFAULT_SCALE={"D":60,"D+":67,"C":70,"C+":77,"B":80,"B+":87,"A":90,"A+":97};
 var DEFAULT_PROF=[["Unarmed","F"],["Sword","F"],["Dagger","F"],["Polearm","F"],["Axe","F"],["Bow","F"],["Gauntlet","F"],["Magic","F"]];
 
 /* ===================== STATE ===================== */
-function mkItem(o){var it={id:"",name:"",cat:"other",qty:1,rarity:"",weaponType:"",twoSlot:false,atk:"",dmg:"",dur:0,armor:{kind:"",tier:1,base:0,ps:"dex"},props:[],legendary:"",legendaryText:"",abilities:[],mods:{},tags:"",desc:"",loc:"storage"};
+function mkItem(o){var it={id:"",name:"",cat:"other",qty:1,rarity:"",weaponType:"",req:"",twoSlot:false,atk:"",dmg:"",dur:0,armor:{kind:"",tier:1,base:0,ps:"dex"},props:[],legendary:"",legendaryText:"",abilities:[],mods:{},tags:"",desc:"",loc:"storage"};
  for(var k in o)if(o.hasOwnProperty(k))it[k]=clone(o[k]);
  (it.abilities||[]).forEach(function(a,i){if(!a.id)a.id="a"+i+Math.random().toString(36).slice(2,6);});
  return it;}
@@ -815,8 +815,8 @@ function hitStatAuto(it,d){/* listed to-hit that one stat explains → dmg expre
  var m=/[+\-]\s*(str|dex|con|int|wis|cha)\b/i.exec(String(it.dmg||"")+" "+String(it.atk||""));if(m)return m[1].toLowerCase();
  return hitClassStat()||hitTypeStat(it.weaponType||it.name);}
 function hitModOf(stat,d){if(stat==="none")return null;if(stat==="best")return Math.max(d.mod.str,d.mod.dex);return num(d.mod[stat]);}
-function hitRankBonus(it){var row=profRow(it.weaponType);return row&&rankIdx(row)>=2?1:0;}
-function hitProfDefault(it){var row=profRow(it&&it.weaponType);return row?!row.unprof:true;}
+function hitRankBonus(it){var row=wRow(it);return row&&wMeets(it)&&rankIdx(row)>=2?1:0;}
+function hitProfDefault(it){if(it&&!wMeets(it))return false;var row=wRow(it);return row?!row.unprof:true;}
 function hitStatusParts(d){var out=[];(d.stat.hits||[]).forEach(function(h){out.push({n:h.n,v:num(h.v),note:h.note});});
  if(num((d.link||{}).hit))out.push({n:"Linked Support",v:num(d.link.hit)});if(num(d.batHit))out.push({n:d.bat?d.bat.name:"Battalion",v:num(d.batHit)});return out;}
 function hitCalc(o,d){var parts=[],m=hitModOf(o.stat,d);
@@ -834,7 +834,8 @@ function hitResolve(r,E,autoStat,profDef){var mi=Array.isArray(E.modes)&&E.modes
  r.auto=!M.stat;r.stat=M.stat||autoStat;r.prof=M.prof==null?profDef:!!M.prof;r.bonuses=Array.isArray(M.bonuses)?M.bonuses:(M.bonuses=[]);r.adj=num(E.adj);return r;}
 function hitRows(d){d=d||compute();var H=hitState(),rows=[],cls=(S.classes||[]).map(function(c){return c.name;}).join(" ");
  equipped().forEach(function(it){if(it.cat!=="weapon")return;var E=hitItemState(it);
-  rows.push(hitResolve({kind:"it",id:it.id,name:it.name||"Weapon",sub:it.weaponType||"",rank:hitRankBonus(it),listed:hitListed(it),dmg:exprFrom(it.dmg)},E,hitStatAuto(it,d),hitProfDefault(it)));});
+  var hr=hitResolve({kind:"it",id:it.id,name:it.name||"Weapon",sub:it.weaponType||"",rank:hitRankBonus(it),listed:hitListed(it),dmg:exprFrom(it.dmg)},E,hitStatAuto(it,d),hitProfDefault(it));
+  if(!wMeets(it)){hr.prof=false;hr.sub+=" · needs rank "+it.req;}rows.push(hr);});
  var us=/pugilist|empowered/i.test(cls)?"str":(/monk/i.test(cls)?"best":(C.unarmedStat||"str")),urow=profRow("Unarmed");
  rows.push(hitResolve({kind:"un",id:"un",name:"Unarmed strike",sub:"",rank:urow&&rankIdx(urow)>=2?1:0},H.un,us,true));
  H.list.forEach(function(x,i){rows.push(hitResolve({kind:"cu",id:x.id,i:i,name:x.name||"Attack",sub:"custom",rank:0,dmg:x.dmg||""},x,hitClassStat()||"str",true));});
@@ -957,10 +958,18 @@ function equipped(){return S.items.filter(function(it){return !!SLOTCAT[it.loc];
 function profRow(type){var t=String(type||"").toLowerCase();if(!t)return null;
  for(var i=0;i<S.prof.length;i++)if(S.prof[i].type.toLowerCase()===t)return S.prof[i];
  for(i=0;i<S.prof.length;i++){var p=S.prof[i].type.toLowerCase();if(t.indexOf(p)>-1||p.indexOf(t)>-1)return S.prof[i];}return null;}
+/* WEAPON TAGS (Fire Emblem style): weaponType can hold several bands, e.g. "Polearm / Axe" for a scythe.
+   The weapon uses the wielder's best rank among its tags. it.req is the rank needed to wield it properly:
+   below it the wielder adds no PB and gets no properties or infusions from it. */
+function wTags(it){return String((it&&it.weaponType)||"").split(/\s*[\/,+&]\s*/).map(function(t){return t.trim();}).filter(Boolean);}
+function wRow(it){var best=null;wTags(it).forEach(function(t){var r=profRow(t);if(r&&(!best||rankIdx(r)>rankIdx(best)))best=r;});return best;}
+function wReqIdx(it){var i=RANKS.indexOf(String((it&&it.req)||""));return i<0?0:i;}
+function wMeets(it){return !it||rankIdx(wRow(it))>=wReqIdx(it);}
+function wTagHas(it,w){w=String(w||"").toLowerCase();return wTags(it).some(function(t){t=t.toLowerCase();return w.indexOf(t)>-1||t.indexOf(w)>-1;});}
 /* x2 WEXP while unproficient, or while the type is still below rank D (catch-up for weapons a character never trained with) */
 function wexpMult(row){return row&&(row.unprof||rankIdx(row)<1)?2:1;}
 function rankIdx(row){if(!row)return 0;var r=Math.max(0,RANKS.indexOf(row.start));for(var i=RANK_TH.length-1;i>=0;i--)if(num(row.wexp)>=RANK_TH[i]){r=Math.max(r,i);break;}return r;}
-function activeProps(it){if(it.cat!=="weapon")return it.props||[];var n=RANK_PROPS[rankIdx(profRow(it.weaponType))];return (it.props||[]).slice(0,n);}
+function activeProps(it){if(it.cat!=="weapon")return it.props||[];var n=wMeets(it)?RANK_PROPS[rankIdx(wRow(it))]:0;return (it.props||[]).slice(0,n);}
 function hasProp(it,name){return activeProps(it).some(function(p){return p.indexOf(name)===0;});}
 function durMax(it){return rarityDur(it.rarity)+(hasProp(it,"Reinforced")?5:0)+(it.cat==="weapon"&&rarityDur(it.rarity)&&traitOn("Hardened Steel")?5:0);}
 function itemMods(){var m=itemMods0();try{var x=trAllMods();for(var k in x)if(m[k]!=null)m[k]+=x[k];}catch(e){}return m;}
@@ -1549,7 +1558,7 @@ function pay(key){var k=findKit(key);if(!k||!k.a.pay)return;var p=k.a.pay;
 function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub2">tap a slot to open it</span></h2><div class="slots">';
  SLOTS.forEach(function(s){var it=slotItem(s[0]),held=it&&s[0]==="w2"&&it.loc==="w1";
   h+='<button class="slot'+(it?'':' empty')+(held?' held':'')+(S.ui.slot===s[0]?' open':'')+'" data-a="slot" data-id="'+s[0]+'"><div class="sn">'+s[1]+'</div><div class="it">'+(it?esc(it.name):'— empty —')+'</div>'+
-   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType,it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
+   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType?it.weaponType+(it.req?' ('+it.req+')':''):'',it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
  h+='</div>';
  if(S.ui.slot){var it=slotItem(S.ui.slot);h+='<div class="detail">';
   if(it)h+=itemEditor(it,d,true);
@@ -1600,11 +1609,12 @@ function starBox(d){var cap=d.starCap||1,rankA=(S.prof||[]).some(function(p){ret
  if(cap>1)h+='<p class="note">Living Arsenal: you hold a second Star Infusion.</p>';
  return h+'</section>';}
 function infSource(f){var w=String(f.weapon||"").toLowerCase();var eq=equipped().filter(function(it){return it.cat==="weapon";});
- for(var i=0;i<eq.length;i++){var t=String(eq[i].weaponType||"").toLowerCase();if(t&&(w.indexOf(t)>-1||t.indexOf(w)>-1))return {name:eq[i].name,it:eq[i]};}
+ for(var i=0;i<eq.length;i++){if(wTagHas(eq[i],w))return {name:eq[i].name,it:eq[i]};}
  if(w.indexOf("unarmed")>-1)return {name:"unarmed strikes",it:null};return null;}
-function infCost(f,src){var c=num(f.dur);var row=profRow(src.it?src.it.weaponType:"Unarmed");if(rankIdx(row)>=4)c--;if(src.it&&hasProp(src.it,"Resonant"))c--;return Math.max(1,c);}
+function infCost(f,src){var c=num(f.dur);var row=src.it?wRow(src.it):profRow("Unarmed");if(rankIdx(row)>=4)c--;if(src.it&&hasProp(src.it,"Resonant"))c--;return Math.max(1,c);}
 function declareInf(id){var f=S.inf.filter(function(x){return x.id===id;})[0];if(!f)return;var src=infSource(f);if(!src){flash("No equipped weapon of that type");return;}
- var row=profRow(src.it?src.it.weaponType:"Unarmed"),lim=rankIdx(row)>=5?2:1;if(S.infUsed>=lim){flash("Infusion limit reached this turn");return;}
+ if(src.it&&!wMeets(src.it)){flash("Your rank is below what "+src.it.name+" needs: no infusions with it");return;}
+ var row=src.it?wRow(src.it):profRow("Unarmed"),lim=rankIdx(row)>=5?2:1;if(S.infUsed>=lim){flash("Infusion limit reached this turn");return;}
  var c=infCost(f,src);
  if(src.it){if(num(src.it.dur)<c){flash(src.it.name+" is Worn or too low. Refine at the Forgery");return;}src.it.dur=num(src.it.dur)-c;}
  else{if(S.unarmed.cur<c){flash("Unarmed durability too low");return;}S.unarmed.cur-=c;}
@@ -1616,13 +1626,14 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
   '<div class="fld"><span class="lbl">Category</span><select class="sel" data-it="'+it.id+'" data-f="cat">'+CATS.map(function(c){return '<option value="'+c[0]+'"'+(it.cat===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join("")+'</select></div>'+
   '<div class="fld"><span class="lbl">Rarity</span><select class="sel" data-it="'+it.id+'" data-f="rarity">'+RARITY.map(function(r){return '<option value="'+r[0]+'"'+(it.rarity===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join("")+'</select></div>'+
   '<div class="fld"><span class="lbl">Quantity</span><input class="num" type="number" data-it="'+it.id+'" data-f="qty" value="'+it.qty+'"></div>';
- if(it.cat==="weapon"){var r=rankIdx(profRow(it.weaponType)),mx=durMax(it);
-  h+='<div class="fld"><span class="lbl">Weapon type</span><input type="text" data-it="'+it.id+'" data-f="weaponType" value="'+esc(it.weaponType)+'" list="wtypes"></div>'+
+ if(it.cat==="weapon"){var r=rankIdx(wRow(it)),mx=durMax(it);
+  h+='<div class="fld"><span class="lbl">Weapon tags</span><input type="text" data-it="'+it.id+'" data-f="weaponType" value="'+esc(it.weaponType)+'" list="wtypes" placeholder="e.g. Polearm / Axe"></div>'+
+   '<div class="fld"><span class="lbl">Rank to wield</span><select class="sel" data-it="'+it.id+'" data-f="req"><option value="">none</option>'+RANKS.map(function(x){return '<option'+(it.req===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select>'+(it.req?(wMeets(it)?'<span class="chip ok">you: '+RANKS[r]+'</span>':'<span class="chip bad">you: '+RANKS[r]+' · too low</span>'):'')+'</div>'+
    '<div class="fld"><span class="lbl">To hit (as written)</span><input type="text" data-it="'+it.id+'" data-f="atk" value="'+esc(it.atk)+'"></div><div class="fld"><span class="lbl">Damage</span><input type="text" data-it="'+it.id+'" data-f="dmg" value="'+esc(it.dmg)+'"></div>'+
    '<div class="fld"><label class="sub"><input type="checkbox" data-it="'+it.id+'" data-f="twoSlot"'+(it.twoSlot?' checked':'')+'> takes both weapon slots</label></div></div>';
   h+='<div class="card" style="margin-top:10px"><div class="row"><span class="lbl" style="margin:0">Durability</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="-1">−</button><span class="cur" style="font-size:17px">'+it.dur+'</span><span class="sl">/ '+mx+'</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="1">+</button><button class="btn sm" data-a="refine" data-id="'+it.id+'">refine ('+Math.max(0,mx-num(it.dur))*50+' gp)</button>'+(num(it.dur)<=0&&mx?'<span class="chip bad">Worn</span>':'')+(!mx?'<span class="tbd">set rarity</span>':'')+'</div><div class="dur">';
   for(var i=0;i<mx;i++)h+='<i class="'+(i<num(it.dur)?'':'x')+'"></i>';
-  var eff=EFFECTIVE[it.weaponType]?[EFFECTIVE[it.weaponType]]:[];activeProps(it).forEach(function(p){var m=/^Slayer\s*\((.+)\)/.exec(p);if(m)eff.push(m[1]);});
+  var eff=[];wTags(it).forEach(function(t){var k=Object.keys(EFFECTIVE).filter(function(x){return x.toLowerCase()===t.toLowerCase();})[0];if(k&&eff.indexOf(EFFECTIVE[k])<0)eff.push(EFFECTIVE[k]);});activeProps(it).forEach(function(p){var m=/^Slayer\s*\((.+)\)/.exec(p);if(m)eff.push(m[1]);});
   h+='</div><p class="sub">'+(function(){var hr=hitRows(d).filter(function(x){return x.id===it.id;})[0];return hr?'To hit now: <b>'+sgn(hr.total)+'</b> ('+hr.parts.map(function(p){return p.n+' '+sgn(p.v);}).join(', ')+') · edit it under To hit on the Turn tab<br>':'';})()+'Wielder rank in '+esc(it.weaponType||"?")+': <b>'+RANKS[r]+'</b> · property slots '+RANK_PROPS[r]+' of 3'+(eff.length?' · effective vs '+eff.join(", ")+' (×1.5, breaks a barrier)':'')+'</p></div>';
  }else if(it.cat==="armor"){var a=it.armor||{};var bases=a.kind?ARMOR_BASE[a.kind]:{};
   h+='<div class="fld"><span class="lbl">Armor weight</span><select class="sel" data-it="'+it.id+'" data-f="armor.kind"><option value="">—</option>'+["light","medium","heavy"].map(function(k){return '<option'+(a.kind===k?' selected':'')+'>'+k+'</option>';}).join("")+'</select></div>'+
@@ -1634,7 +1645,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
  }else h+='</div>';
  if(it.cat==="armor"){h+=armorPropEditor(it,d);}else{
  h+='<h4 class="cz" style="margin-top:12px;font-size:14px;color:var(--gold)">Properties <span class="sub2">permanent once imbued</span></h4><div class="row">';
- (it.props||[]).forEach(function(p,i){var act=it.cat!=="weapon"||i<RANK_PROPS[rankIdx(profRow(it.weaponType))];var pi=propInfo(p);
+ (it.props||[]).forEach(function(p,i){var act=it.cat!=="weapon"||(wMeets(it)&&i<RANK_PROPS[rankIdx(wRow(it))]);var pi=propInfo(p);
   h+='<span class="chip '+(act?'on':'')+'" title="'+esc(pi?pi[2]:"")+'">'+esc(p)+(act?'':' (rank too low)')+' <button class="btn sm dgr" style="height:18px" data-a="propdel" data-id="'+it.id+'" data-n="'+i+'">×</button></span>';});
  h+='<select class="sel" id="propSel-'+it.id+'"><option value="">add property…</option>'+PROPS.map(function(p){return '<option>'+p[0]+'</option>';}).join("")+'</select><input type="text" id="propTxt-'+it.id+'" placeholder="or type one (e.g. Slayer (Monster))" style="width:210px"><button class="btn sm" data-a="propadd" data-id="'+it.id+'">add</button></div>';}
  h+='<h4 class="cz" style="margin-top:12px;font-size:14px;color:var(--gold)">Abilities on this item</h4>';
