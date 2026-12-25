@@ -186,7 +186,7 @@ function mkItem(o){var it={id:"",name:"",cat:"other",qty:1,rarity:"",weaponType:
 function defaults(){
  var s={schema:3,seq:500,level:C.level||1,classes:clone(C.classes||[{name:"Class",level:1,die:8}]),hpAdj:C.hpAdj||0,
   ident:clone(C.identity||{}),stats:clone(C.stats||{str:10,dex:10,con:10,int:10,wis:10,cha:10}),saves:clone(C.saves||{}),
-  skills:{},skillMisc:clone(C.skillMisc||{}),initMisc:C.initMisc||0,speed:C.speed||30,dcMisc:C.dcMisc||0,tags:clone(C.tags||[]),
+  skills:{},skillMisc:clone(C.skillMisc||{}),initMisc:C.initMisc||0,speed:C.speed||30,dcMisc:C.dcMisc||0,tags:clone(C.tags||[]),temper:{t:C.temperament||"Balanced",fav:"Block",bitten:false,monk:false,rank:"Soldier",last:""},
   hp:{cur:-1,temp:0,scar:0,burn:0},hd:{cur:C.hitDice||1,max:C.hitDice||1},death:{s:0,f:0},
   tl:{cur:(C.tx&&C.tx.startTL!=null)?C.tx.startTL:-1,stat:C.tlStat||"wis",bonus:C.tlBonus||0,adj:0},
   tx:{on:false,mode:"",tog:{},fractured:false,fracAmt:0,collapse:"",burning:false,locked:false},
@@ -877,6 +877,7 @@ function load(){
  sanitize();
 }
 function sanitize(){
+ if(!S.temper||typeof S.temper!=="object")S.temper={t:C.temperament||"Balanced",fav:"Block",bitten:false,monk:false,rank:"Soldier",last:""};
  if(Array.isArray(S.prof)&&!S.prof.some(function(p){return /shield/i.test(p.type||"");}))S.prof.push({type:"Shield",start:"F",wexp:0,unprof:false});
  S.items=(S.items||[]).map(function(o){return mkItem(o);});
  S.items.forEach(function(it){if(!it.id)it.id=uid("i");if(it.loc!=="storage"&&!SLOTCAT[it.loc]&&!/^is\d+$/.test(it.loc))it.loc="storage";});
@@ -959,6 +960,32 @@ function equipped(){return S.items.filter(function(it){return !!SLOTCAT[it.loc];
 function profRow(type){var t=String(type||"").toLowerCase();if(!t)return null;
  for(var i=0;i<S.prof.length;i++)if(S.prof[i].type.toLowerCase()===t)return S.prof[i];
  for(i=0;i<S.prof.length;i++){var p=S.prof[i].type.toLowerCase();if(t.indexOf(p)>-1||p.indexOf(t)>-1)return S.prof[i];}return null;}
+/* TAG ICONS (Fire Emblem style badges): small original SVG glyphs for weapon tags and unit tags. */
+var TAG_ICON={
+ sword:["#e8c55a",'<path d="M19 3l2 2-10.5 10.5-2-2z"/><path d="M6 13l5 5M5 19l2.5-2.5M4.5 15.5l4 4"/>'],
+ dagger:["#9fd0e8",'<path d="M17 4l3 3-7 7-3-3z"/><path d="M8 13l3 3M6.5 17.5L9 15"/>'],
+ polearm:["#7fb4ff",'<path d="M4 20L17 7"/><path d="M15 3l6 0 0 6-3-1-2-2z"/>'],
+ axe:["#e87a6a",'<path d="M4 21L15 10"/><path d="M11 3.5c3.5.2 6.5 2 8.5 5.5s1.8 6 1 8c-2.5-.2-5-1.5-7-3.5s-3.3-4.5-3.5-7z"/>'],
+ bow:["#8fd17f",'<path d="M6 3c8 3 12 7 15 15"/><path d="M6 3l15 15"/><path d="M4 20l9-9M4 20h3M4 20v-3"/>'],
+ unarmed:["#f0a860",'<path d="M7 11V7a1.5 1.5 0 013 0v3M10 10V6a1.5 1.5 0 013 0v4M13 10V7a1.5 1.5 0 013 0v4M16 11V9a1.5 1.5 0 013 0v5c0 4-3 7-7 7s-6-3-6-6v-2a1.5 1.5 0 013 0"/>'],
+ magic:["#c79bff",'<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/><path d="M11 6.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>'],
+ shield:["#cfd6e0",'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 7v10"/>'],
+ "heavy armor":["#b0b8c4",'<path d="M6 11a6 6 0 0112 0v6H6z"/><path d="M6 13h12M10 13v4M14 13v4"/>'],
+ cavalry:["#d9a76a",'<path d="M7 4v7a5 5 0 0010 0V4"/><path d="M5 4h4M15 4h4"/><path d="M7 8h.01M17 8h.01M8.2 13h.01M15.8 13h.01"/>'],
+ flying:["#9fe0d8",'<path d="M3 6c4 0 8 2 9 7 1-5 5-7 9-7-1 5-4 9-9 11C7 15 4 11 3 6z"/><path d="M12 13v6"/>'],
+ monster:["#e06a8a",'<path d="M6 4c1 5 1 11-1 16M11 3c1 6 1 12-1 18M16 4c1 5 1 11-1 16"/>'],
+ dragon:["#ff8f5a",'<path d="M4 18c3-1 5-4 5-8l4-4 3 1 4-3-1 5-3 2-1 4c-2 3-6 5-11 3z"/>'],
+ tag:["#aab",'<path d="M4 12l8-8h8v8l-8 8z"/><circle cx="16" cy="8" r="1.5"/>']};
+function tagKey(t){t=String(t||"").toLowerCase().trim();if(!t)return "";
+ if(TAG_ICON[t])return t;if(/gauntlet|unarmed|fist|claw/.test(t))return "unarmed";if(/lance|spear|polearm|halberd|glaive|scythe/.test(t))return "polearm";
+ if(/sword|blade|katana|rapier/.test(t))return "sword";if(/dagger|knife/.test(t))return "dagger";if(/axe|hammer|mace|club/.test(t))return "axe";
+ if(/bow|crossbow/.test(t))return "bow";if(/magic|tome|staff|spell|flute/.test(t))return "magic";if(/shield/.test(t))return "shield";
+ if(/armou?r|knight/.test(t))return "heavy armor";if(/cavalry|mounted|horse/.test(t))return "cavalry";if(/fly|flier|wing|pegasus/.test(t))return "flying";
+ if(/dragon|wyvern/.test(t))return "dragon";if(/monster|beast/.test(t))return "monster";return "tag";}
+function tagIcon(t,big){var k=tagKey(t);if(!k)return "";var I=TAG_ICON[k];
+ return '<span class="ticon'+(big?' big':'')+'" title="'+esc(t)+'" style="--tc:'+I[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[1]+'</svg></span>';}
+function tagIcons(str){return wTags({weaponType:str}).map(function(t){return tagIcon(t);}).join("");}
+function tagChip(t){return '<span class="tchip" style="--tc:'+TAG_ICON[tagKey(t)||"tag"][0]+'">'+tagIcon(t)+esc(t)+'</span>';}
 /* WEAPON TAGS (Fire Emblem style): weaponType can hold several bands, e.g. "Polearm / Axe" for a scythe.
    The weapon uses the wielder's best rank among its tags. it.req is the rank needed to wield it (DM ruling: below it the
    weapon is unusable): it can't be equipped, gets no attack row, properties or infusions. */
@@ -1302,12 +1329,34 @@ function renderTurn(d){var h="";
  S.effects.forEach(function(e){h+='<div class="ab-row row"><b class="cz" style="font-size:15px;color:#fff">'+esc(e.name)+'</b><span class="chip">'+esc(e.target||"")+'</span><span class="sub" style="margin:0;flex:1">'+esc(e.note||"")+'</span><button class="btn sm" data-a="fxr" data-id="'+e.id+'" data-n="-1">−</button><span class="cur" style="font-size:15px">'+(num(e.rounds)?e.rounds+' rnd':'∞')+'</span><button class="btn sm" data-a="fxr" data-id="'+e.id+'" data-n="1">+</button><button class="btn sm dgr" data-a="fxdel" data-id="'+e.id+'">×</button></div>';});
  h+='</section>';
  $("body-turn").innerHTML=h;}
+/* NPC TEMPERAMENT (rules.html #npc-temperament): sealed NPC sheets roll the NPC's Dynamic Reaction when its Read fails.
+   Aggressive has no listed 6 in the rules table, so a 6 there is left to the DM. */
+var IS_NPC=!!C.npc||/\/dm\//.test(String(location.pathname||""));
+var TEMPER={Guarded:[["Block",1,3],["Dodge",4,5],["Hold",6,6]],Evasive:[["Dodge",1,3],["Block",4,4],["Hold",5,6]],Balanced:[["Block",1,2],["Dodge",3,4],["Hold",5,6]],
+ Aggressive:[["Block",1,2],["Dodge",3,3],["Hold",4,5],["DM's call",6,6]],Calculating:[["fav",1,3],["other",4,5],["Hold",6,6]]};
+function tmprRes(T,r){var row=TEMPER[T.t]||TEMPER.Balanced,x=row.filter(function(e){return r>=e[1]&&r<=e[2];})[0],n=x?x[0]:"Hold";
+ if(n==="fav")n=T.fav||"Block";else if(n==="other")n=(T.fav==="Dodge"?"Block":"Dodge");if(n==="Block"&&T.monk)n="Block or Parry";return n;}
+function tmprRow(T){return (TEMPER[T.t]||TEMPER.Balanced).map(function(e){var n=e[0]==="fav"?(T.fav||"Block")+" (favored)":e[0]==="other"?(T.fav==="Dodge"?"Block":"Dodge"):e[0];return n+" "+(e[1]===e[2]?e[1]:e[1]+"–"+e[2]);}).join(" · ");}
+function tmprRoll(mode){var T=S.temper,out;
+ if(mode==="feint")out="Read showed a Feint → Hold";
+ else{var r=1+Math.floor(Math.random()*6),n=tmprRes(T,r);out="d6 "+r+" → "+n;
+  if(n==="Hold"&&(mode==="real"||T.bitten)){var r2=1+Math.floor(Math.random()*6);out+=" · reroll Hold ("+(mode==="real"?"saw a real attack":"Bitten")+"): d6 "+r2+" → "+tmprRes(T,r2);}}
+ T.last=out;logline("Temperament ("+T.t+"): "+out);flash(out);}
+function tmprFeint(){var T=S.temper,r=1+Math.floor(Math.random()*4),on=T.rank==="Elite Boss"?2:1,f=r<=on;
+ var out="d4 "+r+" → "+(f?"Feint (DM picks the Feint that fits)":"real attack");T.last=out;logline("NPC feint check ("+T.rank+"): "+out);flash(out);}
+function renderTemper(){var T=S.temper,h='<div class="card" style="margin-top:10px"><div class="row"><b class="cz" style="color:#fff">NPC temperament</b><select class="sel" data-b="temper.t">'+Object.keys(TEMPER).map(function(k){return '<option'+(T.t===k?' selected':'')+'>'+k+'</option>';}).join("")+'</select>'+
+  (T.t==="Calculating"?'<span class="lbl" style="margin:0">favored</span><select class="sel" data-b="temper.fav">'+["Block","Dodge"].map(function(k){return '<option'+(T.fav===k?' selected':'')+'>'+k+'</option>';}).join("")+'</select>':'')+
+  '<label class="sub" style="margin:0"><input type="checkbox" data-b="temper.bitten"'+(T.bitten?' checked':'')+'> Bitten</label><label class="sub" style="margin:0"><input type="checkbox" data-b="temper.monk"'+(T.monk?' checked':'')+'> Monk (Block → Parry)</label></div>'+
+  '<p class="sub">d6 on a failed Read: '+esc(tmprRow(T))+'. Bitten: reroll Hold. A Read that shows a Feint holds; a Read that shows a real attack rerolls Hold.</p>'+
+  '<div class="row"><button class="btn sm pri" data-a="tmpr" data-id="fail">Read failed: roll d6</button><button class="btn sm" data-a="tmpr" data-id="real">Read saw a real attack</button><button class="btn sm" data-a="tmpr" data-id="feint">Read saw a Feint</button>'+
+  '<span style="margin-left:auto" class="row"><select class="sel" data-b="temper.rank">'+["Soldier","Elite Boss"].map(function(k){return '<option'+(T.rank===k?' selected':'')+'>'+k+'</option>';}).join("")+'</select><button class="btn sm" data-a="tmprf" title="NPC with Tempo left: d4 on each attack. Soldier Feints on 1, Elite Boss on 1–2">NPC feint check (d4)</button></span></div>'+
+  (T.last?'<p class="mono" style="font-size:13px;color:#fff;margin-top:6px">'+esc(T.last)+'</p>':'')+'</div>';return h;}
 function renderReactRow(d){var rx=S.eco.rx||{left:0,max:0},t=num(S.res.tempo),tm=d.pb;
  var h='<div class="card" style="margin-top:10px"><div class="row"><b class="cz" style="color:#fff">Dynamic Reactions</b><span class="chip'+(rx.left?' ok':' bad')+'">'+rx.left+'/'+rx.max+(rx.left?'':' · Vulnerable')+'</span>';
  ["Block","Dodge"].concat(d.monkL>=2?["Parry"]:[]).concat(["Riposte","Help (save)","Team Attack"]).forEach(function(n){h+='<button class="btn sm" data-a="drx" data-id="'+n+'"'+(rx.left?'':' disabled')+'>'+n+'</button>';});
  h+='<span style="margin-left:auto" class="row"><b class="cz" style="color:var(--veil)">Tempo</b><span class="chip">'+t+'/'+tm+'</span><button class="btn sm" data-a="deflect"'+(t?'':' disabled')+' title="Block active, incoming melee: cancel the hit and act immediately">Deflect</button><button class="btn sm" data-a="feint" data-id="off"'+(t?'':' disabled')+' title="Your turn, replaces one attack">Feint</button><button class="btn sm" data-a="feint" data-id="react"'+(t&&rx.left?'':' disabled')+' title="Enemy turn: 1 Dynamic Reaction + 1 Tempo">Reactive feint</button></span></div>'+
   '<p class="sub">3 per round for every special-or-higher creature, refreshed at the end of each round. Declare before the roll (Block, Dodge'+(d.monkL>=2?', Parry':'')+'). At 0 you are Vulnerable to Takedowns. Tempo = PB, refreshed on a short rest.'+(num(S.drBonus)?' Other sources '+sgn(num(S.drBonus))+'.':'')+'</p></div>';
- return h;}
+ return h+(IS_NPC?renderTemper():'');}
 function renderMonk(d){var L=d.monkL,kc=L>=20?0:1,fl=S.eco.fl?{left:S.eco.fl.left,max:S.eco.fl.max}:{left:num(S.monk.fl),max:num(S.monk.flMax)},n=maDice(L),ki=num(S.res.ki),kiMax=jtKi(L);
  var h='<section id="monk"><h2>Monk <span class="sub2">J.T.\'s Revised Monk · monk level '+L+'</span></h2><div class="card">';
  h+='<div class="row"><b class="cz" style="color:var(--ac)">Ki</b><button class="btn sm" data-a="res" data-id="ki" data-n="-1">−</button><span class="cur" style="font-size:18px">'+ki+'</span><span class="sl">/ '+kiMax+'</span><button class="btn sm" data-a="res" data-id="ki" data-n="1">+</button><span class="sub" style="margin:0">max(4, 2 × '+L+')'+(Math.floor(L/10)?' + '+5*Math.floor(L/10):'')+' · short rest</span></div>';
@@ -1391,7 +1440,7 @@ function renderChar(d){var h='<section id="identity"><h2>Identity</h2><div class
   (df.over?'<p><b class="cz">Overflow Toughness.</b> '+df.over+' AC over the cap → '+df.dice+' × d'+df.die+' = <b>'+df.tough+'</b> temp HP at the start of each combat (dice at max; spells excluded; doesn\'t update mid-fight). Applied by <b>start combat</b> on the tracker bar. <button class="btn sm" data-a="tough">Apply now</button></p>':(!df.kind&&C.unarmored?'<p class="sub">No overflow: the formula is at or under the cap.</p>':''))+
   '<p class="mono" style="font-size:13px">ADR '+(df.adrF?df.adrF+' = '+df.adr:'0 (no armor worn)')+(num(S.sit.adr)?' '+sgn(num(S.sit.adr))+' situational':'')+' = <b>'+d.adrNow+'</b>. Only on attacks that hit, not saves. Equip armor in the Armor slot and this fills in on its own.</p>'+'<p><b class="cz">Reaction synergy.</b> '+df.syn+(d.rx?' <span class="mono" style="font-size:12.5px;color:#fff">Dodge '+sgn(d.rx.dodge)+' · Block '+sgn(d.rx.block)+' · Deflect '+sgn(d.rx.deflect)+'</span>':'')+'</p>'+
   (df.kind?'<h4 class="cz" style="margin-top:10px;font-size:14px;color:var(--gold)">Armor properties <span class="sub2">'+((slotItem("armor")||{}).props||[]).length+' / '+ARMOR_PICKS[df.kind]+' · edit in Equipment</span></h4>'+(armorPropsHtml(d)||'<div class="empty">None picked yet. Open the Armor slot on the Equipment tab.</div>'):'')+
-  '<p style="margin-top:8px"><b class="cz">Unit tags.</b> '+unitTags(d).map(function(t){return '<span class="chip warn">'+esc(t)+'</span>';}).join(" ")+' <input type="text" id="tagIn" placeholder="add tag" style="width:130px;display:inline-block"> <button class="btn sm" data-a="tagadd">add</button></p>'+
+  '<p style="margin-top:8px"><b class="cz">Unit tags.</b> '+unitTags(d).map(function(t){return t==="none"?'<span class="chip">none</span>':tagChip(t);}).join(" ")+' <input type="text" id="tagIn" placeholder="add tag" style="width:130px;display:inline-block"> <button class="btn sm" data-a="tagadd">add</button></p>'+
   (S.tags.length?'<p class="sub">'+S.tags.map(function(t,i){return esc(t)+' <button class="btn sm" data-a="tagdel" data-n="'+i+'">×</button>';}).join(" ")+'</p>':'')+'</div>'+(C.defenseNote?'<div class="flag">'+C.defenseNote+'</div>':'')+'</section>';
  h+='<section id="abilities"><h2>Ability scores &amp; saves <span class="sub2">tap a save to toggle proficiency</span></h2><div class="stats">';
  STATS.forEach(function(s){h+='<div class="stat"><div class="lb">'+s[1]+'</div><div class="mo">'+sgn(d.mod[s[0]])+'</div><input class="num" type="number" data-b="stats.'+s[0]+'" value="'+S.stats[s[0]]+'">'+(num((d.statBonus||{})[s[0]])?'<div class="sub" style="margin:2px 0 0;font-size:11px;color:var(--gold)" title="Core soul bonus to the ability score">+'+num(d.statBonus[s[0]])+' core = '+(num(S.stats[s[0]])+num(d.statBonus[s[0]]))+'</div>':'')+(num((d.traitStat||{})[s[0]])?'<div class="sub" style="margin:2px 0 0;font-size:11px;color:var(--gold)" title="Class trait bonus to the ability score">+'+num(d.traitStat[s[0]])+' trait</div>':'')+'<div class="sv'+(S.saves[s[0]]?' p':'')+'" data-a="savetog" data-id="'+s[0]+'" role="button" tabindex="0">save '+sgn(d.save[s[0]])+'</div></div>';});
@@ -1560,7 +1609,7 @@ function pay(key){var k=findKit(key);if(!k||!k.a.pay)return;var p=k.a.pay;
 function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub2">tap a slot to open it</span></h2><div class="slots">';
  SLOTS.forEach(function(s){var it=slotItem(s[0]),held=it&&s[0]==="w2"&&it.loc==="w1";
   h+='<button class="slot'+(it?'':' empty')+(held?' held':'')+(S.ui.slot===s[0]?' open':'')+'" data-a="slot" data-id="'+s[0]+'"><div class="sn">'+s[1]+'</div><div class="it">'+(it?esc(it.name):'— empty —')+'</div>'+
-   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType?it.weaponType+(it.req?' ('+it.req+')':'')+(it.cat==='weapon'&&!wMeets(it)?' · can\'t wield':''):'',it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
+   (it?'<div class="mt">'+(held?'held by the two-slot weapon':[it.rarity,it.weaponType?tagIcons(it.weaponType)+esc(it.weaponType)+(it.req?' ('+it.req+')':'')+(it.cat==='weapon'&&!wMeets(it)?' · can\'t wield':''):'',it.armor&&it.armor.kind?it.armor.kind+" T"+it.armor.tier:"",(it.abilities||[]).length?(it.abilities.length+" abilities"):""].filter(Boolean).join(" · "))+'</div>':'')+'</button>';});
  h+='</div>';
  if(S.ui.slot){var it=slotItem(S.ui.slot);h+='<div class="detail">';
   if(it)h+=itemEditor(it,d,true);
@@ -1578,7 +1627,7 @@ function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub
  h+='</section>';
  h+='<section id="prof"><h2>Weapon proficiency <span class="sub2">D 4 · C 10 · B 20 · A 35 · S 55 WEXP</span></h2><table><tr><th>Type</th><th class="n">Rank</th><th class="n">WEXP</th><th>Earn</th><th>Unlocked</th><th></th></tr>';
  S.prof.forEach(function(p,i){var r=rankIdx(p),next=RANK_TH[r+1];
-  h+='<tr><td><input type="text" data-b="prof.'+i+'.type" value="'+esc(p.type)+'" style="max-width:130px"><div class="sub">start <select class="sel" data-b="prof.'+i+'.start">'+["F","D","C"].map(function(x){return '<option'+(p.start===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select> <label><input type="checkbox" data-b="prof.'+i+'.unprof"'+(p.unprof?' checked':'')+'> unproficient ×2</label></div></td>'+
+  h+='<tr><td>'+tagIcon(p.type,1)+'<input type="text" data-b="prof.'+i+'.type" value="'+esc(p.type)+'" style="max-width:130px"><div class="sub">start <select class="sel" data-b="prof.'+i+'.start">'+["F","D","C"].map(function(x){return '<option'+(p.start===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select> <label><input type="checkbox" data-b="prof.'+i+'.unprof"'+(p.unprof?' checked':'')+'> unproficient ×2</label></div></td>'+
    '<td class="n"><span class="rank r-'+RANKS[r]+'">'+RANKS[r]+'</span></td><td class="n"><input class="num w44" type="number" data-b="prof.'+i+'.wexp" value="'+p.wexp+'"><div class="sub">'+(next!=null?(next-num(p.wexp))+' to '+RANKS[r+1]:'max')+'</div></td>'+
    '<td><button class="btn sm" data-a="wexp" data-n="'+i+'" data-v="1" title="Landed a hit this encounter">hit</button> <button class="btn sm" data-a="wexp" data-n="'+i+'" data-v="1" title="Effective hit, crit or kill (once per encounter)">eff/crit/kill</button> <button class="btn sm" data-a="wexpgym" data-n="'+i+'" title="Gym duel or tournament">gym…</button></td>'+
    '<td style="font-size:14px">'+RANK_REWARD[r]+(r>=2?'<div class="sub">+1 to hit</div>':'')+'</td><td><button class="btn sm dgr" data-a="profdel" data-n="'+i+'">×</button></td></tr>';});
@@ -1589,7 +1638,7 @@ function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub
   '<div class="row" style="margin:8px 0"><span class="lbl" style="margin:0">Unarmed durability</span><button class="btn sm" data-a="unarmed" data-n="-1">−</button><span class="cur" style="font-size:17px">'+S.unarmed.cur+'</span><span class="sl">/</span><input class="num w44" type="number" data-b="unarmed.max" value="'+S.unarmed.max+'"><button class="btn sm" data-a="unarmed" data-n="1">+</button>'+(C.unarmedNote?'<span class="tbd">'+esc(C.unarmedNote)+'</span>':'')+'</div>';
  if(!S.inf.length)h+='<div class="empty">No infusions learned yet. Each rank from D to A unlocks one, which the DM assigns from that weapon\'s pool.</div>';
  S.inf.forEach(function(f){var src=infSource(f),c=src?infCost(f,src):f.dur;
-  h+='<div class="inf'+(f.eq?' eq':'')+'"><div class="row"><b class="cz" style="color:#fff;font-size:15.5px">'+esc(f.name)+'</b><span class="tag">'+esc(f.weapon)+(f.rank?' · rank '+esc(f.rank):'')+'</span><span class="tag gold">'+f.dur+' dur'+(src&&c!==f.dur?' → '+c:'')+'</span><span style="margin-left:auto" class="row"><button class="chip'+(f.eq?' on':'')+'" data-a="infeq" data-id="'+f.id+'">'+(f.eq?'equipped':'equip')+'</button><button class="btn sm pri" data-a="infuse" data-id="'+f.id+'"'+(f.eq?'':' disabled')+'>declare</button>'+(TRDM?'<button class="btn sm dgr" data-a="infdel" data-id="'+f.id+'">×</button>':'')+'</span></div><p style="font-size:15px;margin-top:4px">'+esc(f.text)+'</p><div class="sub">'+(src?'draws from '+esc(src.name)+(src.it&&durMax(src.it)===0?' (set its rarity for durability)':''):'no equipped weapon of this type')+'</div></div>';});
+  h+='<div class="inf'+(f.eq?' eq':'')+'"><div class="row"><b class="cz" style="color:#fff;font-size:15.5px">'+esc(f.name)+'</b><span class="tag">'+tagIcons(f.weapon)+esc(f.weapon)+(f.rank?' · rank '+esc(f.rank):'')+'</span><span class="tag gold">'+f.dur+' dur'+(src&&c!==f.dur?' → '+c:'')+'</span><span style="margin-left:auto" class="row"><button class="chip'+(f.eq?' on':'')+'" data-a="infeq" data-id="'+f.id+'">'+(f.eq?'equipped':'equip')+'</button><button class="btn sm pri" data-a="infuse" data-id="'+f.id+'"'+(f.eq?'':' disabled')+'>declare</button>'+(TRDM?'<button class="btn sm dgr" data-a="infdel" data-id="'+f.id+'">×</button>':'')+'</span></div><p style="font-size:15px;margin-top:4px">'+esc(f.text)+'</p><div class="sub">'+(src?'draws from '+esc(src.name)+(src.it&&durMax(src.it)===0?' (set its rarity for durability)':''):'no equipped weapon of this type')+'</div></div>';});
  h+=infLearnBox(d)+(TRDM?'<div class="form" style="margin-top:10px"><div class="fld"><span class="lbl">Custom or Signature infusion</span><input type="text" id="infN" placeholder="name"></div><div class="fld"><span class="lbl">Weapon</span><input type="text" id="infW"></div><div class="fld"><span class="lbl">Dur</span><input class="num" type="number" id="infD" value="1"></div><div class="fld wide"><span class="lbl">Effect</span><input type="text" id="infT"></div><button class="btn" data-a="infcustom" style="height:32px">Add custom</button></div>':'')+'</section>';
  h+=starBox(d);
  $("body-equip").innerHTML=h;}
@@ -1636,7 +1685,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
   h+='<div class="card" style="margin-top:10px"><div class="row"><span class="lbl" style="margin:0">Durability</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="-1">−</button><span class="cur" style="font-size:17px">'+it.dur+'</span><span class="sl">/ '+mx+'</span><button class="btn sm" data-a="dur" data-id="'+it.id+'" data-n="1">+</button><button class="btn sm" data-a="refine" data-id="'+it.id+'">refine ('+Math.max(0,mx-num(it.dur))*50+' gp)</button>'+(num(it.dur)<=0&&mx?'<span class="chip bad">Worn</span>':'')+(!mx?'<span class="tbd">set rarity</span>':'')+'</div><div class="dur">';
   for(var i=0;i<mx;i++)h+='<i class="'+(i<num(it.dur)?'':'x')+'"></i>';
   var eff=[];wTags(it).forEach(function(t){var k=Object.keys(EFFECTIVE).filter(function(x){return x.toLowerCase()===t.toLowerCase();})[0];if(k&&eff.indexOf(EFFECTIVE[k])<0)eff.push(EFFECTIVE[k]);});activeProps(it).forEach(function(p){var m=/^Slayer\s*\((.+)\)/.exec(p);if(m)eff.push(m[1]);});
-  h+='</div><p class="sub">'+(function(){var hr=hitRows(d).filter(function(x){return x.id===it.id;})[0];return hr?'To hit now: <b>'+sgn(hr.total)+'</b> ('+hr.parts.map(function(p){return p.n+' '+sgn(p.v);}).join(', ')+') · edit it under To hit on the Turn tab<br>':'';})()+'Wielder rank in '+esc(it.weaponType||"?")+': <b>'+RANKS[r]+'</b> · property slots '+RANK_PROPS[r]+' of 3'+(eff.length?' · effective vs '+eff.join(", ")+' (×1.5, breaks a barrier)':'')+'</p></div>';
+  h+='</div><p class="sub">'+(function(){var hr=hitRows(d).filter(function(x){return x.id===it.id;})[0];return hr?'To hit now: <b>'+sgn(hr.total)+'</b> ('+hr.parts.map(function(p){return p.n+' '+sgn(p.v);}).join(', ')+') · edit it under To hit on the Turn tab<br>':'';})()+'Wielder rank in '+esc(it.weaponType||"?")+': <b>'+RANKS[r]+'</b> · property slots '+RANK_PROPS[r]+' of 3'+(eff.length?' · effective vs '+eff.map(function(e){return tagIcon(e)+esc(e);}).join(", ")+' (×1.5, breaks a barrier)':'')+'</p></div>';
  }else if(it.cat==="armor"){var a=it.armor||{};var bases=a.kind?ARMOR_BASE[a.kind]:{};
   h+='<div class="fld"><span class="lbl">Armor weight</span><select class="sel" data-it="'+it.id+'" data-f="armor.kind"><option value="">—</option>'+["light","medium","heavy"].map(function(k){return '<option'+(a.kind===k?' selected':'')+'>'+k+'</option>';}).join("")+'</select></div>'+
    '<div class="fld"><span class="lbl">Tier</span><select class="sel" data-it="'+it.id+'" data-f="armor.tier">'+[1,2,3,4,5].map(function(t){return '<option value="'+t+'"'+(num(a.tier)===t?' selected':'')+'>'+t+'</option>';}).join("")+'</select></div>'+
@@ -2015,6 +2064,8 @@ function act(a,el){var id=el.getAttribute("data-id"),n=num(el.getAttribute("data
  case "eco":r=S.eco[id];r.left=n<r.left?n:n+1;break;
  case "ecomax":if(id==="atk"){S.atkBonus=num(S.atkBonus)+n;if(n>0)S.eco.atk.left++;break;}if(id==="rx"){S.drBonus=num(S.drBonus)+n;if(n>0)S.eco.rx.left++;break;}
   r=S.eco[id];r.max=clamp(r.max+n,0,20);r.left=Math.min(r.left+(n>0?1:0),r.max);break;
+ case "tmpr":tmprRoll(id);break;
+ case "tmprf":tmprFeint();break;
  case "drx":if(id==="Block"&&uiBlk().on){flash("Block is already up for the next hit");return;}if(!S.eco.rx||S.eco.rx.left<1){flash("No Dynamic Reactions left: Vulnerable");return;}if(id==="Block"){uiBlk().on=true;uiBlk().hits=0;}if(id==="Parry"&&d.monkL<2){flash("Parry needs monk 2");return;}S.eco.rx.left--;logline(id+" (Dynamic Reaction, "+S.eco.rx.left+" left)"+(S.eco.rx.left===0?" · Vulnerable":""));break;
  case "deflect":if(num(S.res.tempo)<1){flash("No Tempo left");return;}S.res.tempo=num(S.res.tempo)-1;logline("Deflect (1 Tempo)");break;
  case "feint":if(num(S.res.tempo)<1){flash("No Tempo left");return;}if(id==="react"){if(!S.eco.rx||S.eco.rx.left<1){flash("Reactive Feints also need a Dynamic Reaction");return;}S.eco.rx.left--;}S.res.tempo=num(S.res.tempo)-1;logline((id==="react"?"Reactive":"Offensive")+" Feint (1 Tempo"+(id==="react"?" + 1 Dynamic Reaction":"")+")");break;
@@ -2325,7 +2376,7 @@ function panesU(){panes0();var i=0;for(;i<PANES.length;i++)if(PANES[i].id==="cha
 
 /* ---------- TO HIT: small numbers on the attack, editor on demand ---------- */
 function hitRowHtml(r){var key=esc(r.id);
- return '<div class="hitrow"><div class="hitn">'+(r.kind==="cu"?'<input type="text" '+hitBind(r,"name")+' value="'+esc(r.name)+'" class="hname">':'<b>'+esc(r.name)+'</b>')+(r.sub&&r.kind!=="cu"?'<span class="sub" style="margin:0 0 0 6px">'+esc(r.sub)+'</span>':'')+
+ return '<div class="hitrow"><div class="hitn">'+(r.kind==="cu"?'<input type="text" '+hitBind(r,"name")+' value="'+esc(r.name)+'" class="hname">':'<b>'+esc(r.name)+'</b>')+(r.sub&&r.kind!=="cu"?'<span class="sub" style="margin:0 0 0 6px">'+(r.kind==="it"?tagIcons(r.sub):'')+esc(r.sub)+'</span>':'')+
    (r.modes?'<span class="hmodes">'+r.modes.map(function(m,i){return '<button class="chip'+(i===r.mode?' on':'')+'" data-a="hitmode" data-id="'+key+'" data-n="'+i+'">'+esc(m)+'</button>';}).join("")+'</span>':'')+'</div>'+
   '<div class="hitt">'+sgn(r.total)+'</div><div class="hitp">'+r.parts.map(function(p){return '<span class="hp hp-'+p.k+'">'+esc(p.n)+' '+sgn(p.v)+'</span>';}).join("")+'</div>'+
   '<div class="hite">'+hitStatSel(r)+(r.fixedProf?'':'<label class="sub" style="margin:0"><input type="checkbox" '+hitBind(r,"prof",true)+(r.prof?' checked':'')+'> proficient</label>')+
