@@ -176,7 +176,7 @@ var SKILLS=[["Acrobatics","dex"],["Animal Handling","wis"],["Arcana","int"],["At
 var SCHOOL_CLASSES=[["Athletics",["str","dex"],"Gym"],["Celestial Theory",["int"],""],["Forgery",["str","dex"],"Forgery (Tyler)"],["History",["wis"],""],["Transformations",["con"],""],["Alchemy",["int"],"Alchemy (Moore)"],["Creative Arts",["cha"],"Creative Arts"],["Culinary",["cha"],"Cafeteria (Barbara)"],["Herbology",["wis"],"Greenhouse (Sylvanna)"],["Team Combat",["cha","wis"],"Team Combat"]];
 var GRADES=["F","D","D+","C","C+","B","B+","A","A+","S"];
 var DEFAULT_SCALE={"D":60,"D+":67,"C":70,"C+":77,"B":80,"B+":87,"A":90,"A+":97};
-var DEFAULT_PROF=[["Unarmed","F"],["Sword","F"],["Dagger","F"],["Polearm","F"],["Axe","F"],["Bow","F"],["Gauntlet","F"],["Magic","F"],["Shield","F"]];
+var DEFAULT_PROF=[["Sword","F"],["Dagger","F"],["Polearm","F"],["Axe","F"],["Bow","F"],["Unarmed","F"],["Magic","F"],["Shield","F"]];
 
 /* ===================== STATE ===================== */
 function mkItem(o){var it={id:"",name:"",cat:"other",qty:1,rarity:"",weaponType:"",req:"",twoSlot:false,atk:"",dmg:"",dur:0,armor:{kind:"",tier:1,base:0,ps:"dex"},props:[],legendary:"",legendaryText:"",abilities:[],mods:{},tags:"",desc:"",loc:"storage"};
@@ -878,7 +878,7 @@ function load(){
 }
 function sanitize(){
  if(!S.temper||typeof S.temper!=="object")S.temper={t:C.temperament||"Balanced",fav:"Block",bitten:false,monk:false,rank:"Soldier",last:""};
- if(Array.isArray(S.prof)&&!S.prof.some(function(p){return /shield/i.test(p.type||"");}))S.prof.push({type:"Shield",start:"F",wexp:0,unprof:false});
+ normProf();
  S.items=(S.items||[]).map(function(o){return mkItem(o);});
  S.items.forEach(function(it){if(!it.id)it.id=uid("i");if(it.loc!=="storage"&&!SLOTCAT[it.loc]&&!/^is\d+$/.test(it.loc))it.loc="storage";});
  if(!S.dmg||!Array.isArray(S.dmg.lines))S.dmg=defaults().dmg;if(!S.dmg.riders)S.dmg.riders={};if(!S.sit)S.sit={ac:0,speed:0,adr:0};if(S.sit.adr==null)S.sit.adr=0;if(!Array.isArray(S.subs))S.subs=[];if(!Array.isArray(S.wlog))S.wlog=[];
@@ -986,6 +986,19 @@ function tagIcon(t,big){var k=tagKey(t);if(!k)return "";var I=TAG_ICON[k];
  return '<span class="ticon'+(big?' big':'')+'" title="'+esc(t)+'" style="--tc:'+I[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[1]+'</svg></span>';}
 function tagIcons(str){return wTags({weaponType:str}).map(function(t){return tagIcon(t);}).join("");}
 function tagChip(t){return '<span class="tchip" style="--tc:'+TAG_ICON[tagKey(t)||"tag"][0]+'">'+tagIcon(t)+esc(t)+'</span>';}
+/* FIXED WEAPON TYPES (DM 2026-12-25): every sheet has the same 8 weapon types in the same order, and weapons pick
+   their tags from them. normProf() merges stray rows (Gauntlet -> Unarmed, Hammer -> Axe) keeping the higher start and WEXP. */
+var BANDS=["Sword","Dagger","Polearm","Axe","Bow","Unarmed","Magic","Shield"],BAND_LABEL={Unarmed:"Unarmed / Gauntlet"};
+function bandOf(t){var k=tagKey(t);return {sword:"Sword",dagger:"Dagger",polearm:"Polearm",axe:"Axe",bow:"Bow",unarmed:"Unarmed",magic:"Magic",shield:"Shield"}[k]||null;}
+function bandTags(str){var out=[],odd=[];String(str||"").split(/\s*[\/,+&]\s*/).forEach(function(t){t=t.trim();if(!t)return;var b=bandOf(t);if(b){if(out.indexOf(b)<0)out.push(b);}else if(odd.indexOf(t)<0)odd.push(t);});
+ out.sort(function(a,b){return BANDS.indexOf(a)-BANDS.indexOf(b);});return out.concat(odd);}
+function normProf(){var old=Array.isArray(S.prof)?S.prof:[],keep=[];
+ var rows=BANDS.map(function(b){var r={type:b,start:"F",wexp:0,unprof:false},first=true;
+  old.forEach(function(p){if(bandOf(p&&p.type)!==b)return;if(RANKS.indexOf(p.start)>RANKS.indexOf(r.start))r.start=p.start;if(num(p.wexp)>num(r.wexp))r.wexp=num(p.wexp);
+   if(String(p.type).toLowerCase()===b.toLowerCase()||first){r.unprof=!!p.unprof;}first=false;});return r;});
+ old.forEach(function(p){if(p&&!bandOf(p.type)&&(num(p.wexp)>0||RANKS.indexOf(p.start)>0))keep.push(p);});
+ S.prof=rows.concat(keep);
+ (S.items||[]).forEach(function(it){if(it&&it.cat==="weapon"&&it.weaponType)it.weaponType=bandTags(it.weaponType).join(" / ");});}
 /* WEAPON TAGS (Fire Emblem style): weaponType can hold several bands, e.g. "Polearm / Axe" for a scythe.
    The weapon uses the wielder's best rank among its tags. it.req is the rank needed to wield it (DM ruling: below it the
    weapon is unusable): it can't be equipped, gets no attack row, properties or infusions. */
@@ -1625,13 +1638,13 @@ function renderEquip(d){var h='<section id="slots"><h2>Equipped <span class="sub
  var cons=S.items.filter(function(y){return y.loc==="storage"&&y.cat==="consumable";});
  if(cons.length)h+='<div class="row" style="margin-top:8px"><span class="lbl" style="margin:0">Slot from storage</span>'+cons.map(function(c){return '<button class="btn sm" data-a="toslot" data-id="'+c.id+'">'+esc(c.name)+' ×'+c.qty+'</button>';}).join("")+'</div>';
  h+='</section>';
- h+='<section id="prof"><h2>Weapon proficiency <span class="sub2">D 4 · C 10 · B 20 · A 35 · S 55 WEXP</span></h2><table><tr><th>Type</th><th class="n">Rank</th><th class="n">WEXP</th><th>Earn</th><th>Unlocked</th><th></th></tr>';
+ h+='<section id="prof"><h2>Weapon proficiency <span class="sub2">D 4 · C 10 · B 20 · A 35 · S 55 WEXP</span></h2><table><tr><th>Type</th><th class="n">Rank</th><th class="n">WEXP</th><th>Earn</th><th>Unlocked</th></tr>';
  S.prof.forEach(function(p,i){var r=rankIdx(p),next=RANK_TH[r+1];
-  h+='<tr><td>'+tagIcon(p.type,1)+'<input type="text" data-b="prof.'+i+'.type" value="'+esc(p.type)+'" style="max-width:130px"><div class="sub">start <select class="sel" data-b="prof.'+i+'.start">'+["F","D","C"].map(function(x){return '<option'+(p.start===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select> <label><input type="checkbox" data-b="prof.'+i+'.unprof"'+(p.unprof?' checked':'')+'> unproficient ×2</label></div></td>'+
+  h+='<tr><td><span class="ptype">'+tagIcon(p.type,1)+'<b>'+esc(BAND_LABEL[p.type]||p.type)+'</b></span><div class="sub">start <select class="sel" data-b="prof.'+i+'.start">'+["F","D","C"].map(function(x){return '<option'+(p.start===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select> <label><input type="checkbox" data-b="prof.'+i+'.unprof"'+(p.unprof?' checked':'')+'> unproficient ×2</label></div></td>'+
    '<td class="n"><span class="rank r-'+RANKS[r]+'">'+RANKS[r]+'</span></td><td class="n"><input class="num w44" type="number" data-b="prof.'+i+'.wexp" value="'+p.wexp+'"><div class="sub">'+(next!=null?(next-num(p.wexp))+' to '+RANKS[r+1]:'max')+'</div></td>'+
    '<td><button class="btn sm" data-a="wexp" data-n="'+i+'" data-v="1" title="Landed a hit this encounter">hit</button> <button class="btn sm" data-a="wexp" data-n="'+i+'" data-v="1" title="Effective hit, crit or kill (once per encounter)">eff/crit/kill</button> <button class="btn sm" data-a="wexpgym" data-n="'+i+'" title="Gym duel or tournament">gym…</button></td>'+
-   '<td style="font-size:14px">'+RANK_REWARD[r]+(r>=2?'<div class="sub">+1 to hit</div>':'')+'</td><td><button class="btn sm dgr" data-a="profdel" data-n="'+i+'">×</button></td></tr>';});
- h+='</table><div class="row"><input type="text" id="profNew" placeholder="new weapon type" style="max-width:200px"><button class="btn sm" data-a="profadd">add type</button></div><p class="note">Unproficient: no PB on attack rolls. WEXP from these buttons doubles while unproficient or below rank D. Start: D in up to two weapons from your backstory, C in your class signature weapon, F in everything else. A weapon only grants as many properties as the wielder\'s rank in its type allows (D 1, B 2, S 3).</p></section>';
+   '<td style="font-size:14px">'+RANK_REWARD[r]+(r>=2?'<div class="sub">+1 to hit</div>':'')+'</td></tr>';});
+ h+='</table><p class="note">Unproficient: no PB on attack rolls. WEXP from these buttons doubles while unproficient or below rank D. Start: D in up to two weapons from your backstory, C in your class signature weapon, F in everything else. A weapon only grants as many properties as the wielder\'s rank in its type allows (D 1, B 2, S 3).</p></section>';
  var eqc=S.inf.filter(function(f){return f.eq;}).length;
  h+='<section id="infusions"><h2>Combat Infusions <span class="sub2">'+eqc+' / '+d.infCap+' equipped · used this turn '+S.infUsed+'</span></h2>'+
   '<p class="note">Every infusion you unlock stays learned. Equip up to '+d.infCap+' before combat; only equipped ones can be declared, and only with their own weapon type. Merge with one attack of the Attack action. Declare before rolling. One per turn (two at rank S). Durability comes off the weapon, or off unarmed strikes.</p>'+
@@ -1678,7 +1691,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
   '<div class="fld"><span class="lbl">Rarity</span><select class="sel" data-it="'+it.id+'" data-f="rarity">'+RARITY.map(function(r){return '<option value="'+r[0]+'"'+(it.rarity===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join("")+'</select></div>'+
   '<div class="fld"><span class="lbl">Quantity</span><input class="num" type="number" data-it="'+it.id+'" data-f="qty" value="'+it.qty+'"></div>';
  if(it.cat==="weapon"){var r=rankIdx(wRow(it)),mx=durMax(it);
-  h+='<div class="fld"><span class="lbl">Weapon tags</span><input type="text" data-it="'+it.id+'" data-f="weaponType" value="'+esc(it.weaponType)+'" list="wtypes" placeholder="e.g. Polearm / Axe"></div>'+
+  var wtl=bandTags(it.weaponType);h+='<div class="fld wtags"><span class="lbl">Weapon tags <span class="sub2">tap to toggle</span></span><div class="tagset">'+BANDS.map(function(b){var on=wtl.indexOf(b)>-1;return '<button class="tagtog'+(on?' on':'')+'" style="--tc:'+TAG_ICON[tagKey(b)][0]+'" data-a="wtag" data-id="'+it.id+'" data-n="'+b+'" title="'+(on?'Remove ':'Add ')+esc(BAND_LABEL[b]||b)+'">'+tagIcon(b)+esc(BAND_LABEL[b]||b)+'</button>';}).join("")+wtl.filter(function(t){return BANDS.indexOf(t)<0;}).map(function(t){return '<span class="chip warn" title="Not a weapon type: tap a type to replace it">'+esc(t)+'</span>';}).join("")+'</div></div>'+
    '<div class="fld"><span class="lbl">Rank to wield</span><select class="sel" data-it="'+it.id+'" data-f="req"><option value="">none</option>'+RANKS.map(function(x){return '<option'+(it.req===x?' selected':'')+'>'+x+'</option>';}).join("")+'</select>'+(it.req?(wMeets(it)?'<span class="chip ok">you: '+RANKS[r]+'</span>':'<span class="chip bad">you: '+RANKS[r]+' · can\'t wield</span>'):'')+'</div>'+
    '<div class="fld"><span class="lbl">To hit (as written)</span><input type="text" data-it="'+it.id+'" data-f="atk" value="'+esc(it.atk)+'"></div><div class="fld"><span class="lbl">Damage</span><input type="text" data-it="'+it.id+'" data-f="dmg" value="'+esc(it.dmg)+'"></div>'+
    '<div class="fld"><label class="sub"><input type="checkbox" data-it="'+it.id+'" data-f="twoSlot"'+(it.twoSlot?' checked':'')+'> takes both weapon slots</label></div></div>';
@@ -1705,7 +1718,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
  h+='<h4 class="cz" style="margin-top:12px;font-size:14px;color:var(--gold)">Stat bonuses while equipped</h4><div class="row">';
  [["tl","TL"],["ac","AC"],["init","Init"],["speed","Speed"],["hp","Max HP"],["itemSlots","Item slots"]].forEach(function(m){h+='<span class="lbl" style="margin:0">'+m[1]+'</span><input class="num w44" type="number" data-it="'+it.id+'" data-f="mods.'+m[0]+'" value="'+num((it.mods||{})[m[0]])+'">';});
  h+='</div><div class="fld" style="margin-top:10px"><span class="lbl">Description</span><textarea style="min-height:60px" data-it="'+it.id+'" data-f="desc">'+esc(it.desc)+'</textarea></div>';
- return h+'<datalist id="wtypes">'+S.prof.map(function(p){return '<option value="'+esc(p.type)+'">';}).join("")+'</datalist>';}
+ return h;}
 
 
 /* ===================== WEALTH ===================== */
@@ -2122,6 +2135,7 @@ function act(a,el){var id=el.getAttribute("data-id"),n=num(el.getAttribute("data
  case "toslot":toItemSlot(id);break;
  case "wexp":r=S.prof[n];r.wexp=num(r.wexp)+num(el.getAttribute("data-v"))*wexpMult(r);logline(r.type+" WEXP → "+r.wexp);break;
  case "wexpgym":v=window.prompt("WEXP from the gym (duel 2–6, tournament 2–5):","2");if(v===null)return;r=S.prof[n];r.wexp=num(r.wexp)+num(v)*wexpMult(r);break;
+ case "wtag":var wi=itemById(id),bd=el.getAttribute("data-n");if(!wi||BANDS.indexOf(bd)<0)return;var wt=bandTags(wi.weaponType),wx=wt.indexOf(bd);if(wx>-1)wt.splice(wx,1);else wt.push(bd);wi.weaponType=bandTags(wt.join(" / ")).join(" / ");break;
  case "profadd":v=val("profNew").trim();if(v)S.prof.push({type:v,start:"F",wexp:0,unprof:false});break;
  case "profdel":if(window.confirm("Remove "+S.prof[n].type+" and its WEXP?"))S.prof.splice(n,1);break;
  case "unarmed":S.unarmed.cur=clamp(S.unarmed.cur+n,0,num(S.unarmed.max));break;
