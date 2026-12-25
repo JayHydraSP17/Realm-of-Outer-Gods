@@ -1180,7 +1180,7 @@ function panes0(){var T=C.tabs||{};PANES=[{id:"turn",n:"Turn",g:"Table",c:"var(-
  if(T.spells)PANES.push({id:"spells",n:"Spells",g:"Abilities",c:"#7d5cc4",eb:"Spellcasting",bl:"Slots, known spells, and casting. Pin a spell to put it on the Turn tab."});
  (C.panes||[]).forEach(function(p){PANES.push({id:p.id,n:p.n,g:"Abilities",c:p.c||"#c2abff",eb:p.eb||"",bl:p.bl||"",html:p.html});});
  PANES.push({id:"equip",n:"Equipment",g:"Gear",c:"#d9b154",eb:"Worn and wielded",bl:"One head, one armor, one legs, one feet, two weapon slots, three accessories, plus item slots. Weapon ranks and Combat Infusions live here."},
-  {id:"storage",n:"Storage",g:"Gear",c:"var(--dim)",eb:"Not carried",bl:"Wealth, recurring costs, and everything unequipped. Nothing here can be reached in combat."});
+  {id:"storage",n:"Storage",g:"Gear",c:"var(--dim)",eb:"Not carried",bl:"Everything unequipped. Nothing here can be reached in combat. Currency is tracked in Foundry."});
  if(T.battalions!==false)PANES.push({id:"bats",n:"Battalions",g:"Gear",c:"#d8434f",eb:"Battalions & Gambits",bl:"Real people, trained with real gold. Deploy one for its bonus, fire its gambit, and watch its Endurance."});
  if(T.companions)PANES.push({id:"comps",n:"Companions",g:"Gear",c:"#5fd2c0",eb:"Bonded",bl:"Mounts, familiars and bonded monsters. Their attacks appear in the damage calculator."});
  if(T.school!==false)PANES.push({id:"school",n:"School",g:"Life",c:"#d9b154",eb:"The academy",bl:"Servants, class grades and skills, clubs, and abilities still being learned."});
@@ -1721,41 +1721,7 @@ function itemEditor(it,d,inSlot){var h='<div class="row" style="justify-content:
  return h;}
 
 
-/* ===================== WEALTH ===================== */
-var COIN={cp:1,sp:10,gp:100,pp:1000},CDESC=["pp","gp","sp","cp"];
-function parseCoins(t){var o={cp:0,sp:0,gp:0,pp:0},m,re=/(\d+(?:\.\d+)?)\s*(pp|gp|sp|cp)\b/gi,any=false;t=String(t||"");
- while((m=re.exec(t))){o[m[2].toLowerCase()]+=+m[1];any=true;}
- if(!any&&/^\s*\d+(\.\d+)?\s*$/.test(t)){o.gp=+t;any=true;}return any?o:null;}
-function coinsCp(o){return Math.round(CDESC.reduce(function(a,k){return a+num(o[k])*COIN[k];},0));}
-function fmtCoins(cp){cp=Math.round(cp);var neg=cp<0,p=[];cp=Math.abs(cp);CDESC.forEach(function(k){var n=Math.floor(cp/COIN[k]);cp-=n*COIN[k];if(n)p.push(n+" "+k);});return (neg?"−":"")+(p.join(" ")||"0 gp");}
-/* Spend: pay in the entry's own coins first, then any coins that fit, then break the smallest larger coin and take change. */
-function spendCoins(o){var W=S.wealth,need=coinsCp(o);if(need<=0)return true;var had=coinsCp(W)>=need;
- CDESC.filter(function(k){return num(o[k])>0;}).forEach(function(k){var u=Math.min(Math.max(0,num(W[k])),Math.floor(need/COIN[k]));W[k]=num(W[k])-u;need-=u*COIN[k];});
- CDESC.forEach(function(k){var u=Math.min(Math.max(0,num(W[k])),Math.floor(need/COIN[k]));W[k]=num(W[k])-u;need-=u*COIN[k];});
- if(need>0){for(var i=CDESC.length-1;i>=0;i--){var k=CDESC[i];if(num(W[k])>0&&COIN[k]>need){W[k]=num(W[k])-1;var ch=COIN[k]-need;need=0;
-   CDESC.forEach(function(c){if(COIN[c]<COIN[k]){var n=Math.floor(ch/COIN[c]);W[c]=num(W[c])+n;ch-=n*COIN[c];}});break;}}}
- if(need>0){var pk=CDESC.filter(function(k){return num(o[k])>0;})[0]||"gp";W[pk]=num(W[pk])-Math.ceil(need/COIN[pk]);var over=Math.ceil(need/COIN[pk])*COIN[pk]-need;if(over)W.cp=num(W.cp)+over;}
- normDebt();return had;}
-function normDebt(){var t=coinsCp(S.wealth);if(t>=0)return;t=-t;CDESC.forEach(function(k){var n=Math.floor(t/COIN[k]);S.wealth[k]=n?-n:0;t-=n*COIN[k];});}
-function gainCoins(o){var W=S.wealth;if(coinsCp(W)<0){var t=coinsCp(W)+coinsCp(o);CDESC.forEach(function(k){W[k]=0;});if(t<0){W.cp=t;normDebt();}else{CDESC.forEach(function(k){var n=Math.floor(t/COIN[k]);W[k]=n;t-=n*COIN[k];});}return;}CDESC.forEach(function(k){if(num(o[k]))W[k]=num(W[k])+num(o[k]);});}
-function wlog(t){S.wlog.push(t);if(S.wlog.length>30)S.wlog=S.wlog.slice(-30);logline(t);}
-function applySub(sub){var o=parseCoins(sub.amt);if(!o){flash("Couldn't read the amount for "+sub.name);return false;}
- if(sub.type==="income"){gainCoins(o);wlog("+"+fmtCoins(coinsCp(o))+" "+sub.name);return true;}
- var ok=spendCoins(o);wlog("−"+fmtCoins(coinsCp(o))+" "+sub.name+(ok?"":" (went into debt)"));return true;}
-function subNet(){var n=0;S.subs.forEach(function(x){if(!x.on)return;var o=parseCoins(x.amt);if(o)n+=(x.type==="income"?1:-1)*coinsCp(o);});return n;}
-function renderWealth(){var h='<section id="wealth"><h2>Wealth <span class="sub2">'+fmtCoins(coinsCp(S.wealth))+' in total</span></h2><div class="vitals">';
- ["pp","gp","sp","cp"].forEach(function(k){h+='<div class="vit"><div class="lb">'+{cp:"Copper",sp:"Silver",gp:"Gold",pp:"Platinum"}[k]+'</div><input class="num" style="width:100%;font-size:20px" type="number" data-b="wealth.'+k+'" value="'+num(S.wealth[k])+'"></div>';});
- h+='</div><div class="row" style="margin-top:8px"><span class="lbl" style="margin:0">One-off</span><input type="text" id="wOne" placeholder="e.g. 150 gp or 2 pp 5 gp" style="width:180px"><input type="text" id="wWhy" placeholder="what for" style="width:180px"><button class="btn sm" data-a="wspend">Spend</button><button class="btn sm" data-a="wgain">Receive</button></div></section>';
- var net=subNet();
- h+='<section id="recurring"><h2>Recurring <span class="sub2">subscriptions, allowances, income</span></h2><div class="card">';
- if(!S.subs.length)h+='<div class="empty">Nothing recurring yet.</div>';
- S.subs.forEach(function(x){var o=parseCoins(x.amt);
-  h+='<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-sub="'+x.id+'" data-f="on"'+(x.on?' checked':'')+' title="Include when processing"><input type="text" data-sub="'+x.id+'" data-f="name" value="'+esc(x.name)+'" style="flex:2;min-width:140px"><input type="text" data-sub="'+x.id+'" data-f="amt" value="'+esc(x.amt)+'" style="width:130px'+(o?'':';border-color:var(--blood)')+'"><select class="sel" data-sub="'+x.id+'" data-f="type"><option value="expense"'+(x.type!=="income"?' selected':'')+'>expense</option><option value="income"'+(x.type==="income"?' selected':'')+'>income</option></select><span class="chip '+(x.type==="income"?'ok':'bad')+'">'+(o?(x.type==="income"?"+":"−")+fmtCoins(coinsCp(o)):"?")+'</span><button class="btn sm" data-a="subone" data-id="'+x.id+'">'+(x.type==="income"?'collect':'pay')+' now</button><button class="btn sm dgr" data-a="subdel" data-id="'+x.id+'">×</button></div>';});
- h+='<div class="row" style="margin-top:10px"><input type="text" id="subN" placeholder="name, e.g. Alliyah\'s allowance" style="flex:2;min-width:160px"><input type="text" id="subA" placeholder="30 pp" style="width:120px"><select class="sel" id="subT"><option value="expense">expense</option><option value="income">income</option></select><button class="btn sm" data-a="subadd">add</button></div>';
- h+='<div class="row" style="justify-content:space-between;border-top:2px solid var(--ac-line);margin-top:12px;padding-top:10px"><div><span class="lbl">Net per '+esc((S.cycle||"week").toLowerCase())+'</span><span class="cz" style="font-size:28px;font-weight:700;color:'+(net<0?'#ff8f9a':'#9fe8dc')+'">'+(net>0?'+':'')+fmtCoins(net)+'</span><div class="sub">after processing: '+fmtCoins(coinsCp(S.wealth)+net)+(coinsCp(S.wealth)+net<0?' <span class="chip bad">short</span>':'')+'</div></div>'+
-  '<div class="row"><span class="lbl" style="margin:0">Cycle</span><input type="text" data-b="cycle" value="'+esc(S.cycle||"Week")+'" style="width:90px"><button class="btn pri lg" data-a="subrun">Process '+esc((S.cycle||"week").toLowerCase())+'</button></div></div>';
- if(S.wlog.length)h+='<div class="log">'+S.wlog.slice(-10).reverse().map(function(t){return '<div>'+esc(t)+'</div>';}).join("")+'</div>';
- return h+'<p class="note">Amounts take any mix of coins ("49 pp 6 gp"); a bare number is gold. Paying uses the listed coins first, then whatever fits, then breaks a larger coin and keeps the change. Unticked lines are skipped when processing.</p></div></section>';}
+/* Currency moved to Foundry (DM 2026-12-25): the Wealth and Recurring sections were removed. S.wealth / S.subs stay in old saves, unused. */
 
 function armorPropEditor(it,d){var a=it.armor||{},k=a.kind,t=clamp(num(a.tier,1),1,5),h='';
  if(!k)return '<p class="note">Set the armor weight above to pick its properties.</p>';
@@ -1774,7 +1740,7 @@ function armorPropsHtml(d,compact){var P=d.aprops;if(!P.length)return "";var h='
  return h;}
 
 /* ===================== RENDER: STORAGE ===================== */
-function renderStorage(d){var h=renderWealth()+(C.wealthNote?'<p class="note">'+C.wealthNote+'</p>':'');
+function renderStorage(d){var h='';
  h+='<section id="additem"><h2>Add to storage</h2><div class="form"><div class="fld"><span class="lbl">Name</span><input type="text" id="niN"></div><div class="fld"><span class="lbl">Category</span><select class="sel" id="niC">'+CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join("")+'</select></div><div class="fld"><span class="lbl">Qty</span><input class="num" type="number" id="niQ" value="1"></div><div class="fld"><span class="lbl">Rarity</span><select class="sel" id="niR">'+RARITY.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>';}).join("")+'</select></div><div class="fld wide"><span class="lbl">Note</span><input type="text" id="niD"></div><button class="btn" data-a="itemadd" style="height:32px">Add</button></div></section>';
  var list=S.items.filter(function(x){return x.loc==="storage";});
  h+='<section id="storelist"><h2>Stored <span class="sub2">'+list.length+' entries</span></h2><div class="row"><button class="chip'+(S.ui.storeCat==="all"?' on':'')+'" data-a="storecat" data-id="all">All</button>';
@@ -1979,8 +1945,8 @@ function batAct(a,el,d){var n=num(el.getAttribute("data-n")),v=num(el.getAttribu
  case "batstruck":var dp=deployedBat();if(!dp)return false;dp.end=Math.max(0,num(dp.end)-1);logline(dp.name+" −1 Endurance"+(dp.end<=0?" · Routed":""));return true;
  case "batnewcombat":S.bats.forEach(function(x){x.ch=num(x.chMax);});logline("Battalion charges replenished");return true;
  case "batrest":S.bats.forEach(function(x){x.end=Math.min(num(x.endMax),num(x.end)+1);});logline("Battalions rested: +1 Endurance");return true;
- case "battrain":t=batTier(b);if(!window.confirm("Pay "+t[2]+" gp for Gambit Training with "+b.name+"?"))return false;var ok=spendCoins({gp:t[2]});wlog("−"+t[2]+" gp Gambit Training: "+b.name+(ok?"":" (went into debt)"));return true;
- case "batrepair":var cost=num(S.batRepair);if(!cost){flash("Set the repair cost per point first");return false;}var ok2=spendCoins({gp:cost});b.end=Math.min(num(b.endMax),num(b.end)+1);wlog("−"+cost+" gp repaired "+b.name+(ok2?"":" (went into debt)"));return true;
+ case "battrain":t=batTier(b);if(!window.confirm("Gambit Training with "+b.name+" costs "+t[2]+" gp. Paid in Foundry?"))return false;logline("Gambit Training: "+b.name+" ("+t[2]+" gp, paid in Foundry)");return true;
+ case "batrepair":var cost=num(S.batRepair);b.end=Math.min(num(b.endMax),num(b.end)+1);logline("Repaired "+b.name+(cost?" ("+cost+" gp, pay it in Foundry)":""));return true;
  case "gadd":b.gambits.push({id:uid("g"),name:"New gambit",type:"physical",cost:1,range:"",area:"",dmg:"",desc:""});S.ui.gambit=b.gambits[b.gambits.length-1].id;return true;
  case "gdel":if(!window.confirm("Remove "+b.gambits[v].name+"?"))return false;b.gambits.splice(v,1);return true;
  case "gedit":S.ui.gambit=S.ui.gambit===el.getAttribute("data-id")?"":el.getAttribute("data-id");return true;
@@ -2178,14 +2144,6 @@ function act(a,el){var id=el.getAttribute("data-id"),n=num(el.getAttribute("data
  case "dmgundo":S.dmg.lines.pop();break;
  case "dmgclear":if(S.dmg.lines.length){var tt=0;S.dmg.lines.forEach(function(l){tt+=l.total;});logline("Dealt "+tt+" over "+S.dmg.lines.length+" strike"+(S.dmg.lines.length>1?"s":""));}S.dmg.lines=[];break;
  case "dmgcopy":var txt=dmgSummary();try{navigator.clipboard.writeText(txt).then(function(){toast("Copied");},function(){window.prompt("Copy:",txt);});}catch(err){window.prompt("Copy:",txt);}return;
- case "wspend":case "wgain":var oc=parseCoins(val("wOne"));if(!oc){flash("Try an amount like 150 gp or 2 pp 5 gp");return;}var why=val("wWhy").trim();
-  if(a==="wgain"){gainCoins(oc);wlog("+"+fmtCoins(coinsCp(oc))+(why?" "+why:" received"));}else{var okc=spendCoins(oc);wlog("−"+fmtCoins(coinsCp(oc))+(why?" "+why:" spent")+(okc?"":" (went into debt)"));}break;
- case "subadd":if(!val("subN").trim()||!parseCoins(val("subA"))){flash("Needs a name and an amount like 30 pp");return;}S.subs.push({id:uid("sub"),name:val("subN").trim(),amt:val("subA").trim(),type:val("subT"),on:true});break;
- case "subdel":S.subs=S.subs.filter(function(x){return x.id!==id;});break;
- case "subone":var so=S.subs.filter(function(x){return x.id===id;})[0];if(!so||!applySub(so))return;break;
- case "subrun":var act1=S.subs.filter(function(x){return x.on;});if(!act1.length){flash("Nothing ticked");return;}
-  var after=coinsCp(S.wealth)+subNet();if(after<0&&!window.confirm("This leaves you "+fmtCoins(after)+" in debt. Process anyway?"))return;
-  S.subs.filter(function(x){return x.on&&x.type==="income";}).concat(act1.filter(function(x){return x.type!=="income";})).forEach(applySub);wlog("— "+(S.cycle||"Week")+" processed: net "+(subNet()>0?"+":"")+fmtCoins(subNet()));break;
  case "export":MENU=false;renderBar(d);var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});var ae=document.createElement("a");ae.href=URL.createObjectURL(blob);ae.download=(C.id||"sheet")+"-v3.json";ae.click();return;
  case "import":MENU=false;renderBar(d);var fi=document.createElement("input");fi.type="file";fi.accept="application/json";fi.addEventListener("change",function(){var file=fi.files[0];if(!file)return;var rd=new FileReader();
   rd.onload=function(){try{var dd=JSON.parse(rd.result);histBegin("Import a backup file");if(dd.schema!==3&&C.migrate){S=defaults();C.migrate(dd,S,api);}else{S=defaults();deep(S,dd);}sanitize();commit();}catch(err){window.alert("That file did not parse.");}};rd.readAsText(file);});fi.click();return;
