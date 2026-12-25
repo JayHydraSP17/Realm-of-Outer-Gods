@@ -1330,10 +1330,10 @@ function renderTurn(d){var h="";
  h+='</section>';
  $("body-turn").innerHTML=h;}
 /* NPC TEMPERAMENT (rules.html #npc-temperament): sealed NPC sheets roll the NPC's Dynamic Reaction when its Read fails.
-   Aggressive has no listed 6 in the rules table, so a 6 there is left to the DM. */
+   DM 2026-12-25: Aggressive holds only on a 6; Calculating = favored 1-3, other 4-5, Hold 6. */
 var IS_NPC=!!C.npc||/\/dm\//.test(String(location.pathname||""));
 var TEMPER={Guarded:[["Block",1,3],["Dodge",4,5],["Hold",6,6]],Evasive:[["Dodge",1,3],["Block",4,4],["Hold",5,6]],Balanced:[["Block",1,2],["Dodge",3,4],["Hold",5,6]],
- Aggressive:[["Block",1,2],["Dodge",3,3],["Hold",4,5],["DM's call",6,6]],Calculating:[["fav",1,3],["other",4,5],["Hold",6,6]]};
+ Aggressive:[["Block",1,2],["Dodge",3,5],["Hold",6,6]],Calculating:[["fav",1,3],["other",4,5],["Hold",6,6]]};
 function tmprRes(T,r){var row=TEMPER[T.t]||TEMPER.Balanced,x=row.filter(function(e){return r>=e[1]&&r<=e[2];})[0],n=x?x[0]:"Hold";
  if(n==="fav")n=T.fav||"Block";else if(n==="other")n=(T.fav==="Dodge"?"Block":"Dodge");if(n==="Block"&&T.monk)n="Block or Parry";return n;}
 function tmprRow(T){return (TEMPER[T.t]||TEMPER.Balanced).map(function(e){var n=e[0]==="fav"?(T.fav||"Block")+" (favored)":e[0]==="other"?(T.fav==="Dodge"?"Block":"Dodge"):e[0];return n+" "+(e[1]===e[2]?e[1]:e[1]+"–"+e[2]);}).join(" · ");}
