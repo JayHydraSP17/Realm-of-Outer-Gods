@@ -186,7 +186,7 @@ function qHtml(q,i,c){
   const d=c.ded[i],out=d&&d.x||[],w=Object.values(pend).find(x=>x.t==="deduce"&&x.q===i),lead={tf:"<b>True or False.</b> ",multi:"<b>Select all that apply.</b> "}[q.t]||"";
   let h=`<fieldset class="q" id="q${i}"><legend><b>${i+1}.</b> ${lead}${nb(q.p)}</legend>`;
   h+=q.o.map((o,j)=>`<label class="o${out.includes(j)?" out":""}"><input type="${q.t==="multi"?"checkbox":"radio"}" name="q${i}" id="q${i}o${j}" data-q="${i}" value="${j}"${(ans[i]||[]).includes(j)?" checked":""}><span>${L[j]}. ${esc(o)}</span></label>`).join("");
-  if(d)h+=`<div class="thought">${d.f?"Your deduction failed.":d.r?esc(d.r):`You rule out ${out.map(j=>L[j]).join(" and ")}.`}</div>`;
+  if(d)h+=`<div class="thought">${d.f?"Your deduction failed.":d.r?esc(d.r):`You rule out ${out.map(j=>L[j]).join(", ").replace(/, (\w)$/," and $1")}.`}</div>`;
   else if(w)h+=`<div class="ded" role="status">${w.slow?"Still thinking. The DM's exam page has to be open.":"Thinking back…"}</div>`;
   else if(c.left>0)h+=`<div class="ded"><label for="r${i}">History roll</label><input id="r${i}" type="number" inputmode="numeric" min="1" max="99" placeholder="Total"><button class="btn" data-ded="${i}">Deduce</button><span class="nat"><button class="btn" data-nat="20" data-q="${i}">Nat 20</button><button class="btn" data-nat="1" data-q="${i}">Nat 1</button></span></div>`;
   return h+`</fieldset>`}
