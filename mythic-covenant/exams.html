@@ -82,6 +82,7 @@ h2{font:600 24px/1.2 Cinzel,Georgia,serif;margin:0}
 .ded input{width:92px;min-height:44px;background:#fff;color:var(--pink);border:1px solid #9d8f80;border-radius:4px;padding:4px 10px}
 .ded .btn{min-height:44px;padding:4px 16px;background:none;color:var(--red);border-color:var(--red)}
 .ded .btn:hover:not(:disabled){background:var(--red);color:#fff}
+.nat{display:flex;gap:8px}
 .thought{margin:8px 0 0 24px;padding:10px 16px;background:#e9e2f0;color:#33244a;font-style:italic;font-size:18px}
 .end{text-align:center;font-style:italic;color:var(--soft);padding-top:26px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--hall2);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
@@ -179,7 +180,7 @@ function hallHtml(){
     else P.exams.forEach(e=>{const done=e.papers.filter(p=>p.st!=="todo").length;
       h+=`<div class="examhd"><h2>${esc(e.title)}</h2><span>${e.total!=null?`Final result: ${e.total} of ${e.papers.length*10}`:e.open?`${done} of ${e.papers.length} papers submitted`:"Not open yet"}</span></div><div class="papers">${e.papers.map((p,i)=>paperCard(e,p,i)).join("")}</div>`});
   }
-  return h+`<ol class="rules"><li>Each paper has ten questions, worth one point each.</li><li>Where a question says <b>Select all that apply</b>, choose every correct answer and no incorrect ones to earn the point.</li><li>A paper with fewer than 5 points burns and is recorded as 0. A paper with 5 or more survives and is graded.</li><li>Once a paper is in the fire, you can't get it back or change it.</li><li>You can try to deduce an answer: roll History, type in your total, and press Deduce. You get a set number of deductions per paper, and one try per question.</li><li>A deduction is only what your character believes. It can be wrong, and you won't be told.</li></ol></div>`}
+  return h+`<ol class="rules"><li>Each paper has ten questions, worth one point each.</li><li>Where a question says <b>Select all that apply</b>, choose every correct answer and no incorrect ones to earn the point.</li><li>A paper with fewer than 5 points burns and is recorded as 0. A paper with 5 or more survives and is graded.</li><li>Once a paper is in the fire, you can't get it back or change it.</li><li>You can try to deduce an answer: roll History, type in your total, and press Deduce. You get a set number of deductions per paper, and one try per question.</li><li>If the die itself shows a 20 or a 1, press Nat 20 or Nat 1 instead of typing your total.</li><li>A deduction is only what your character believes. It can be wrong, and you won't be told.</li></ol></div>`}
 const nb=s=>esc(s).replace(/\bNOT\b/g,"<b>NOT</b>");
 function qHtml(q,i,c){
   const d=c.ded[i],out=d&&d.x||[],w=Object.values(pend).find(x=>x.t==="deduce"&&x.q===i),lead={tf:"<b>True or False.</b> ",multi:"<b>Select all that apply.</b> "}[q.t]||"";
@@ -187,7 +188,7 @@ function qHtml(q,i,c){
   h+=q.o.map((o,j)=>`<label class="o${out.includes(j)?" out":""}"><input type="${q.t==="multi"?"checkbox":"radio"}" name="q${i}" id="q${i}o${j}" data-q="${i}" value="${j}"${(ans[i]||[]).includes(j)?" checked":""}><span>${L[j]}. ${esc(o)}</span></label>`).join("");
   if(d)h+=`<div class="thought">${d.r?esc(d.r):`You rule out ${out.map(j=>L[j]).join(" and ")}.`}</div>`;
   else if(w)h+=`<div class="ded" role="status">${w.slow?"Still thinking. The DM's exam page has to be open.":"Thinking back…"}</div>`;
-  else if(c.left>0)h+=`<div class="ded"><label for="r${i}">History roll</label><input id="r${i}" type="number" inputmode="numeric" min="1" max="99" placeholder="Total"><button class="btn" data-ded="${i}">Deduce</button></div>`;
+  else if(c.left>0)h+=`<div class="ded"><label for="r${i}">History roll</label><input id="r${i}" type="number" inputmode="numeric" min="1" max="99" placeholder="Total"><button class="btn" data-ded="${i}">Deduce</button><span class="nat"><button class="btn" data-nat="20" data-q="${i}">Nat 20</button><button class="btn" data-nat="1" data-q="${i}">Nat 1</button></span></div>`;
   return h+`</fieldset>`}
 function paperHtml(c){
   const nm=(hall.roster.find(r=>r.id===me)||{}).name||"";
@@ -228,6 +229,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
     ask(`Begin Paper ${p.n}?`,`${p.title}. You must submit this paper before you can start another one.`,"Begin",()=>send({t:"begin",ex:ex.id,pi:i}));return}
   if(b.dataset.ded&&c){const i=+b.dataset.ded,v=Math.floor(+$("r"+i).value);if(!(v>=1&&v<=99)){warn="Type your History total in the box first.";$("bar").innerHTML=barHtml(c);$("r"+i).focus();return}
     if(waiting("deduce"))return;send({t:"deduce",ex:c.ex,pi:c.pi,q:i,roll:v});return}
+  if(b.dataset.nat&&c){const i=+b.dataset.q,n=+b.dataset.nat;if(waiting("deduce"))return;
+    ask(`Natural ${n} on question ${i+1}?`,`Only use this if the die itself shows a ${n}. It uses one deduction.`,`Yes, natural ${n}`,()=>send({t:"deduce",ex:c.ex,pi:c.pi,q:i,nat:n}));return}
   if(b.id==="sub"&&c){const n=c.qs.length-count();
     ask(`Submit Paper ${c.n}?`,`${n?`You left ${n} question${n===1?"":"s"} blank. `:""}Once it's in the Incantation Fire, you can't get it back or change it.`,"Into the fire",()=>{const it=send({t:"submit",ex:c.ex,pi:c.pi,ans:JSON.stringify(ans)});if(it)startFire(it.id,c)})}
 });
