@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Palmora final exams</title>
+<title>Palmora History midterm</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* Player page for the final exams. It holds no questions and no answers: the DM's page hands out one paper at a time and marks it. */
+/* Player page for the History midterm. It holds no questions and no answers: the DM's page hands out one paper at a time and marks it. */
 :root{color-scheme:dark;--hall:#1b1016;--hall2:#2a1821;--line:#4d303d;--ink:#f3e9e4;--mute:#c4adb2;--paper:#f7f3e8;--pink:#241a1c;--soft:#6b5c58;--rule:#cfc4ae;--red:#8f1d2c;--spirit:#8fd8e8;--ember:#ff8a4a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -116,7 +116,7 @@ dialog p{margin:10px 0 20px;color:var(--mute)}
 </style>
 </head>
 <body>
-<div class="prac" id="prac" hidden>Practice run. Nothing here touches the real exam.</div>
+<div class="prac" id="prac" hidden>Practice run. Nothing here touches the real midterm.</div>
 <div class="wrap top"><a href="index.html">← Party sheets</a><span class="pill" id="pill" role="status">○ connecting</span></div>
 <main id="app"></main>
 <div class="bar" id="bar" hidden></div>
@@ -170,15 +170,15 @@ function paperCard(e,p,i){
   else f=`<button class="btn" data-begin="${i}" data-ex="${esc(e.id)}"${e.open&&!b?"":" disabled"}>${mine?"Handing it to you…":e.open?"Begin paper":"Not open yet"}</button>`;
   return`<article class="pc ${p.st}"><div class="n">Paper ${esc(p.n)}</div><h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p>${f}</article>`}
 function hallHtml(){
-  let h=`<div class="wrap"><section class="hero"><div><h1>Final examinations</h1><p>Take one paper at a time, in any order. When you finish, give it to the Incantation Fire. If it burns, it was not worth grading.</p>`;
-  h+=hall.roster.length?`<div>Who is sitting the exam?</div>${whoHtml()}`:`<div class="say">The hall is locked. Your DM hasn't set out the exams yet.</div>`;
+  let h=`<div class="wrap"><section class="hero"><div><h1>History midterm</h1><p>Take one paper at a time, in any order. When you finish, give it to the Incantation Fire. If it burns, it was not worth grading.</p>`;
+  h+=hall.roster.length?`<div>Who is sitting the midterm?</div>${whoHtml()}`:`<div class="say">The hall is locked. Your DM hasn't set out the midterm yet.</div>`;
   h+=`</div>${fireSvg()}</section>`;
   if(warn)h+=`<div class="say" role="alert">${esc(warn)}</div>`;
   const b=waiting("begin");if(b&&b.slow)h+=`<div class="say">Still waiting. The DM's exam page has to be open to hand out papers.</div>`;
   if(me&&hall.roster.length){
     if(!P)h+=`<div class="say">Finding your seat…</div>`;
     else P.exams.forEach(e=>{const done=e.papers.filter(p=>p.st!=="todo").length;
-      h+=`<div class="examhd"><h2>${esc(e.title)}</h2><span>${e.total!=null?`Final result: ${e.total} of ${e.papers.length*10}`:e.open?`${done} of ${e.papers.length} papers submitted`:"Not open yet"}</span></div><div class="papers">${e.papers.map((p,i)=>paperCard(e,p,i)).join("")}</div>`});
+      h+=`<div class="examhd"><h2>${P.exams.length>1?esc(e.title):"Your papers"}</h2><span>${e.total!=null?`Midterm result: ${e.total} of ${e.papers.length*10}`:e.open?`${done} of ${e.papers.length} papers submitted`:"Not open yet"}</span></div><div class="papers">${e.papers.map((p,i)=>paperCard(e,p,i)).join("")}</div>`});
   }
   return h+`<ol class="rules"><li>Each paper has ten questions, worth one point each.</li><li>Where a question says <b>Select all that apply</b>, choose every correct answer and no incorrect ones to earn the point.</li><li>A paper with fewer than 5 points burns and is recorded as 0. A paper with 5 or more survives and is graded.</li><li>Once a paper is in the fire, you can't get it back or change it.</li><li>You can try to deduce an answer: roll History, type in your total, and press Deduce. You get a set number of deductions per paper, and one try per question.</li><li>If the die itself shows a 20 or a 1, press Nat 20 or Nat 1 instead of typing your total.</li><li>A deduction is only what your character believes. It can be wrong, and you won't be told.</li></ol></div>`}
 const nb=s=>esc(s).replace(/\bNOT\b/g,"<b>NOT</b>");
@@ -256,7 +256,7 @@ const box=PR?sessionStorage:localStorage,isIn=()=>{try{return box.getItem("ex_pa
 async function check(code){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
   return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(LOCK.salt),c=>c.charCodeAt(0)),iterations:LOCK.iter},k,256))))===LOCK.hash}
 function lockScreen(){pill.textContent="Sealed";
-  $("app").innerHTML=`<div class="wrap"><div class="lock">${fireSvg()}<h1>The exam hall is sealed</h1><p>Your DM will give you the passcode when the exam begins.</p><form id="lk"><label for="code">Passcode</label><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn go">Enter the hall</button><div class="no" id="lkm" role="alert"></div></form></div></div>`;
+  $("app").innerHTML=`<div class="wrap"><div class="lock">${fireSvg()}<h1>The exam hall is sealed</h1><p>Your DM will give you the passcode when the History midterm begins.</p><form id="lk"><label for="code">Passcode</label><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn go">Enter the hall</button><div class="no" id="lkm" role="alert"></div></form></div></div>`;
   $("lk").onsubmit=async e=>{e.preventDefault();const v=$("code").value.trim(),b=$("lk").querySelector("button");if(!v||b.disabled)return;b.disabled=true;$("lkm").textContent="";let ok=false,bad="That passcode didn't work.";
     try{ok=await check(v)}catch(x){bad="This browser can't open the hall. Try an up-to-date one."}
     if(ok){try{box.setItem("ex_pass"+SFX,LOCK.hash)}catch(x){}pill.textContent="○ connecting";start();return}
