@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palmora final exams</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Player page for the final exams. It holds no questions and no answers: the DM's page hands out one paper at a time and marks it. */
+:root{color-scheme:dark;--hall:#1b1016;--hall2:#2a1821;--line:#4d303d;--ink:#f3e9e4;--mute:#c4adb2;--paper:#f7f3e8;--pink:#241a1c;--soft:#6b5c58;--rule:#cfc4ae;--red:#8f1d2c;--spirit:#8fd8e8;--ember:#ff8a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--hall);color:var(--ink);font:18px/1.5 "EB Garamond",Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--spirit);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
+.top a{color:var(--mute);font-size:16px}
+.pill{font-size:15px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 12px}
+.pill.ok{color:#a6e0b0;border-color:#3f6b48}
+h1{font:600 clamp(32px,5vw,50px)/1.08 Cinzel,Georgia,serif;margin:0}
+h2{font:600 24px/1.2 Cinzel,Georgia,serif;margin:0}
+.btn{min-height:46px;padding:8px 20px;border-radius:6px;border:1px solid var(--line);background:var(--hall2);color:var(--ink)}
+.btn:hover:not(:disabled){border-color:var(--spirit)}
+.btn.go{background:var(--red);border-color:#c0475a;color:#fff}
+.btn.go:hover:not(:disabled){background:#a72638}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.who button{min-height:44px;padding:4px 16px;border-radius:24px;border:1px solid var(--line);background:none}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--hall);border-color:var(--ink)}
+/* hall */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px;align-items:center;padding:20px 0 30px}
+.hero p{max-width:56ch;margin:12px 0 18px;color:var(--mute)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:230px;margin:0 auto}}
+.examhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin:26px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+.examhd span{color:var(--mute)}
+.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+@media(min-width:1000px){.papers{grid-template-columns:repeat(5,minmax(0,1fr))}.pc h3{font-size:18px}}
+.pc{background:var(--paper);color:var(--pink);padding:20px 18px 16px;display:flex;flex-direction:column;min-height:250px;box-shadow:0 10px 24px rgba(0,0,0,.4);position:relative}
+.pc h3{font:600 20px/1.2 Cinzel,Georgia,serif;margin:4px 0 8px}
+.pc .n{color:var(--red);font-size:17px}
+.pc p{margin:0 0 14px;color:var(--soft);font-size:16px;line-height:1.35;flex:1}
+.pc .btn{background:var(--pink);color:var(--paper);border-color:var(--pink);width:100%}
+.pc .st{font-weight:700;border-top:1px solid var(--rule);padding-top:10px}
+.pc .st b{font-size:26px;display:block;line-height:1.1}
+.pc.burned{background:#2b2022;color:#cdb9b4;clip-path:polygon(0 0,100% 0,100% 78%,93% 82%,88% 77%,80% 86%,71% 81%,63% 91%,52% 85%,43% 95%,33% 88%,24% 97%,14% 90%,7% 95%,0 88%);padding-bottom:50px}
+.pc.burned p,.pc.burned .n{color:#a08d88}
+.pc.burned .st{border-color:#574347;color:var(--ember)}
+.pc.survived{box-shadow:0 0 0 2px var(--spirit),0 10px 30px rgba(143,216,232,.25)}
+.rules{columns:2 320px;column-gap:40px;margin:30px 0 60px;padding:22px 0 0 22px;border-top:1px solid var(--line);color:var(--mute)}
+.rules li{break-inside:avoid;margin-bottom:8px}
+.say{padding:14px 18px;background:var(--hall2);border:1px solid var(--line);border-radius:6px;margin:16px 0}
+.prac{background:var(--spirit);color:#12262b;text-align:center;padding:6px 14px;font-weight:600}
+.lock{max-width:440px;margin:0 auto;padding:6vh 0 60px;text-align:center}
+.lock svg{width:170px;height:auto;margin:0 auto 14px;display:block}
+.lock h1{font-size:clamp(28px,5vw,38px)}.lock p{color:var(--mute);margin:12px 0 20px}
+.lock form{display:grid;gap:10px;text-align:left}
+.lock input{min-height:48px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:#150b10;font-size:20px;width:100%}
+.lock .no{min-height:27px;color:#ffb09c;text-align:center}
+/* the paper */
+.sheet{background:var(--paper);color:var(--pink);max-width:820px;margin:20px auto 130px;padding:clamp(24px,6vw,64px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.sheet header{text-align:center;border-bottom:3px double var(--pink);padding-bottom:18px;margin-bottom:10px}
+.sheet header .sch{font:500 20px/1.2 Cinzel,Georgia,serif}
+.sheet header i{color:var(--soft);font-size:17px}
+.sheet header h1{font-size:clamp(26px,4.4vw,36px);margin:14px 0 6px}
+.cand{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 20px;padding:10px 0 14px;border-bottom:1px solid var(--rule)}
+.q{border:0;margin:0;padding:24px 0 6px}
+.q legend{padding:0;font-size:19px;line-height:1.4;float:left;width:100%;margin-bottom:8px}
+.q legend+*{clear:both}
+.o{display:flex;gap:12px;align-items:baseline;padding:8px 10px;margin-left:14px;border-radius:4px;cursor:pointer;min-height:44px}
+.o:hover{background:#ece5d3}
+.o input{appearance:none;width:19px;height:19px;border:1.5px solid var(--pink);border-radius:50%;flex:none;margin:0;position:relative;top:3px;background:#fff}
+.o input[type=checkbox]{border-radius:2px}
+.o input:checked{background:var(--pink);box-shadow:inset 0 0 0 3px #fff}
+.o input:focus-visible{outline-color:#1b7f97}
+.o.out span{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:#85756f}
+.ded{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 0 24px;font-size:17px;color:var(--soft)}
+.ded input{width:92px;min-height:44px;background:#fff;color:var(--pink);border:1px solid #9d8f80;border-radius:4px;padding:4px 10px}
+.ded .btn{min-height:44px;padding:4px 16px;background:none;color:var(--red);border-color:var(--red)}
+.ded .btn:hover:not(:disabled){background:var(--red);color:#fff}
+.thought{margin:8px 0 0 24px;padding:10px 16px;background:#e9e2f0;color:#33244a;font-style:italic;font-size:18px}
+.end{text-align:center;font-style:italic;color:var(--soft);padding-top:26px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--hall2);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+.bar .wrap{display:flex;align-items:center;gap:8px 28px;padding-top:10px;padding-bottom:10px;max-width:852px}
+.bar b{font-size:22px}
+.bar .btn{margin-left:auto;white-space:nowrap}
+@media(max-width:560px){.bar .wrap{gap:14px}.bar span{font-size:15px;line-height:1.2}.bar .btn{padding:6px 12px}.o{margin-left:0}.ded,.thought{margin-left:0}}
+/* dialogs and the fire */
+dialog{border:1px solid var(--line);background:var(--hall2);color:var(--ink);padding:26px;max-width:min(480px,92vw);border-radius:8px}
+dialog::backdrop{background:rgba(10,4,8,.75)}
+dialog p{margin:10px 0 20px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+#fire{position:fixed;inset:0;background:#0f070b;z-index:20;display:grid;place-items:center;text-align:center;padding:20px;overflow:hidden}
+#fire svg{width:min(420px,80vw);height:auto;max-height:62vh;display:block;margin:0 auto}
+#fire h2{font-size:clamp(26px,5vw,40px)}
+#fire p{color:var(--mute);margin:8px auto 18px;max-width:44ch}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:lick 1.7s ease-in-out infinite alternate}
+.fl.b{animation-duration:1.15s;animation-delay:-.5s}.fl.c{animation-duration:.85s;animation-delay:-.2s}
+@keyframes lick{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.95,1.06) skewX(3deg)}}
+.f1{fill:#2c6f96}.f2{fill:#5fb9d3}.f3{fill:#d5f5fa}
+.hot .f1{fill:#b5321f}.hot .f2{fill:#ff8a3a}.hot .f3{fill:#ffe3a0}
+.f1,.f2,.f3{transition:fill .7s}
+#fp{transform-box:fill-box;transform-origin:50% 50%}
+.drop #fp{animation:drop 1.5s cubic-bezier(.4,0,.6,1) both}
+@keyframes drop{from{transform:translateY(-190px) rotate(-9deg)}to{transform:none}}
+.burnt #fp{animation:burn 1.8s ease-in forwards}
+@keyframes burn{30%{transform:scale(1.02);opacity:1}to{transform:translateY(60px) scale(.35,.12) rotate(8deg);opacity:0}}
+.safe #fp{animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-54px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="prac" id="prac" hidden>Practice run. Nothing here touches the real exam.</div>
+<div class="wrap top"><a href="index.html">← Party sheets</a><span class="pill" id="pill" role="status">○ connecting</span></div>
+<main id="app"></main>
+<div class="bar" id="bar" hidden></div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="row"><button class="btn" id="dno">Not yet</button><button class="btn go" id="dyes"></button></div></dialog>
+<div id="fire" role="dialog" aria-modal="true" aria-label="The Incantation Fire" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),L="ABCDEFGH";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+/* ?practice=<id> is the DM's practice run: its own documents and its own saved answers, so it never meets the real exam. */
+const PR=(new URLSearchParams(location.search).get("practice")||"").match(/^[a-z0-9]{6,20}$/)?.[0]||"",SFX=PR&&"_practice_"+PR;
+const LSG=k=>{k+=SFX;try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},LSS=(k,v)=>{k+=SFX;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let db=null,hall={roster:[]},P=null,me=LSG("ex_me"),ans={},ansKey="",pend={},unsub=null,fireFor=LSG("ex_fire"),fireUp=false,warn="",saveT=0,shown="";
+const ROOT=()=>db.collection("campaigns").doc(window.CAMPAIGN_ID||"mythic-covenant").collection("shared");
+const DOC=n=>ROOT().doc(n+SFX);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const flame=()=>`<ellipse cx="200" cy="372" rx="150" ry="20" fill="#000" opacity=".35"/>
+<path class="fl f1" d="M200 30C232 96 306 138 306 236c0 72-48 118-106 118S94 308 94 236c0-46 22-70 40-106 8 20 12 30 24 38C152 116 172 72 200 30Z"/>
+<path class="fl b f2" d="M204 116c18 48 66 78 66 140 0 58-32 94-70 94s-70-34-70-88c0-34 16-52 30-80 6 16 12 24 20 28-2-36 8-66 24-94Z"/>
+<path class="fl c f3" d="M200 214c12 28 38 46 38 82 0 34-16 52-38 52s-38-20-38-50c0-32 28-50 38-84Z"/>`;
+const bowl=`<path d="M78 338h244c-6 50-50 78-122 78S84 388 78 338Z" fill="#4a3a40"/><path d="M200 416c72 0 116-28 122-78h-50c-8 46-36 70-72 78Z" fill="#33262c"/><path d="M70 328h260v16H70z" fill="#6d5860"/><path d="M168 412h64l18 46H150z" fill="#3d2f35"/>`;
+const sheetSvg=`<g id="fp"><path d="M146 196h84l24 24v116H146z" fill="#f7f3e8"/><path d="M230 196v24h24z" fill="#cdbfa4"/><path d="M160 214h60M160 232h74M160 246h74M160 260h62M160 280h74M160 294h52" stroke="#8d8072" stroke-width="3"/></g>`;
+const fireSvg=(mid="")=>`<svg viewBox="0 0 400 464" aria-hidden="true">${flame()}${mid}${bowl}</svg>`;
+
+function ask(t,p,yes,fn){$("dt").textContent=t;$("dp").textContent=p;$("dyes").textContent=yes;$("dyes").onclick=()=>{$("dlg").close();fn()};$("dlg").showModal()}
+$("dno").onclick=()=>$("dlg").close();
+function send(o){
+  if(!db){warn="You're offline. Check your connection and try again.";render();return null}
+  const it={id:uid(),at:Date.now(),c:me,...o};pend[it.id]=it;warn="";
+  DOC("examQueue").set({q:firebase.firestore.FieldValue.arrayUnion(it)},{merge:true}).catch(()=>{delete pend[it.id];if(fireFor&&fireFor.id===it.id){endFire()}warn="That didn't send. Check your connection and try again.";render()});
+  setTimeout(()=>{if(pend[it.id]){pend[it.id].slow=true;fireUp?paintFire():render()}},9000);
+  render();return it;
+}
+const waiting=t=>Object.values(pend).find(i=>i.t===t);
+const cur=()=>P&&P.cur;
+const keyOf=c=>`ex_ans_${me}_${c.ex}_${c.pi}_${c.run||0}`;
+const count=()=>cur()?cur().qs.filter((q,i)=>(ans[i]||[]).length).length:0;
+function saveAns(){const c=cur();LSS(ansKey,ans);clearTimeout(saveT);
+  saveT=setTimeout(()=>{if(db)DOC("examDraft_"+me).set({json:JSON.stringify({ex:c.ex,pi:c.pi,run:c.run||0,ans}),at:Date.now()}).catch(()=>{})},600)}
+function loadAns(){const c=cur();if(!c){ansKey="";ans={};return}const k=keyOf(c);if(k===ansKey)return;ansKey=k;ans=LSG(k)||{};
+  if(!Object.keys(ans).length&&db)DOC("examDraft_"+me).get().then(s=>{const o=s.exists?JSON.parse(s.data().json||"null"):null;if(o&&ansKey===k&&o.ex===c.ex&&o.pi===c.pi&&(o.run||0)===(c.run||0)&&!Object.keys(ans).length){ans=o.ans||{};shown="";render()}}).catch(()=>{})}
+
+function whoHtml(){return`<div class="who" role="group" aria-label="Choose your character">${hall.roster.map(r=>`<button data-me="${esc(r.id)}" aria-pressed="${me===r.id}">${esc(r.name)}</button>`).join("")}</div>`}
+function paperCard(e,p,i){
+  const b=waiting("begin"),mine=b&&b.ex===e.id&&b.pi===i;let f;
+  if(p.st==="burned")f=`<div class="st"><b>Burned</b>Recorded as 0 of 10</div>`;
+  else if(p.st==="survived")f=`<div class="st">${p.score!=null?`<b>${p.score} of 10</b>Graded`:"<b>Survived</b>Waiting to be graded"}</div>`;
+  else f=`<button class="btn" data-begin="${i}" data-ex="${esc(e.id)}"${e.open&&!b?"":" disabled"}>${mine?"Handing it to you…":e.open?"Begin paper":"Not open yet"}</button>`;
+  return`<article class="pc ${p.st}"><div class="n">Paper ${esc(p.n)}</div><h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p>${f}</article>`}
+function hallHtml(){
+  let h=`<div class="wrap"><section class="hero"><div><h1>Final examinations</h1><p>Take one paper at a time, in any order. When you finish, give it to the Incantation Fire. If it burns, it was not worth grading.</p>`;
+  h+=hall.roster.length?`<div>Who is sitting the exam?</div>${whoHtml()}`:`<div class="say">The hall is locked. Your DM hasn't set out the exams yet.</div>`;
+  h+=`</div>${fireSvg()}</section>`;
+  if(warn)h+=`<div class="say" role="alert">${esc(warn)}</div>`;
+  const b=waiting("begin");if(b&&b.slow)h+=`<div class="say">Still waiting. The DM's exam page has to be open to hand out papers.</div>`;
+  if(me&&hall.roster.length){
+    if(!P)h+=`<div class="say">Finding your seat…</div>`;
+    else P.exams.forEach(e=>{const done=e.papers.filter(p=>p.st!=="todo").length;
+      h+=`<div class="examhd"><h2>${esc(e.title)}</h2><span>${e.total!=null?`Final result: ${e.total} of ${e.papers.length*10}`:e.open?`${done} of ${e.papers.length} papers submitted`:"Not open yet"}</span></div><div class="papers">${e.papers.map((p,i)=>paperCard(e,p,i)).join("")}</div>`});
+  }
+  return h+`<ol class="rules"><li>Each paper has ten questions, worth one point each.</li><li>Where a question says <b>Select all that apply</b>, choose every correct answer and no incorrect ones to earn the point.</li><li>A paper with fewer than 5 points burns and is recorded as 0. A paper with 5 or more survives and is graded.</li><li>Once a paper is in the fire, you can't get it back or change it.</li><li>You can try to deduce an answer: roll History, type in your total, and press Deduce. You get a set number of deductions per paper, and one try per question.</li><li>A deduction is only what your character believes. It can be wrong, and you won't be told.</li></ol></div>`}
+const nb=s=>esc(s).replace(/\bNOT\b/g,"<b>NOT</b>");
+function qHtml(q,i,c){
+  const d=c.ded[i],out=d&&d.x||[],w=Object.values(pend).find(x=>x.t==="deduce"&&x.q===i),lead={tf:"<b>True or False.</b> ",multi:"<b>Select all that apply.</b> "}[q.t]||"";
+  let h=`<fieldset class="q" id="q${i}"><legend><b>${i+1}.</b> ${lead}${nb(q.p)}</legend>`;
+  h+=q.o.map((o,j)=>`<label class="o${out.includes(j)?" out":""}"><input type="${q.t==="multi"?"checkbox":"radio"}" name="q${i}" id="q${i}o${j}" data-q="${i}" value="${j}"${(ans[i]||[]).includes(j)?" checked":""}><span>${L[j]}. ${esc(o)}</span></label>`).join("");
+  if(d)h+=`<div class="thought">${d.r?esc(d.r):`You rule out ${out.map(j=>L[j]).join(" and ")}.`}</div>`;
+  else if(w)h+=`<div class="ded" role="status">${w.slow?"Still thinking. The DM's exam page has to be open.":"Thinking back…"}</div>`;
+  else if(c.left>0)h+=`<div class="ded"><label for="r${i}">History roll</label><input id="r${i}" type="number" inputmode="numeric" min="1" max="99" placeholder="Total"><button class="btn" data-ded="${i}">Deduce</button></div>`;
+  return h+`</fieldset>`}
+function paperHtml(c){
+  const nm=(hall.roster.find(r=>r.id===me)||{}).name||"";
+  return`<article class="sheet"><header><div class="sch">Palmora</div><i>The School of the Celestially Gifted</i><h1>${esc(c.exam)}</h1><div>Paper ${esc(c.n)}: ${esc(c.title)}</div></header><div class="cand"><span><b>Candidate:</b> ${esc(nm)}</span><span>10 questions, 10 points</span></div>${c.qs.map((q,i)=>qHtml(q,i,c)).join("")}<div class="end">End of Paper ${esc(c.n)}</div></article>`}
+function barHtml(c){return`<div class="wrap"><span><b>${count()}</b> of ${c.qs.length} answered</span><span><b>${c.left}</b> of ${c.max} deductions left</span><button class="btn go" id="sub">Submit to the fire</button></div>${warn?`<div class="wrap" role="alert" style="padding-top:0">${esc(warn)}</div>`:""}`}
+function render(){
+  const c=cur(),app=$("app"),keep={},f=document.activeElement,fid=f&&f.id;
+  app.querySelectorAll(".ded input").forEach(i=>{if(i.value)keep[i.id]=i.value});
+  loadAns();
+  const h=c?paperHtml(c):hallHtml();
+  if(h!==shown){const was=app.dataset.v,v=c?c.ex+c.pi:"hall";app.innerHTML=h;shown=h;app.dataset.v=v;if(was&&was!==v)scrollTo(0,0)}
+  Object.entries(keep).forEach(([k,v])=>{const i=$(k);if(i)i.value=v});
+  if(fid&&$(fid)&&document.activeElement!==$(fid))$(fid).focus({preventScroll:true});
+  $("bar").hidden=!c;if(c)$("bar").innerHTML=barHtml(c);
+}
+/* the fire */
+function startFire(id,c){fireFor={id,me,ex:c.ex,pi:c.pi,n:c.n};LSS("ex_fire",fireFor);fireUp=true;const f=$("fire");f.hidden=false;f.className="drop";
+  f.innerHTML=`<div>${fireSvg(sheetSvg)}<h2 id="fh" tabindex="-1">Paper ${esc(c.n)} is in the fire</h2><p id="fm" role="status">The flames read every answer.</p><button class="btn" id="fx" hidden>Return to the hall</button></div>`;$("fh").focus();fireFor.t=Date.now()}
+function paintFire(){if(!fireFor)return;const w=pend[fireFor.id];if(w&&w.slow&&$("fm"))$("fm").textContent="The flames are still reading. The DM's exam page has to be open."}
+function endFire(){fireUp=false;fireFor=null;LSS("ex_fire",null);$("fire").hidden=true;$("fire").innerHTML=""}
+function checkFire(){
+  if(!fireFor||!P||fireFor.me!==me)return;
+  const e=P.exams.find(x=>x.id===fireFor.ex),p=e&&e.papers[fireFor.pi],a=(P.acks||[]).find(x=>x.id===fireFor.id);
+  if(a&&!a.ok){endFire();return}
+  if(!p||(p.st!=="burned"&&p.st!=="survived"))return;
+  if(!fireUp)startFire(fireFor.id,{ex:fireFor.ex,pi:fireFor.pi,n:fireFor.n});
+  if(fireFor.done)return;fireFor.done=true;
+  const wait=Math.max(0,3200-(Date.now()-fireFor.t));
+  setTimeout(()=>{if(!fireUp)return;const f=$("fire"),b=p.st==="burned";if(b)f.classList.add("hot");
+    setTimeout(()=>{if(!fireUp)return;f.classList.remove("drop");f.classList.add(b?"burnt":"safe");$("fh").textContent=b?`Paper ${p.n} burns`:`Paper ${p.n} survives`;$("fm").textContent=b?"It curls, blackens and falls to ash. This paper is recorded as 0.":"The flames part around it and leave the page untouched. It will be graded.";$("fx").hidden=false;$("fx").onclick=()=>{endFire();render()};$("fx").focus();LSS("ex_fire",null)},b?900:300)},wait)}
+/* input */
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.q==null||!cur())return;const i=+t.dataset.q;
+  ans[i]=[...document.querySelectorAll(`input[name=q${i}]:checked`)].map(x=>+x.value);saveAns();shown=paperHtml(cur());$("bar").innerHTML=barHtml(cur())});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches(".ded input")){e.preventDefault();e.target.parentNode.querySelector("button").click()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=cur();
+  if(b.dataset.me){me=b.dataset.me;LSS("ex_me",me);P=null;ansKey="";warn="";watchMe();render();return}
+  if(b.dataset.begin){const ex=P.exams.find(x=>x.id===b.dataset.ex),i=+b.dataset.begin,p=ex.papers[i];
+    ask(`Begin Paper ${p.n}?`,`${p.title}. You must submit this paper before you can start another one.`,"Begin",()=>send({t:"begin",ex:ex.id,pi:i}));return}
+  if(b.dataset.ded&&c){const i=+b.dataset.ded,v=Math.floor(+$("r"+i).value);if(!(v>=1&&v<=99)){warn="Type your History total in the box first.";$("bar").innerHTML=barHtml(c);$("r"+i).focus();return}
+    if(waiting("deduce"))return;send({t:"deduce",ex:c.ex,pi:c.pi,q:i,roll:v});return}
+  if(b.id==="sub"&&c){const n=c.qs.length-count();
+    ask(`Submit Paper ${c.n}?`,`${n?`You left ${n} question${n===1?"":"s"} blank. `:""}Once it's in the Incantation Fire, you can't get it back or change it.`,"Into the fire",()=>{const it=send({t:"submit",ex:c.ex,pi:c.pi,ans:JSON.stringify(ans)});if(it)startFire(it.id,c)})}
+});
+/* sync */
+function setP(o){P=o;(o&&o.acks||[]).forEach(a=>{if(pend[a.id]){delete pend[a.id];if(!a.ok)warn=a.msg}});if(!cur()&&!fireUp&&!warn)ansKey="";render();checkFire()}
+const EMPTY={exams:[],cur:null,acks:[]};
+function watchMe(){if(unsub){unsub();unsub=null}if(!db||!me)return;
+  unsub=DOC("exam_"+me).onSnapshot(s=>{let o=null;try{o=s.exists?JSON.parse(s.data().json):null}catch(e){}setP(o||EMPTY)},()=>{})}
+const pill=$("pill"),CFG=window.FIREBASE_CONFIG;
+function start(){
+render();
+if(CFG&&CFG.apiKey&&window.firebase){try{
+  if(!firebase.apps.length)firebase.initializeApp(CFG);db=firebase.firestore();
+  DOC("exams").onSnapshot(s=>{pill.textContent="● live";pill.className="pill ok";
+    try{hall=s.exists?JSON.parse(s.data().json):{roster:[]}}catch(e){hall={roster:[]}}
+    if(me&&hall.roster.length&&!hall.roster.some(r=>r.id===me)){me=null;P=null}
+    if(me&&!unsub)watchMe();render()},()=>{pill.textContent="○ offline";pill.className="pill"});
+}catch(e){pill.textContent="○ sync error"}}else pill.textContent="○ offline";
+}
+/* the passcode: only a salted hash is kept here. A device that got in stays in, except in a practice run, where every new tab asks again. */
+const LOCK={salt:"orgT1FJeEiiTY5Uo6koorw==",iter:600000,hash:"ztEddygizDR0l0v67sSl/V5P0q3RypatmH0gdzO3xk0="};
+const box=PR?sessionStorage:localStorage,isIn=()=>{try{return box.getItem("ex_pass"+SFX)===LOCK.hash}catch(e){return false}};
+async function check(code){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
+  return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(LOCK.salt),c=>c.charCodeAt(0)),iterations:LOCK.iter},k,256))))===LOCK.hash}
+function lockScreen(){pill.textContent="Sealed";
+  $("app").innerHTML=`<div class="wrap"><div class="lock">${fireSvg()}<h1>The exam hall is sealed</h1><p>Your DM will give you the passcode when the exam begins.</p><form id="lk"><label for="code">Passcode</label><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn go">Enter the hall</button><div class="no" id="lkm" role="alert"></div></form></div></div>`;
+  $("lk").onsubmit=async e=>{e.preventDefault();const v=$("code").value.trim(),b=$("lk").querySelector("button");if(!v||b.disabled)return;b.disabled=true;$("lkm").textContent="";let ok=false,bad="That passcode didn't work.";
+    try{ok=await check(v)}catch(x){bad="This browser can't open the hall. Try an up-to-date one."}
+    if(ok){try{box.setItem("ex_pass"+SFX,LOCK.hash)}catch(x){}pill.textContent="○ connecting";start();return}
+    b.disabled=false;$("lkm").textContent=bad;$("code").select()}}
+$("prac").hidden=!PR;
+if(isIn())start();else lockScreen();
+}
+</script>
+</body>
+</html>
