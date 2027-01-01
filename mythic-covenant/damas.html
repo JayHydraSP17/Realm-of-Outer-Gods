@@ -59,6 +59,8 @@ function bloodMax(S){return bmLv(S)*2;} /* hit dice are 2d4 per Blood Minister l
 var RETRIB=233; /* Branded Retribution threshold, from the Liberator doc */
 function retrib(S){return Math.max(0,RETRIB-Math.max(0,n(S.hp.cur)));}
 
+function siph(S){return ((S||St()).kit||{}).twoH===false?8:10;} /* Damu stores one weapon damage die per hit (dice are maximized) */
+
 /* ---------- exploit catalogue: [id, name, degree, source, prereq{st:[[stat,min]...] any-of, sk:[skills] any-of, tl:[tools] any-of}, kind, multi(up to PB), text, part of a weapon attack] ---------- */
 var EX=[
  ["aerial_maneuver","Aerial Maneuver",1,"Core",{st:[["dex",11]],sk:["Acrobatics"]},"reaction",0,"When you fall, use a reaction and expend an Exploit Die to reduce the falling damage by five times your level. If you aren't dropped to 0 HP, you land on your feet."],
@@ -157,7 +159,7 @@ var ROG=[
 ];
 
 /* ---------- state helpers ---------- */
-var KDEF={seeded:false,style:"",tools:{},known:{},cd:{},exFilter:"all",exQ:"",exSpend:{},exAdj:0,cut:0,sneak:false,dread:false,twoH:true,siphon:20,sangDie:4,sangN:0,sangFx:"adv",sangSpd:false,mark:false,mightArmed:false,venge:false};
+var KDEF={seeded:false,style:"",tools:{},known:{},cd:{},exFilter:"all",exQ:"",exSpend:{},exAdj:0,cut:0,sneak:false,dread:false,twoH:true,sangDie:4,sangN:0,sangFx:"adv",sangSpd:false,mark:false,mightArmed:false,venge:false};
 function seed(){var S=St();if(!S.kit||typeof S.kit!=="object")S.kit={};var k=S.kit;
  for(var x in KDEF)if(k[x]===undefined)k[x]=JSON.parse(JSON.stringify(KDEF[x]));
  if(!k.seeded){k.seeded=true;S.res.bhd=bloodMax(S);S.res.exd=exDiceMax(S);S.res.vile=pbOf(S);S.res.art=pbOf(S);}}
@@ -203,8 +205,8 @@ var TECH=[["aura","Aura of Defiance",25],["aegis","Guardian's Aegis",50],["edge"
 function renderLib(d,S){var k=S.kit,bl=res("blood"),rt=retrib(S),h="";
  h+='<section id="damu"><h2>Damu <span class="sub2">blood stored in the blade pays for Autonomy Techniques</span></h2><div class="grid2">';
  h+='<div class="card dmblade"><h3>Stored blood</h3><div class="dmbig">'+bl+'<small>HP of blood</small></div>'+
-  '<div class="row"><input class="num w44" type="number" min="0" data-b="kit.siphon" value="'+n(k.siphon)+'" aria-label="Blood siphoned this hit"><button class="btn pri" data-a="dm-siphon">Siphon on a hit</button><button class="btn sm" data-a="dm-blood0">Empty</button></div>'+
-  '<p class="note">Type how much the hit siphoned. His doc doesn\'t give the amount per hit or a cap. <span class="tbd">confirm</span></p></div>';
+  '<div class="row"><button class="btn pri" data-a="dm-siphon">Damu hits · +'+siph(S)+' blood</button><button class="btn sm" data-a="dm-blood0">Empty</button></div>'+
+  '<p class="sub">Each hit stores one weapon damage die: 1d10 with two hands, 1d8 with one. Dice are maximized.</p></div>';
  h+='<div class="card"><h3>Autonomy Techniques <span class="tag k-bonus">Bonus action</span></h3><div class="dmtech">'+TECH.map(function(t){return '<button class="btn" data-a="dm-tech" data-id="'+t[0]+'"'+(bl<t[2]?' disabled':'')+'><b>'+t[1]+'</b><small>'+t[2]+' blood</small></button>';}).join("")+
   '<button class="btn" data-a="dm-tech" data-id="eman"'+(bl<1?' disabled':'')+'><b>Emancipation</b><small>all '+bl+' blood, heals '+bl+'</small></button></div></div>';
  h+='<div class="card'+(rt?' dmhot':'')+'"><h3>Branded Retribution <span class="tag blood">+'+rt+' damage</span></h3><p>He is at '+n(S.hp.cur)+' HP. Every 1 HP below '+RETRIB+' adds 1 damage. This updates itself and is added when you send a strike to the calculator.</p></div>';
@@ -261,13 +263,13 @@ function renderCatalog(d,S){var k=S.kit,r=rgLv(S),known=0,cap=r>=2?rowAt(EX_KNOW
 /* ======= TURN strip ======= */
 function renderStrip(d,S){var k=S.kit,rt=retrib(S);
  return '<section id="dmstrip"><h2>Damas this turn</h2><div class="card"><div class="row">'+chip("Blood "+res("blood"),res("blood")>=25?"on":"")+chip("Retribution +"+rt,rt?"bad":"")+(k.sangN?chip("Sanguine +"+k.sangN+"d"+n(k.sangDie),"warn"):"")+(k.mark?chip("Hunter's mark","warn"):"")+(k.mightArmed?chip("Bloodied Might","bad"):"")+(k.venge&&S.tx.on?chip("First hit crits","bad"):"")+'</div><div class="row" style="margin-top:8px">'+
-  '<button class="btn sm pri" data-a="dm-calc">Strike to calculator</button>'+tog("dm-sneak",k.sneak,"Sneak Attack "+sneakNow(S)+"d"+sneakDie(S))+'<button class="btn sm" data-a="dm-dread"'+(k.dread?' disabled':'')+'>Dread Strike</button><button class="btn sm" data-a="dm-sang"'+(k.sangN?' disabled':'')+'>Sanguine die</button><button class="btn sm" data-a="dm-circ">Crit · +1 blood die</button><button class="btn sm" data-a="pane" data-id="liberator">Open The Liberator</button></div></div></section>';}
+  '<button class="btn sm pri" data-a="dm-calc">Strike to calculator</button><button class="btn sm" data-a="dm-siphon">Hit · +'+siph(S)+' blood</button>'+tog("dm-sneak",k.sneak,"Sneak Attack "+sneakNow(S)+"d"+sneakDie(S))+'<button class="btn sm" data-a="dm-dread"'+(k.dread?' disabled':'')+'>Dread Strike</button><button class="btn sm" data-a="dm-sang"'+(k.sangN?' disabled':'')+'>Sanguine die</button><button class="btn sm" data-a="dm-circ">Crit · +1 blood die</button><button class="btn sm" data-a="pane" data-id="liberator">Open The Liberator</button></div></div></section>';}
 
 /* ======= CONFIG OBJECT ======= */
 var C={
  id:"damas",kitLive:kitLive,name:"Damas",epithet:"The Liberator",accent:"#e5484d",
  level:14,classes:[{name:"Rogue (Alt · Bloodknife)",level:14,die:8,ea:[]},{name:"Blood Minister (Grim Hunter)",level:14,die:8,ea:[5,14]}],
- stats:{str:14,dex:20,con:19,int:16,wis:14,cha:15},saves:{str:true,dex:true,con:true,int:true},
+ stats:{str:14,dex:32,con:27,int:16,wis:14,cha:23},saves:{str:true,dex:true,con:true,int:true},
  skills:{"Acrobatics":2,"Athletics":1,"Deception":1,"Insight":1,"Intimidation":1,"Perception":2,"Persuasion":2,"Sleight of Hand":2,"Stealth":2,"Survival":2},
  spellStat:"wis",speed:30,hitDice:14,itemSlots:3,initAddsPB:true,
  saveBonus:function(S,d){if(bmLv(S)<7)return {};var h=Math.floor(d.pb/2);return {str:h,dex:h,con:h,int:h,wis:h,cha:h};}, /* Dark Survival */
@@ -286,8 +288,8 @@ var C={
  tlStat:"dex",tlBonus:0,
  tx:{name:"Blood Moon",activate:75,upkeep:30},
  kitState:JSON.parse(JSON.stringify(KDEF)),
- levelNote:"<b>Gestalt.</b> Rogue 14 and Blood Minister 14 run side by side at character level 14 (PB +5). Max HP follows both hit-die tables + 28 × CON = 336, as on his character sheet. Max TL isn't on his sheet, so CON + DEX is a placeholder. <span class=\"tbd\">confirm Max TL</span>",
- defenseNote:"No armor: 10 + DEX = 15, as on his character sheet. Guardian's Aegis adds +5 through the situational box.",
+ levelNote:"<b>Gestalt.</b> Rogue 14 and Blood Minister 14 run side by side at character level 14 (PB +5). Max HP follows both hit-die tables + 28 × CON = 448, as on his character sheet. Max TL = (CON + DEX) × 10 = 190.",
+ defenseNote:"No armor: 10 + DEX = 21, as on his character sheet. Guardian's Aegis adds +5 through the situational box.",
  kitPanes:[
   {id:"liberator",n:"The Liberator",c:"#e5484d",eb:"Core mechanic",bl:"Damu drinks blood from every hit and spends it on Autonomy Techniques. The lower his HP, the harder he hits."},
   {id:"bloodmoon",n:"Blood Moon",c:"#b3202c",tx:true,eb:"Transformation · 75 TL",bl:"A crimson moon rises over the field. Enemies bleed and heal for half, and so does Damas's own life."},
@@ -308,7 +310,7 @@ var C={
    {n:"Bloodied Might",k:"bonus",cost:"100 blood",tech:"might",pay:{res:{blood:100}},text:"His next attack does double damage. It doesn't count as a critical or precision."},
    {n:"Emancipation",k:"bonus",cost:"all blood",text:"Consume all of the blood stored in Damu to heal. The button on The Liberator tab heals 1 HP per point."}]},
   {id:"moon",pane:"bloodmoon",title:"Blood Moon",sub:"75 TL to raise, 30 TL upkeep",items:[
-   {n:"The Moon Rises",k:"action",cost:"75 TL",text:"Expand his domain and raise a crimson moon that fills the field with oppressive bloodlust. While it is up, Damas loses 10% of his max HP as damage, because he is bleeding out. The sheet takes it at the start of each of his turns. <span class=\"tbd\">each round?</span>"},
+   {n:"The Moon Rises",k:"action",cost:"75 TL",text:"Expand his domain and raise a crimson moon that fills the field with oppressive bloodlust. While it is up, Damas loses 10% of his max HP as damage, because he is bleeding out. This happens at the start of each of his turns; the sheet takes it for you."},
    {n:"Crimson Sky",k:"passive",text:"All healing is reduced by 50% for enemies of the Liberator."},
    {n:"Freedom Fighters",k:"passive",text:"Any ally killed is reanimated as a bloodied figure in the field, with 100 HP and AC equal to Damas's spell save DC."},
    {n:"Blood Price",k:"passive",dmg:"2d6",text:"At the start of each creature's turn, it makes a CON save or takes 2d6 damage as blood seeps from its pores. If it is already bleeding, the damage is 5d6."},
@@ -343,7 +345,7 @@ var C={
  items:[{id:"damu",name:"Damu, Sacrifice for Freedom",cat:"weapon",weaponType:"Sword",twoSlot:false,atk:"DEX + PB",dmg:"2d8+DEX slashing",loc:"w1",tags:"Versatile",
   desc:"A long black-edged katana that uses the blood of its enemies to empower the user. 2d8 slashing, Versatile (2d10), 10 ft reach.",
   abilities:[{name:"Bleeding Edge",kind:"passive",text:"Causes bleed: the enemy loses 1d8 per turn (stacks) unless the wound is patched."},
-   {name:"Siphon",kind:"passive",text:"On a successful hit, Damu siphons the creature's blood and stores it in the blade, which pays for Autonomy Techniques."}]}],
+   {name:"Siphon",kind:"passive",text:"On a successful hit, Damu siphons the creature's blood and stores it in the blade: one weapon damage die per hit (1d10 with two hands, 1d8 with one). It pays for Autonomy Techniques."}]}],
  effectPresets:[{name:"Bleeding (Damu)",rounds:0,note:"1d8 per turn, stacks · until patched"},{name:"Liberator Rally",rounds:5,note:"allies immune to mental control"},{name:"Guardian's Aegis",rounds:0,note:"+5 AC"},{name:"No Dynamic Reactions",rounds:1,note:"Freedom's Edge"},{name:"Restrained",rounds:0,note:"Tide of Red · DEX save"},{name:"Vengeance Manifest",rounds:0,note:"−5 AC, −¼ speed while the moon is up"},{name:"Hunter's mark",rounds:0,note:"Vile Resonance"},{name:"Hellish Curse",rounds:0,note:"no healing until a long rest"},{name:"Deflect",rounds:1,note:"Arterial Shield · weapon B/P/S resistance"}],
  tabs:{school:false,battalions:true,companions:false,spells:false},
  footNote:"The Liberator · Alternate Rogue · Blood Minister",
@@ -371,7 +373,7 @@ var C={
    filterEx();},
   act:function(a,el,api){var S=St(),k=S.kit,d=api.compute(),id=el.getAttribute("data-id"),v=n(el.getAttribute("data-n"));
    switch(a){
-   case "dm-siphon":var g=Math.max(0,Math.floor(n(k.siphon)));if(!g)return false;setRes("blood",res("blood")+g);log("Damu siphons "+g+" blood ("+res("blood")+" stored)");return true;
+   case "dm-siphon":var g=siph(S);setRes("blood",res("blood")+g);log("Damu siphons "+g+" blood ("+res("blood")+" stored)");return true;
    case "dm-blood0":setRes("blood",0);return true;
    case "dm-tech":if(id==="eman"){var q=res("blood");if(!q)return false;setRes("blood",0);S.hp.cur=Math.min(d.hpCeil,n(S.hp.cur)+q);log("Emancipation: "+q+" blood heals "+q+" HP");return true;}
     var t=TECH.filter(function(x){return x[0]===id;})[0];if(!t||res("blood")<t[2]){flash("Not enough blood in Damu");return false;}setRes("blood",res("blood")-t[2]);techDone(id);log(t[1]+": −"+t[2]+" blood");return true;
