@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damas · The Liberator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Cinzel:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="covenant.css?v=4">
+<style id="char-theme">
+/* The Liberator */
+:root{--void:#0a0506;--panel:#1b0f12;--line:#3d2329;--line2:#5a333b;--bone:#f4e9e6;--dim:#b8a2a2;--dimmer:#8f7678;--gold:#e0b27a;--soul:#e5484d;--veil:#ffd9d2;--ac:#e5484d;--brand:#e5484d;--fd:'Rozha One',var(--fh);}
+body{background:radial-gradient(900px 620px at 84% -14%,rgba(229,72,77,.17),transparent 60%),radial-gradient(900px 500px at -10% 108%,rgba(120,20,32,.16),transparent 60%),var(--void)}
+
+</style>
+</head>
+<body>
+<nav class="rail" id="rail" aria-label="Sheet tabs"></nav>
+<div class="wrap">
+  <div class="bar" id="bar"></div>
+  <main id="panes"></main>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="pal-back" id="palBack"></div>
+<div class="pal" id="pal"><input id="palIn" type="text" placeholder="Search abilities, items, rules" aria-label="Search the sheet" autocomplete="off"><div class="pal-res" id="palRes"></div></div>
+<div class="syncpill" id="syncPill">local</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ================== CHARACTER CONFIG ==================
+   Everything character-specific lives in this block.
+   The engine below is identical on every sheet. */
+window.CHAR=(function(){
+"use strict";
+/* ---------- small helpers (config side only) ---------- */
+function n(v,d){var x=parseFloat(v);return isNaN(x)?(d||0):x;}
+function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function A(){return window.SheetAPI;}
+function St(){return A().S();}
+function K(){return St().kit;}
+function clsLv(re,S){S=S||St();var t=0;(S.classes||[]).forEach(function(c){if(re.test(String(c.name||"")))t+=n(c.level);});return t;}
+function rgLv(S){return clsLv(/rogue/i,S);}
+function bmLv(S){return clsLv(/blood\s*minister/i,S);}
+function rowAt(tbl,lv){var v=tbl[0][1];tbl.forEach(function(r){if(lv>=r[0])v=r[1];});return v;}
+function pbOf(S){return 2+Math.floor((Math.max(1,n((S||St()).level,1))-1)/4);}
+
+/* ---------- Alternate Rogue tables (laserllama) ---------- */
+var EX_DIE=[[2,4],[5,6],[11,8],[17,10]];
+var EX_DICE=[[2,2],[5,3],[11,4],[17,5]];
+var EX_KNOWN=[[2,2],[5,3],[7,4],[9,5],[11,6],[13,7],[17,8]];
+function exDie(S){var r=rgLv(S);return r<2?0:rowAt(EX_DIE,r);}
+function exDiceMax(S){var r=rgLv(S);return r<2?0:Math.max(0,rowAt(EX_DICE,r)+n(((S||St()).kit||{}).exAdj));}
+function sneakBase(S){return Math.ceil(rgLv(S)/2);}
+function sneakNow(S){var k=(S||St()).kit||{};return Math.max(0,sneakBase(S)-n(k.cut));}
+function sneakDie(S){return ((S||St()).kit||{}).dread?8:6;}
+/* ---------- Blood Minister ---------- */
+function bloodMax(S){return bmLv(S)*2;} /* hit dice are 2d4 per Blood Minister level */
+var RETRIB=233; /* Branded Retribution threshold, from the Liberator doc */
+function retrib(S){return Math.max(0,RETRIB-Math.max(0,n(S.hp.cur)));}
+
+function siph(S){return ((S||St()).kit||{}).twoH===false?8:10;} /* Damu stores one weapon damage die per hit (dice are maximized) */
+
+/* ---------- exploit catalogue: [id, name, degree, source, prereq{st:[[stat,min]...] any-of, sk:[skills] any-of, tl:[tools] any-of}, kind, multi(up to PB), text, part of a weapon attack] ---------- */
+var EX=[
+ ["aerial_maneuver","Aerial Maneuver",1,"Core",{st:[["dex",11]],sk:["Acrobatics"]},"reaction",0,"When you fall, use a reaction and expend an Exploit Die to reduce the falling damage by five times your level. If you aren't dropped to 0 HP, you land on your feet."],
+ ["arresting_strike","Arresting Strike",1,"Core",{},"free",0,"When you hit with a weapon attack, expend an Exploit Die to force a Dexterity save. On a failure, add the die to the damage and halve the target's speed until the start of your next turn.",1],
+ ["disarm","Disarm",1,"Core",{},"free",0,"When you hit with a weapon attack, expend an Exploit Die to force a Strength save. On a failure, add the die to the damage and the target drops one object of your choice in its space.",1],
+ ["eloquent_speech","Eloquent Speech",1,"Core",{st:[["int",11]]},"free",0,"Use Intelligence instead of Charisma for Deception or Persuasion checks. When you do, you can expend an Exploit Die to treat a d20 roll of 7 or lower as an 8."],
+ ["feint","Feint",1,"Core",{},"bonus",0,"Bonus action: expend an Exploit Die and force a creature within 15 feet that can see you to make a Wisdom save. On a failure, you have advantage on all attacks against it until the end of the current turn."],
+ ["first_aid","First Aid",1,"Core",{sk:["Medicine"]},"action",1,"Action: touch a willing living creature and expend Exploit Dice (up to PB). For each one, it regains one roll of its Hit Die + its Constitution modifier (minimum 0)."],
+ ["imposing_presence","Imposing Presence",1,"Core",{st:[["str",11]]},"free",0,"Use Strength instead of Charisma for Intimidation or Persuasion checks. When you do, you can expend an Exploit Die to treat a d20 roll of 7 or lower as an 8."],
+ ["modify_device","Modify Device",1,"Core",{tl:["Tinker's tools","Thieves' tools"]},"action",0,"Over 1 minute, expend an Exploit Die and use tinker's or thieves' tools on a trap or lock you touch to make its DC equal your Exploit save DC. It must be deactivated or unlocked, resettable, and you need access to its inner workings."],
+ ["parry","Parry",1,"Core",{st:[["dex",11]]},"reaction",0,"While wielding a Finesse or Versatile weapon, when a creature you can see hits you with a melee attack, use a reaction and expend an Exploit Die to add it to your AC against that attack."],
+ ["precision_strike","Precision Strike",1,"Core",{st:[["dex",11]]},"free",0,"As part of a weapon attack, expend an Exploit Die and add it to the attack roll. Use it after you roll, before you know whether it hits.",1],
+ ["reliable_skill","Reliable Skill",1,"Core",{},"free",0,"When you make an ability check with a skill or tool you're proficient in and roll a 7 or lower on the d20, expend an Exploit Die to treat it as an 8."],
+ ["roguish_charm","Roguish Charm",1,"Core",{st:[["cha",11]],sk:["Persuasion"]},"action",0,"Action: expend an Exploit Die and force a Humanoid within 10 feet that can hear and understand you to make a Wisdom save (with advantage if Hostile). On a failure it is Charmed for 1 hour and treats you as a friendly acquaintance, but won't risk its life. Harming it ends this, and it then knows it was deceived. A creature that saves is immune for 24 hours."],
+ ["sweeping_strike","Sweeping Strike",1,"Core",{},"free",0,"When you hit with a melee weapon attack, expend an Exploit Die to force a Strength or Dexterity save (its choice). On a failure, add the die to the damage and the target falls Prone.",1],
+ ["craft_oil_bomb","Craft Oil Bomb",1,"Expanded",{tl:["Alchemist's supplies"]},"action",0,"Action: expend an Exploit Die to craft an Oil Bomb that lasts until the end of your next long rest. You can't regain that die until the bomb is used or destroyed. Any creature can throw it (Use an Object) up to 60 feet: a 10-foot square becomes oily difficult terrain for 1 minute, and creatures in it or entering it make a Dexterity save or fall Prone."],
+ ["craft_smoke_bomb","Craft Smoke Bomb",1,"Expanded",{tl:["Alchemist's supplies"]},"action",0,"Action: expend an Exploit Die to craft a Smoke Bomb that lasts until the end of your next long rest. You can't regain that die until it is used or destroyed. Any creature can throw it (Use an Object) up to 60 feet: a 20-foot-radius sphere is heavily obscured for 10 minutes. A wind of 10 mph or more disperses it."],
+ ["lunge","Lunge",1,"Expanded",{},"free",0,"When you make a melee attack on your turn, expend an Exploit Die to move up to 10 feet right before it, even past your speed. On a hit, add the die to the damage.",1],
+ ["riposte","Riposte",1,"Expanded",{st:[["dex",11]]},"reaction",0,"When a creature misses you with a melee attack, use a reaction and expend an Exploit Die to make a melee weapon attack against it. On a hit, add the die to the damage.",1],
+ ["streetwise","Streetwise",1,"Expanded",{st:[["cha",11]]},"free",0,"In a settlement, use Charisma instead of Intelligence for History or Investigation checks. When you do, you can expend an Exploit Die to treat a d20 roll of 7 or lower as an 8."],
+ ["taunting_strike","Taunting Strike",1,"Expanded",{st:[["cha",11]]},"free",0,"When you hit a creature within 15 feet with a weapon attack, expend an Exploit Die to add it to the damage. Until the start of your next turn, the target has disadvantage on attacks against anyone but you.",1],
+
+ ["blinding_debris","Blinding Debris",2,"Core",{st:[["dex",13]]},"bonus",0,"Bonus action: expend an Exploit Die to force a creature within 10 feet to make a Dexterity save. On a failure it is Blinded until it uses its action to clear its eyes."],
+ ["craft_alchemical_oil","Craft Alchemical Oil",2,"Core",{tl:["Alchemist's supplies"]},"action",0,"Action: expend an Exploit Die to craft a vial of acid, cold, fire, poison, or lightning oil that lasts until the end of your next long rest. You can't regain that die until it is used or destroyed. Applying it (Use an Object) makes one weapon deal that damage type instead of its own for 10 minutes."],
+ ["craft_simple_poison","Craft Simple Poison",2,"Core",{tl:["Poisoner's kit"]},"action",0,"Action: expend an Exploit Die to craft a vial of Simple Poison that lasts until the end of your next long rest. You can't regain that die until it is used or destroyed. Apply it (Use an Object) to a weapon or piece of ammunition: the next time it deals damage, that damage becomes poison and the target makes a Constitution save or is Poisoned for 1 minute, repeating the save at the end of each of its turns."],
+ ["crippling_strike","Crippling Strike",2,"Core",{},"free",0,"When you hit with a weapon attack, expend an Exploit Die to force a Constitution save. On a failure, add the die to the damage and the target is Blinded, Deafened, or unable to speak (your choice) until the start of your next turn.",1],
+ ["dirty_hit","Dirty Hit",2,"Core",{st:[["dex",13]]},"free",0,"When you hit with a melee weapon attack, expend an Exploit Die to force a Constitution save. On a failure, add the die to the damage, the target falls Prone, and it can't take reactions until the start of your next turn.",1],
+ ["exposing_strike","Exposing Strike",2,"Core",{},"free",0,"When you hit with a weapon attack, expend an Exploit Die to weaken the target. The first attack against it before the start of your next turn has advantage and, on a hit, deals bonus damage equal to your Exploit Die.",1],
+ ["grasp_of_night","Grasp of Night",2,"Core",{st:[["wis",13]]},"attack",1,"In place of an attack, touch a creature and expend Exploit Dice (up to PB). Roll three Exploit Dice per die spent and add your Wisdom modifier. If its remaining HP is equal to or less than the total, it falls Unconscious for 10 minutes, or until it takes damage or is shaken awake with an action."],
+ ["glancing_blow","Glancing Blow",2,"Core",{},"free",0,"When you miss with a melee weapon attack, expend an Exploit Die to repeat the attack against another target in reach. On a hit, add the die to the damage.",1],
+ ["soothing_speech","Soothing Speech",2,"Core",{sk:["Persuasion"]},"action",0,"Action: expend an Exploit Die and speak to all creatures within 20 feet that can hear and understand you. Each makes a Charisma save or becomes Indifferent to every creature it can see for 10 minutes. It ends if the creature takes damage, has to make a save, or sees an ally harmed."],
+ ["survey_dungeon","Survey Dungeon",2,"Core",{st:[["dex",13],["int",13]]},"action",0,"Expend an Exploit Die and spend 10 minutes examining a room to learn one of: a natural or mechanical trap; an active spell cast at a level up to your Intelligence modifier; a secret compartment, door, or passage."],
+ ["trick_shot","Trick Shot",2,"Core",{st:[["dex",13],["int",13]]},"free",0,"When you make a ranged or thrown attack with a Finesse weapon, expend an Exploit Die. The attack can't have disadvantage and ignores cover if it can ricochet off a surface to the target. On a hit, add the die to the damage.",1],
+ ["craft_flash_bomb","Craft Flash Bomb",2,"Expanded",{tl:["Alchemist's supplies"]},"action",0,"Action: expend an Exploit Die to craft a Flash Bomb that lasts until the end of your next long rest. You can't regain that die until it is used or destroyed. Any creature can throw it (Use an Object) up to 60 feet: creatures within 20 feet that can see it make a Constitution save or are Blinded for 1 minute, repeating the save at the end of each of their turns. Sunlight sensitivity gives disadvantage."],
+ ["martial_focus","Martial Focus",2,"Expanded",{},"free",0,"As part of a weapon attack, expend an Exploit Die to gain advantage on the attack roll. Use it after you roll, before you know whether it hits.",1],
+ ["pinning_shot","Pinning Shot",2,"Expanded",{st:[["str",13],["dex",13]]},"free",0,"When you hit with a ranged or thrown weapon attack, expend an Exploit Die to force a Dexterity save. On a failure, add the die to the damage and the target's speed becomes 0 until it succeeds on a Strength check as an action.",1],
+ ["redirect","Redirect",2,"Expanded",{},"reaction",0,"When a creature you can see misses you with a melee attack, use your reaction and expend an Exploit Die to make it attack another creature of your choice in range, adding your die to its attack roll."],
+
+ ["craft_expert_poison","Craft Expert Poison",3,"Core",{tl:["Poisoner's kit"]},"action",1,"Action: expend Exploit Dice (up to PB) to craft a vial of Expert Poison that lasts until the end of your next long rest. You can't regain those dice until it is used or destroyed. The next time the coated weapon or ammunition deals damage, it adds poison damage equal to the dice spent, and the target makes a Constitution save or for 1 minute has disadvantage on attacks and ability checks, half speed, and no reactions. It repeats the save at the end of each of its turns, taking poison damage equal to your Exploit Die on each failure."],
+ ["forgotten_knowledge","Forgotten Knowledge",3,"Core",{sk:["History"]},"action",0,"Expend an Exploit Die and spend 10 minutes focused on a person, object, or location you can see to recall a piece of lore about it. The more you already know, the more precise it is."],
+ ["incite_violence","Incite Violence",3,"Core",{st:[["int",15],["cha",15]]},"action",0,"Action: expend an Exploit Die and whisper to a creature within 5 feet that can understand you. Wisdom save: on a failure it takes psychic damage equal to twice your Exploit Die and uses its reaction to make one melee attack against a target of your choice in its reach. With no target in reach, it has disadvantage on its first attack roll before the start of your next turn."],
+ ["recruit_informant","Recruit Informant",3,"Core",{st:[["cha",15],["int",15]]},"action",0,"Expend an Exploit Die and spend 1 hour in a settlement of significant size to recruit a willing Informant (the DM decides who). They won't fight or risk their life, but bring you rumors, news, and secrets each long rest you spend there. You can't regain the die until they leave your service."],
+ ["survey_settlement","Survey Settlement",3,"Core",{st:[["dex",15],["cha",15]]},"action",0,"Expend an Exploit Die and spend 1 hour gathering information on 1 square mile of a settlement. Learn three of: factions and outposts; prominent buildings and sites; powerful leaders; the locals' loyalties, rumors, and fears; secret alleys, doors, hideouts, or storefronts."],
+ ["bewildering_blow","Bewildering Blow",3,"Expanded",{st:[["str",15],["dex",15]]},"free",0,"When you hit with a melee weapon attack, expend an Exploit Die to deal two extra Exploit Dice of damage and force a Wisdom save. On a failure, for 1 minute it can't take reactions and must spend each turn moving in a random direction (d8), then making a melee attack against a random creature in reach. It repeats the save at the end of each of its turns.",1],
+ ["mighty_shot","Mighty Shot",3,"Expanded",{st:[["str",15],["dex",15]]},"attack",1,"In place of an attack, expend Exploit Dice (up to PB) and make one ranged or thrown attack. Creatures in a line out to its normal range make a Dexterity save: on a failure they take the attack's damage + two Exploit Dice per die spent and, if Large or smaller, fall Prone. Half damage and no Prone on a success."],
+ ["recruit_mercenary","Recruit Mercenary",3,"Expanded",{st:[["int",15],["cha",15]]},"action",0,"Expend an Exploit Die and spend 1 hour in a settlement of significant size to recruit one willing Humanoid. You can't regain the die until they leave your service, and you can only have one at a time. They roll their own initiative, follow orders as best they can, and flee if you drop to 0 HP. <br><b>Mercenary</b> (PB +3): AC 18 as a Brute or 15 as a Scout, HP 6 + 5 × your level, speed 30 ft., STR 16, DEX 16, CON 13, INT 10, WIS 12, CHA 8; STR and DEX saves +6; d10 Hit Dice equal to your level. <b>Brute:</b> Athletics +6, longsword +6 (1d8+3 slashing), bonus action Shove or Grapple. <b>Scout:</b> Stealth +6, shortbow +6, 80/320 (1d6+3 piercing), bonus action Hide."],
+
+ ["craft_advanced_poison","Craft Advanced Poison",4,"Core",{tl:["Poisoner's kit"]},"action",1,"Action: expend Exploit Dice (up to PB) to craft a vial of Advanced Poison that lasts until the end of your next long rest. You can't regain those dice until it is used or destroyed. The next time the coated weapon or ammunition deals damage, it adds acid damage equal to the dice spent, and the target makes a Constitution save or has disadvantage on ability checks and attacks for 1 hour, and is also Blinded if it fails by 5 or more. It can repeat the save as an action, taking acid damage equal to your Exploit Die on a failure."],
+ ["expert_focus","Expert Focus",4,"Core",{},"action",0,"Action: expend an Exploit Die and choose a skill or tool you're proficient in. For 1 hour, add your Exploit Die to every ability check you make with it."],
+ ["fluid_movements","Fluid Movements",4,"Core",{st:[["dex",17]]},"bonus",0,"Bonus action (concentration, 1 minute): expend an Exploit Die. You're immune to Grappled, Paralyzed, and Restrained, your speed can't be reduced, and opportunity attacks against you have disadvantage."],
+ ["agonizing_strike","Agonizing Strike",4,"Expanded",{st:[["dex",17]]},"free",0,"When you hit with a melee weapon attack, expend an Exploit Die to force a Constitution save. On a failure, for 1 minute its speed is halved, it has disadvantage on attacks, ability checks, and saves, and it must pass a Constitution save to cast a spell or the slot is wasted. It repeats the save, without the disadvantage, at the end of each of its turns.",1],
+ ["clandestine_source","Clandestine Source",4,"Expanded",{},"action",0,"Requires Thieves' Cant. In a settlement of sufficient size, expend an Exploit Die and spend 1 hour seeking a figure of the criminal underworld. Meet them alone and make a DC 15 Intelligence or Charisma save: on a failure you're left Unconscious somewhere in town. On a success, ask up to five questions, each answered with yes, no, maybe, or unclear. Usable once per settlement every 7 days."],
+ ["quick_draw","Quick Draw",4,"Expanded",{st:[["dex",17]]},"bonus",0,"Bonus action (concentration, 1 minute): expend an Exploit Die. You can use your bonus action, including this one, to make two ranged weapon attacks as long as you have ammunition. Doesn't stack with <i>swift quiver</i>."],
+
+ ["craft_masterwork_poison","Craft Masterwork Poison",5,"Core",{tl:["Poisoner's kit"]},"action",1,"Action: expend Exploit Dice (up to PB) to craft a vial of Masterwork Poison that lasts until the end of your next long rest. You can't regain those dice until it is used or destroyed. The next time the coated weapon or ammunition deals damage, it adds two Exploit Dice of necrotic damage per die spent, and the target makes a Constitution save or has disadvantage on all checks, attacks, and saves until the poison is neutralized by magic of 5th level or higher. Failing by 5 or more also leaves it Incapacitated, unable to move or speak."],
+ ["inconceivable_dodge","Inconceivable Dodge",5,"Core",{st:[["dex",19]]},"reaction",0,"When you take damage, use your reaction and expend an Exploit Die to move to an unoccupied space within 10 feet and avoid the triggering effect entirely."],
+ ["tricksters_blessing","Trickster's Blessing",5,"Core",{st:[["dex",19]]},"free",0,"When you take the Hide action, expend an Exploit Die to appear instantly in a hiding place of your choice within 60 feet. You're hidden from every spell and creature, whatever senses or magic they have."],
+ ["contingency_plan","Contingency Plan",5,"Expanded",{st:[["int",19]]},"action",0,"At the end of a long rest, expend an Exploit Die to set one undisclosed plan; you can't regain the die until you use this again. As an action, reveal the plan (made up on the spot) and make a DC 20 Intelligence check, adding a fitting skill. On a success it works as described. It can't cost more than 5,000 gold or do more than a 7th-level spell would."],
+ ["mortal_blow","Mortal Blow",5,"Expanded",{},"free",0,"When you hit with a melee weapon attack, expend an Exploit Die. The target makes a Constitution save (with disadvantage if you had advantage) or is vulnerable to this attack's damage. Either way it takes bonus damage equal to four times your Exploit Die, and if that leaves it at 50 HP or fewer it falls Prone and is Stunned until the start of its next turn. Legendary Resistance avoids this.",1]
+];
+var DEG_LV={1:2,2:5,3:9,4:13,5:17};
+var PATH_EX={imposing_presence:3,precision_strike:3,crippling_strike:5,martial_focus:5,bewildering_blow:9}; /* Bloodknife Exploits */
+var TOOLS=["Alchemist's supplies","Poisoner's kit","Thieves' tools","Tinker's tools"];
+var STN={str:"STR",dex:"DEX",con:"CON",int:"INT",wis:"WIS",cha:"CHA"};
+var STYLES=["","Blind Fighting","Dueling","Gun Expert","Proficiency","Slayer","Superior Technique","Two-Weapon Fighting"];
+
+/* ---------- class feature progressions: [level, name, text, kind] ---------- */
+var MIN=[
+ [1,"Hemogenerative","Finish a short rest without spending hit dice and you regain HP equal to three times your Blood Minister level.","passive"],
+ [2,"Fighting Style","One of Blind Fighting, Dueling, Gun Expert, Proficiency, Slayer, Superior Technique, or Two-Weapon Fighting. Pick it on the Blood Minister tab.<br><b>Slayer:</b> when you drop a creature to 0 HP or kill it with a weapon attack, gain 5 temporary HP for 1 minute (or add 5 to temp HP another feature gives you for the kill). <b>Advanced:</b> after such a kill, each attack you make until the end of your turn can add a d6 to the roll.","passive"],
+ [4,"Ability Score Improvement","Also at 8th, 12th, 16th, and 19th.","passive"],
+ [5,"Extra Attack","Attack twice with the Attack action, and three times from 14th level.","passive"],
+ [7,"Dark Survival (Grim Hunter)","Add half your proficiency bonus to all saving throws, even ones that already add all of it. Included in the saves on the Character tab.","passive"],
+ [9,"Grim Eyeline","Darkvision out to 60 feet, or 60 feet more if you already have it. Devilsight, if you have it, rises to match.","passive"],
+ [11,"Fighting Style Advancement (Grim Hunter)","The Fighting Style from 2nd level is advanced. If it can't be, take another from the Blood Minister list.","passive"],
+ [13,"Sanguine Replenishment","Finish a short rest without spending hit dice and you regain half your Blood Minister hit dice, rounded up.","passive"],
+ [15,"Perfect Circulate Critical (Grim Hunter)","Critical hits on 18, 19, or 20.","passive"],
+ [17,"Dead Man Walking","At 0 HP, when you would make or automatically fail a death save, spend a hit die to negate the failure. Until your next one you stay conscious and act normally at 0 HP.","free"],
+ [20,"Hemo-Quality","Each turn, the first hit die for Sanguine Ministration can be a free d6.","passive"]
+];
+var ROG=[
+ [1,"Expertise","Double proficiency in chosen skills or tools. More at 6th, 10th, 15th, and 18th. His are marked on the Character tab.","passive"],
+ [1,"Thieves' Cant","Speak, understand, and leave messages in the secret jargon of the underworld.","passive"],
+ [2,"Devious Exploits","Exploit Dice fuel your Exploits. One Exploit per weapon attack, ability check, or save. All dice return on a short or long rest. Save DC = 8 + PB + DEX.","passive"],
+ [3,"Roguish Archetype: Bloodknife","Exploits learned free: <i>imposing presence, precision strike</i> (3rd), <i>crippling strike, martial focus</i> (5th), <i>bewildering blow</i> (9th).","passive"],
+ [3,"Forked Tongue (Bloodknife)","You know Infernal (and are proficient in Deception) or Abyssal (and are proficient in Intimidation). On a check with that skill, treat a d20 roll of 7 or lower as an 8. <span class=\"tbd\">which language?</span>","passive"],
+ [4,"Ability Score Improvement (Rogue)","Also at 8th, 12th, 16th, and 19th.","passive"],
+ [7,"Siphon Vitality (Bloodknife)","Whenever you hit with a Dread Strike, you can gain temporary HP equal to your Rogue level. If the Dread Strike drops the target to 0 HP, it doesn't reduce your maximum HP.","passive"],
+ [9,"Evasion","When a Dexterity save would halve damage, you take none on a success and half on a failure.","passive"],
+ [10,"Reliable Talent","On an ability check that adds your proficiency bonus or an Exploit Die, treat a d20 roll of 9 or lower as a 10.","passive"],
+ [14,"Blindsense","If you can hear, you know where any hidden or invisible creature within 10 feet is (20 feet at 17th, 30 feet at 20th).","passive"],
+ [15,"Slippery Mind","Add your Exploit Die to Intelligence, Wisdom, and Charisma saves.","passive"],
+ [17,"Touch of Death (Bloodknife)","The Frightened condition from Hellish Curse lasts until the creature saves at the start of one of its turns. Each failure gives it a level of Exhaustion.","passive"],
+ [18,"Elusive","While you aren't Incapacitated, attacks against you can't have advantage.","passive"],
+ [20,"Stroke of Luck","Turn a d20 roll into a 20 after you see the result. Once per short or long rest.","free"]
+];
+
+/* ---------- state helpers ---------- */
+var KDEF={seeded:false,style:"",tools:{},known:{},cd:{},exFilter:"all",exQ:"",exSpend:{},exAdj:0,cut:0,sneak:false,dread:false,twoH:true,sangDie:4,sangN:0,sangFx:"adv",sangSpd:false,mark:false,mightArmed:false,venge:false};
+function seed(){var S=St();if(!S.kit||typeof S.kit!=="object")S.kit={};var k=S.kit;
+ for(var x in KDEF)if(k[x]===undefined)k[x]=JSON.parse(JSON.stringify(KDEF[x]));
+ if(!k.seeded){k.seeded=true;S.res.bhd=bloodMax(S);S.res.exd=exDiceMax(S);S.res.vile=pbOf(S);S.res.art=pbOf(S);}}
+function res(id){return n(St().res[id]);}
+function setRes(id,v){A().setRes(id,v);}
+function log(t){A().log(t);}
+function flash(t){A().flash(t);}
+function temp(v){var S=St();S.hp.temp=n(S.hp.temp)+v;}
+function clearSpeed(k){if(k.sangSpd){St().sit.speed=n(St().sit.speed)-15;k.sangSpd=false;}}
+function exState(e,S){var k=S.kit,r=rgLv(S),lv=DEG_LV[e[2]],o={id:e[0],path:false,known:!!k.known[e[0]],lvOk:r>=lv,stOk:true,skOk:true,tlOk:true,why:[]};
+ if(PATH_EX[e[0]]!=null){o.path=true;o.pathLv=PATH_EX[e[0]];o.pathOn=r>=PATH_EX[e[0]];}
+ var p=e[4]||{};if(p.st){o.stOk=p.st.some(function(s){return n(S.stats[s[0]])>=s[1];});if(!o.stOk)o.why.push(p.st.map(function(s){return STN[s[0]]+" "+s[1];}).join(" or "));}
+ if(p.sk){o.skOk=p.sk.some(function(s){return n(S.skills[s])>0;});if(!o.skOk)o.why.push(p.sk.join(" or ")+" proficiency");}
+ if(p.tl){o.tlOk=p.tl.some(function(t){return !!(k.tools||{})[t];});if(!o.tlOk)o.why.push(p.tl.join(" or "));}
+ if(!o.lvOk)o.why.unshift("Rogue "+lv);
+ o.usable=(o.path&&o.pathOn)||o.known;o.avail=!o.usable&&o.lvOk&&o.stOk&&o.skOk&&o.tlOk;
+ o.status=o.path&&o.pathOn?"path":o.known?"known":o.avail?"avail":"future";return o;}
+function prereqTxt(e){var p=e[4]||{},bits=[];if(e[2]>1)bits.push("Rogue "+DEG_LV[e[2]]);
+ if(p.st)bits.push(p.st.map(function(s){return STN[s[0]]+" "+s[1];}).join(" or "));if(p.sk)bits.push(p.sk.join(" or ")+" proficiency");if(p.tl)bits.push(p.tl.join(" or ")+" proficiency");return bits.join(", ")||"none";}
+
+/* ---------- render helpers ---------- */
+function pips(cur,max,col){var h='<span class="dmp">';for(var i=0;i<max;i++)h+='<i class="'+(i<cur?'on':'')+'"'+(col?' style="--pc:'+col+'"':'')+'></i>';return h+'</span>';}
+function chip(t,cls){return '<span class="chip '+(cls||"")+'">'+t+'</span>';}
+function tog(a,on,t){return '<button class="chip'+(on?' on':'')+'" data-a="'+a+'" aria-pressed="'+!!on+'">'+t+'</button>';}
+function featList(rows,lv,title,sub){var h='<section id="'+title.replace(/\W+/g,"").toLowerCase()+'"><h2>'+E(title)+' <span class="sub2">'+E(sub)+'</span></h2><div class="dmfeat">';
+ rows.forEach(function(r){var on=lv>=r[0];h+='<div class="df'+(on?' on':'')+'"><div class="dl">'+r[0]+'</div><div><b class="cz">'+E(r[1])+'</b>'+(on?'':' <span class="chip">at '+r[0]+'</span>')+'<p>'+r[2]+'</p></div></div>';});
+ return h+'</div></section>';}
+
+/* ======= KIT: everything he has or can take, in full ======= */
+var KIND_OK={attack:1,action:1,bonus:1,reaction:1,free:1,passive:1};
+function kitLive(S,d,has){var T=window.KitTools,r=rgLv(S),b=bmLv(S),ex={mine:[],can:[],later:[]};
+ EX.forEach(function(e){var o=exState(e,S),mine=o.status==="path"||o.status==="known",it={n:e[1],k:KIND_OK[e[5]]?e[5]:"free",cost:"1 Exploit Die"+(e[6]?" or more":""),req:"Degree "+e[2]+(o.path?" · Bloodknife":""),text:e[7],lock:mine?"":o.status==="avail"?"Not learned · degree "+e[2]:((o.path&&o.pathLv?"Bloodknife "+o.pathLv:o.why.join(", "))||"Later")};
+  ex[mine?"mine":o.status==="avail"?"can":"later"].push(it);});
+ return [
+  {id:"exploits-mine",src:"class",pane:"rogue",title:"Devious Exploits he knows",sub:"DC "+(8+d.pb+d.mod.dex)+" · Exploit Die d"+exDie(S),items:ex.mine},
+  {id:"minladder",src:"class",pane:"minister",title:"Blood Minister and Grim Hunter features",sub:"level "+b,items:T.ladder(MIN,b,"Minister",has)},
+  {id:"rogladder",src:"class",pane:"rogue",title:"Rogue and Bloodknife features",sub:"level "+r,items:T.ladder(ROG,r,"Rogue",has)},
+  {id:"exploits-can",src:"class",pane:"rogue",title:"Exploits he can learn",sub:ex.can.length+" open to him now",items:ex.can},
+  {id:"exploits-later",src:"class",pane:"rogue",title:"Exploits he can't take yet",sub:"level, ability score, skill or tool needed",items:ex.later}];}
+
+/* ======= THE LIBERATOR ======= */
+var TECH=[["aura","Aura of Defiance",25],["aegis","Guardian's Aegis",50],["edge","Freedom's Edge",75],["might","Bloodied Might",100]];
+function renderLib(d,S){var k=S.kit,bl=res("blood"),rt=retrib(S),h="";
+ h+='<section id="damu"><h2>Damu <span class="sub2">blood stored in the blade pays for Autonomy Techniques</span></h2><div class="grid2">';
+ h+='<div class="card dmblade"><h3>Stored blood</h3><div class="dmbig">'+bl+'<small>HP of blood</small></div>'+
+  '<div class="row"><button class="btn pri" data-a="dm-siphon">Damu hits · +'+siph(S)+' blood</button><button class="btn sm" data-a="dm-blood0">Empty</button></div>'+
+  '<p class="sub">Each hit stores one weapon damage die: 1d10 with two hands, 1d8 with one. Dice are maximized.</p></div>';
+ h+='<div class="card"><h3>Autonomy Techniques <span class="tag k-bonus">Bonus action</span></h3><div class="dmtech">'+TECH.map(function(t){return '<button class="btn" data-a="dm-tech" data-id="'+t[0]+'"'+(bl<t[2]?' disabled':'')+'><b>'+t[1]+'</b><small>'+t[2]+' blood</small></button>';}).join("")+
+  '<button class="btn" data-a="dm-tech" data-id="eman"'+(bl<1?' disabled':'')+'><b>Emancipation</b><small>all '+bl+' blood, heals '+bl+'</small></button></div></div>';
+ h+='<div class="card'+(rt?' dmhot':'')+'"><h3>Branded Retribution <span class="tag blood">+'+rt+' damage</span></h3><p>He is at '+n(S.hp.cur)+' HP. Every 1 HP below '+RETRIB+' adds 1 damage. This updates itself and is added when you send a strike to the calculator.</p></div>';
+ h+='<div class="card"><h3>Strike with Damu</h3><div class="row">'+tog("dm-twoh",k.twoH,k.twoH?"Two hands · 2d10":"One hand · 2d8")+tog("dm-sneak",k.sneak,"Sneak Attack "+sneakNow(S)+"d"+sneakDie(S))+(k.mightArmed?chip("Bloodied Might ready","bad"):"")+(k.venge&&S.tx.on?chip("Vengeance Manifest ready","bad"):"")+'</div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="dm-calc">Send strike to calculator</button></div></div>';
+ return h+'</div></section>';}
+
+/* ======= BLOOD MINISTER ======= */
+function renderMin(d,S){var k=S.kit,b=bmLv(S),mx=bloodMax(S),bd=res("bhd"),sd=n(k.sangDie)||4,have=sd===8?n(S.hd.cur):bd,h="";
+ h+='<section id="blood"><h2>Blood <span class="sub2">hit dice fuel everything here</span></h2><div class="grid2">';
+ h+='<div class="card"><h3>Blood dice <span class="tag gold">'+bd+' / '+mx+'</span><span class="tag">d4</span></h3>'+pips(bd,mx,"#e5484d")+
+  '<div class="row" style="margin-top:8px"><button class="btn" data-a="dm-bhd" data-n="-1">−1</button><button class="btn" data-a="dm-bhd" data-n="1">+1</button><button class="btn" data-a="dm-circ">Crit or nat 20 · +1</button></div><p class="sub">Rogue hit dice left: <b>'+n(S.hd.cur)+'</b> d8. A short rest without spending dice returns '+Math.ceil(mx/2)+' blood dice and '+(3*b)+' HP.</p></div>';
+ h+='<div class="card'+(k.sangN?' dmhot':'')+'"><h3>Sanguine Ministration '+(k.sangN?chip("+"+k.sangN+"d"+sd+" this turn","bad"):chip("ready","ok"))+'</h3><p>Once a turn, add a hit die to an attack, check, or save. On an attack it also adds to the damage.</p>'+
+  '<div class="row"><span class="lbl">Die</span><button class="chip'+(sd===4?' on':'')+'" data-a="dm-sdie" data-n="4">Blood d4</button><button class="chip'+(sd===8?' on':'')+'" data-a="dm-sdie" data-n="8">Rogue d8</button></div>'+
+  (b>=10?'<div class="row" style="margin-top:6px"><span class="lbl">Plus</span>'+[["adv","Advantage"],["spd","+15 ft speed"],["temp","Temp HP"]].map(function(x){return '<button class="chip'+(k.sangFx===x[0]?' on':'')+'" data-a="dm-sfx" data-id="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>':'')+
+  '<div class="row" style="margin-top:8px"><button class="btn pri" data-a="dm-sang"'+(k.sangN||have<1?' disabled':'')+'>Spend a die</button>'+(b>=10?'<button class="btn" data-a="dm-sang2"'+(k.sangN!==1||have<1?' disabled':'')+'>Second die (Hemo-Quantity)</button>':'')+'</div></div>';
+ h+='<div class="card"><h3>Vile Resonance <span class="tag gold">'+res("vile")+' / '+d.pb+'</span>'+(k.mark?chip("target marked","bad"):"")+'</h3><p>When a Sanguine Ministration attack hits, mark the target with <i>hunter\'s mark</i>, no concentration.</p><div class="row">'+(k.mark?'<button class="btn" data-a="dm-unmark">Mark ended</button>':'<button class="btn pri" data-a="dm-mark"'+(res("vile")<1?' disabled':'')+'>Mark the target</button>')+'</div></div>';
+ h+='<div class="card"><h3>Arterial Shield <span class="tag gold">'+res("art")+' / '+d.pb+'</span></h3><p>Cast <i>deflect</i> as a bonus action, or as a reaction to being hit: resistance to weapon bludgeoning, piercing, and slashing until the end of your next turn.</p><div class="row"><button class="btn pri" data-a="dm-art"'+(res("art")<1?' disabled':'')+'>Use a charge</button><button class="btn" data-a="dm-arthd"'+(bd<1?' disabled':'')+'>Spend a blood die and heal it</button></div></div>';
+ h+='<div class="card"><h3>Fighting Style '+(k.style?'':'<span class="tbd">pick one</span>')+'</h3><div class="row"><select data-b="kit.style" aria-label="Fighting Style">'+STYLES.map(function(s){return '<option value="'+E(s)+'"'+(k.style===s?' selected':'')+'>'+(s||"Not chosen")+'</option>';}).join("")+'</select></div><p class="note">At Blood Minister 11 the chosen style is advanced.</p></div>';
+ return h+'</div></section>';}
+
+/* ======= ROGUE ======= */
+function renderRogue(d,S){var k=S.kit,ex=res("exd"),mx=exDiceMax(S),die=exDie(S),sb=sneakBase(S),sn=sneakNow(S),h="";
+ h+='<section id="sneak"><h2>Sneak Attack and Exploit Dice <span class="sub2">Rogue '+rgLv(S)+' · exploit DC '+(8+d.pb+d.mod.dex)+'</span></h2><div class="grid2">';
+ h+='<div class="card'+(k.sneak?' dmhot':'')+'"><h3>Sneak Attack <span class="tag blood">'+sn+'d'+sneakDie(S)+'</span>'+(n(k.cut)?chip("−"+n(k.cut)+" dice traded","warn"):"")+'</h3><p>Once per turn. Needs advantage, or another enemy of the target within 5 feet of it. Dread Strike waives the advantage and makes the dice d8s.</p><div class="row">'+tog("dm-sneak",k.sneak,"Add to the next strike")+'<button class="btn" data-a="dm-dread"'+(k.dread?' disabled':'')+'>Dread Strike · −'+die+' max HP</button></div>'+
+  '<div class="row" style="margin-top:6px"><button class="btn sm" data-a="dm-cut" data-n="1"'+(sn<1||!k.dread?' disabled':'')+'>Hellish Curse fear · −1 die</button><button class="btn sm" data-a="dm-cut" data-n="2"'+(sn<2?' disabled':'')+'>Ruthless · −2 dice</button>'+(n(k.cut)?'<button class="btn sm" data-a="dm-cut" data-n="0">reset to '+sb+'</button>':'')+'</div></div>';
+ h+='<div class="card"><h3>Exploit Dice <span class="tag gold">'+ex+' / '+mx+'</span><span class="tag blood">d'+die+'</span></h3>'+pips(ex,mx,"#e0b27a")+'<div class="row" style="margin-top:8px"><button class="btn" data-a="dm-exd" data-n="-1">−1</button><button class="btn" data-a="dm-exd" data-n="1">+1</button></div><p class="sub">All return on a short or long rest. Devious Skill: spend one to add it to any ability check after rolling.</p>'+
+  '<div class="row"><span class="lbl">Adjust max</span><input class="num w44" type="number" data-b="kit.exAdj" value="'+n(k.exAdj)+'" aria-label="Adjust max Exploit Dice"></div></div>';
+ return h+'</div></section>';}
+var KL={free:"Free",bonus:"Bonus action",action:"Action",reaction:"Reaction",attack:"In place of an attack"};
+function renderCatalog(d,S){var k=S.kit,r=rgLv(S),known=0,cap=r>=2?rowAt(EX_KNOWN,r):0,die=exDie(S),path=0,h="";
+ var list=EX.map(function(e){return {e:e,o:exState(e,S)};});
+ list.forEach(function(x){if(x.o.known&&!x.o.path)known++;if(x.o.path&&x.o.pathOn)path++;});
+ var f=k.exFilter||"all";
+ h+='<section id="exploits"><h2>Devious Exploits <span class="sub2">'+known+' of '+cap+' chosen · '+path+' free from Bloodknife · '+EX.length+' in the list</span></h2>';
+ if(known<cap)h+='<div class="flag"><b>'+(cap-known)+' Exploit'+(cap-known===1?'':'s')+' left to choose.</b> Press learn on any marked "Can learn".</div>';
+ if(known>cap)h+='<div class="flag"><b>Over the limit.</b> '+known+' chosen; Rogue '+r+' knows '+cap+', plus the Bloodknife Exploits.</div>';
+ h+='<div class="row"><span class="lbl">Tool proficiencies</span>'+TOOLS.map(function(t){return '<button class="chip'+(k.tools[t]?' on':'')+'" data-a="dm-tool" data-id="'+E(t)+'">'+t+'</button>';}).join("")+'</div>';
+ h+='<div class="row" style="margin-top:8px">'+[["all","All"],["mine","His"],["avail","Can learn"],["future","Not yet"]].map(function(x){return '<button class="chip'+(f===x[0]?' on':'')+'" data-a="dm-exf" data-id="'+x[0]+'">'+x[1]+'</button>';}).join("")+
+  '<input type="text" id="dmExQ" placeholder="Search exploits" aria-label="Search exploits" value="'+E(k.exQ||"")+'" style="max-width:240px;margin-left:auto"></div>';
+ [1,2,3,4,5].forEach(function(deg){var rows=list.filter(function(x){if(x.e[2]!==deg)return false;var s=x.o.status;if(f==="mine")return s==="path"||s==="known";if(f==="avail")return s==="avail";if(f==="future")return s==="future";return true;});
+  if(!rows.length)return;
+  h+='<h3 class="cz dmdeg">'+["","1st","2nd","3rd","4th","5th"][deg]+' degree <span class="sub2">Rogue '+DEG_LV[deg]+'+'+(deg>=3?' · once per short or long rest each':'')+'</span></h3>';
+  rows.forEach(function(x){var e=x.e,o=x.o,cd=!!k.cd[e[0]],sp=Math.max(1,Math.min(d.pb,n(k.exSpend[e[0]],1)));
+   var badge=o.status==="path"?chip("Bloodknife","ok"):o.status==="known"?chip("Known","on"):o.status==="avail"?chip("Can learn","warn"):chip("Needs "+o.why.join(", "));
+   h+='<div class="card dx '+o.status+'" data-txt="'+E((e[1]+" "+e[7]).toLowerCase())+'"><h3>'+E(e[1])+' <span class="tag k-'+e[5]+'">'+KL[e[5]]+'</span>'+(e[3]==="Expanded"?'<span class="tag">Expanded</span>':'')+badge+'<span style="margin-left:auto" class="row">';
+   if(o.usable){if(e[6])h+='<button class="btn sm" data-a="dm-exn" data-id="'+e[0]+'" data-n="-1" aria-label="Fewer dice">−</button><span class="cur" style="font-size:15px">'+sp+'</span><button class="btn sm" data-a="dm-exn" data-id="'+e[0]+'" data-n="1" aria-label="More dice">+</button>';
+    h+='<button class="btn sm pri" data-a="dm-exuse" data-id="'+e[0]+'"'+(cd?' disabled':'')+'>use · '+(e[6]?sp:1)+'d'+die+'</button>';
+    if(e[8]&&e[5]!=="reaction"&&r>=5)h+='<button class="btn sm" data-a="dm-excun" data-id="'+e[0]+'"'+(cd||sneakNow(S)<e[2]?' disabled':'')+' title="Cunning Strike: trade Sneak Attack dice instead of an Exploit Die">Cunning Strike · −'+e[2]+' sneak</button>';
+    if(deg>=3)h+='<button class="chip'+(cd?' bad':'')+'" data-a="dm-excd" data-id="'+e[0]+'">'+(cd?'used · reset':'ready')+'</button>';}
+   if(!(o.path&&o.pathOn)&&(o.known||o.avail))h+='<button class="btn sm'+(o.known?' dgr':'')+'" data-a="dm-exknow" data-id="'+e[0]+'">'+(o.known?'forget':'learn')+'</button>';
+   h+='</span></h3><p class="sub" style="margin:2px 0 4px">Prerequisite: '+E(prereqTxt(e))+(o.path?' · waived (Bloodknife)':'')+'</p><p>'+e[7]+'</p></div>';});});
+ return h+'</section>';}
+
+/* ======= TURN strip ======= */
+function renderStrip(d,S){var k=S.kit,rt=retrib(S);
+ return '<section id="dmstrip"><h2>Damas this turn</h2><div class="card"><div class="row">'+chip("Blood "+res("blood"),res("blood")>=25?"on":"")+chip("Retribution +"+rt,rt?"bad":"")+(k.sangN?chip("Sanguine +"+k.sangN+"d"+n(k.sangDie),"warn"):"")+(k.mark?chip("Hunter's mark","warn"):"")+(k.mightArmed?chip("Bloodied Might","bad"):"")+(k.venge&&S.tx.on?chip("First hit crits","bad"):"")+'</div><div class="row" style="margin-top:8px">'+
+  '<button class="btn sm pri" data-a="dm-calc">Strike to calculator</button><button class="btn sm" data-a="dm-siphon">Hit · +'+siph(S)+' blood</button>'+tog("dm-sneak",k.sneak,"Sneak Attack "+sneakNow(S)+"d"+sneakDie(S))+'<button class="btn sm" data-a="dm-dread"'+(k.dread?' disabled':'')+'>Dread Strike</button><button class="btn sm" data-a="dm-sang"'+(k.sangN?' disabled':'')+'>Sanguine die</button><button class="btn sm" data-a="dm-circ">Crit · +1 blood die</button><button class="btn sm" data-a="pane" data-id="liberator">Open The Liberator</button></div></div></section>';}
+
+/* ======= CONFIG OBJECT ======= */
+var C={
+ id:"damas",kitLive:kitLive,name:"Damas",epithet:"The Liberator",accent:"#e5484d",
+ level:14,classes:[{name:"Rogue (Alt · Bloodknife)",level:14,die:8,ea:[]},{name:"Blood Minister (Grim Hunter)",level:14,die:8,ea:[5,14]}],
+ stats:{str:14,dex:32,con:27,int:16,wis:14,cha:23},saves:{str:true,dex:true,con:true,int:true},
+ skills:{"Acrobatics":2,"Athletics":1,"Deception":1,"Insight":1,"Intimidation":1,"Perception":2,"Persuasion":2,"Sleight of Hand":2,"Stealth":2,"Survival":2},
+ spellStat:"wis",speed:30,hitDice:14,itemSlots:3,initAddsPB:true,
+ saveBonus:function(S,d){if(bmLv(S)<7)return {};var h=Math.floor(d.pb/2);return {str:h,dex:h,con:h,int:h,wis:h,cha:h};}, /* Dark Survival */
+ identityFields:["Name","Race","Gender","Age","Height","Weight","Size","Alignment","Background","Deity","Defined Trait"],
+ identity:{Name:"Damas Perela",Race:"Human",Gender:"Man (he/him)",Age:"",Height:"",Weight:"",Size:"Medium",Alignment:"Neutral",Background:"Criminal / Commoner",Deity:"???","Defined Trait":"Avenger"},
+ stateDefaults:{eco:{bon:{max:2,left:2}}}, /* Cunning Action, Rogue 11: a second bonus action */
+ economy:[{id:"atk",name:"Attacks",max:3}],
+ resources:[
+  {id:"blood",name:"Blood in Damu",start:0,min:0,steps:[1,25],color:"#e5484d",note:"siphoned on hits · pays for Autonomy Techniques"},
+  {id:"bhd",name:"Blood dice (d4)",maxFn:function(d,S){return bloodMax(S);},rest:"long",steps:[1],color:"#b3202c",note:"Blood Minister hit dice, 2 per level"},
+  {id:"exd",name:"Exploit Dice",maxFn:function(d,S){return exDiceMax(S);},rest:"short",steps:[1],color:"#e0b27a",note:"returns on any rest"},
+  {id:"vile",name:"Vile Resonance",maxFn:function(d){return d.pb;},rest:"short",steps:[1],color:"#c2607a",note:"hunter's mark · PB per short rest"},
+  {id:"art",name:"Arterial Shield",maxFn:function(d){return d.pb;},rest:"short",steps:[1],color:"#8fa6c4",note:"deflect · PB per rest"},
+  {id:"veil",name:"Umbral Veil",max:1,start:1,rest:"long",steps:[1],color:"#8a7ab8",note:"greater invisibility · once per long rest"}],
+ barRes:["blood","bhd","exd"],
+ tlStat:"dex",tlBonus:0,
+ tx:{name:"Blood Moon",activate:75,upkeep:30},
+ kitState:JSON.parse(JSON.stringify(KDEF)),
+ levelNote:"<b>Gestalt.</b> Rogue 14 and Blood Minister 14 run side by side at character level 14 (PB +5). Max HP follows both hit-die tables + 28 × CON = 448, as on his character sheet. Max TL = (CON + DEX) × 10 = 190.",
+ defenseNote:"No armor: 10 + DEX = 21, as on his character sheet. Guardian's Aegis adds +5 through the situational box.",
+ kitPanes:[
+  {id:"liberator",n:"The Liberator",c:"#e5484d",eb:"Core mechanic",bl:"Damu drinks blood from every hit and spends it on Autonomy Techniques. The lower his HP, the harder he hits."},
+  {id:"bloodmoon",n:"Blood Moon",c:"#b3202c",tx:true,eb:"Transformation · 75 TL",bl:"A crimson moon rises over the field. Enemies bleed and heal for half, and so does Damas's own life."},
+  {id:"minister",n:"Blood Minister",c:"#c2607a",eb:"Grim Hunter",bl:"Blood dice, Sanguine Ministration, Arterial Shield, and the class progression."},
+  {id:"rogue",n:"Rogue Exploits",c:"#e0b27a",eb:"Alternate Rogue · Bloodknife",bl:"Sneak Attack, Exploit Dice, every Devious Exploit in both handbooks to choose from, and the class progression."}],
+ kit:[
+  {id:"lib",pane:"liberator",title:"The Liberator",sub:"passives and actions",items:[
+   {n:"Defined Trait: Avenger",k:"passive",dmg:"1d10",text:"When an ally is attacked, he deals an additional 1d10 to the enemy that attacked them."},
+   {n:"Domain of Freedom",k:"passive",text:"A 30-foot domain surrounds Damas at all times. While it is active he is untouchable, dodging every attack and object thrown at him. The domain can't be damaged, but objects that disrupt dreams can weaken it. Only attacks divine or unnatural in nature can affect him."},
+   {n:"Unbound Oppressor",k:"passive",text:"Grapples and restraints don't work on him. If a restraint such as a chain or vine is thrown at him or wrapped around a nearby enemy, they must roll an Athletics check (based on DC)."},
+   {n:"Branded Retribution",k:"passive",text:"Branded as an experiment, with the mark etched in his soul. For every 1 HP he has below 233 HP, he adds +1 to the damage."},
+   {n:"Liberator Rally",k:"bonus",text:"Rally the oppressed to fight with him. For five rounds his allies can't be affected by mental control and must die for the cause."},
+   {n:"Rebellious Strike",k:"reaction",text:"If his attack is blocked and he has a free hand, he launches a surprise attack with his talons. It can add the Sneak Attack bonus to the damage."}]},
+  {id:"auto",pane:"liberator",title:"Autonomy Techniques",sub:"bonus actions paid with the blood in Damu",items:[
+   {n:"Aura of Defiance",k:"bonus",cost:"25 blood",tech:"aura",pay:{res:{blood:25}},text:"Shatter magical bindings and Tier I conditions (charmed, corrupted, frightened and so on) on 3 creatures. One condition per creature."},
+   {n:"Guardian's Aegis",k:"bonus",cost:"50 blood",tech:"aegis",pay:{res:{blood:50}},text:"Apply +5 AC to himself or another creature. For himself, add it in the situational AC box under Defense. <span class=\"tbd\">duration?</span>"},
+   {n:"Freedom's Edge",k:"bonus",cost:"75 blood",tech:"edge",pay:{res:{blood:75}},text:"His next attack makes the creature lose its Dynamic Reactions for one full round."},
+   {n:"Bloodied Might",k:"bonus",cost:"100 blood",tech:"might",pay:{res:{blood:100}},text:"His next attack does double damage. It doesn't count as a critical or precision."},
+   {n:"Emancipation",k:"bonus",cost:"all blood",text:"Consume all of the blood stored in Damu to heal. The button on The Liberator tab heals 1 HP per point."}]},
+  {id:"moon",pane:"bloodmoon",title:"Blood Moon",sub:"75 TL to raise, 30 TL upkeep",items:[
+   {n:"The Moon Rises",k:"action",cost:"75 TL",text:"Expand his domain and raise a crimson moon that fills the field with oppressive bloodlust. While it is up, Damas loses 10% of his max HP as damage, because he is bleeding out. This happens at the start of each of his turns; the sheet takes it for you."},
+   {n:"Crimson Sky",k:"passive",text:"All healing is reduced by 50% for enemies of the Liberator."},
+   {n:"Freedom Fighters",k:"passive",text:"Any ally killed is reanimated as a bloodied figure in the field, with 100 HP and AC equal to Damas's spell save DC."},
+   {n:"Blood Price",k:"passive",dmg:"2d6",text:"At the start of each creature's turn, it makes a CON save or takes 2d6 damage as blood seeps from its pores. If it is already bleeding, the damage is 5d6."},
+   {n:"Infused Disobedience",k:"passive",text:"While an enemy is within the bounds, one of its class abilities is randomly locked each round."},
+   {n:"Tide of Red",k:"bonus",text:"Use spilled blood to restrain up to 3 targets. Each makes a DEX save to avoid it."},
+   {n:"Vengeance Manifest",k:"passive",text:"The first attack he lands is pure hatred: it counts as a critical hit, reduces the target's AC by 5, and takes a quarter of its movement speed for as long as the Blood Moon is active."},
+   {n:"Blood Rite",k:"passive",text:"When he would fall to 0 HP, he may consume 20% of an ally's max HP to restore himself."}]},
+  {id:"min",pane:"minister",title:"Blood Minister actions",sub:"Grim Hunter",items:[
+   {n:"Sanguine Ministration",k:"free",cost:"1 hit die",text:"Once each turn, when you make an attack roll, ability check, or saving throw, spend a hit die, roll it (no CON), and add it. The bonus applies to that type of roll until the end of the turn, and on attack rolls it also adds to the damage."},
+   {n:"Efficient Ministration",k:"free",text:"When you use Sanguine Ministration, also choose one until the end of the turn: +15 ft speed, advantage on the triggering roll, or temporary HP equal to twice the hit die's result."},
+   {n:"Hemo-Quantity",k:"free",cost:"1 hit die",text:"After you see the first Sanguine Ministration die, you can spend a second one and add it too. Decide before you learn whether the roll succeeds."},
+   {n:"Vile Resonance",k:"free",cost:"1 use",pay:{res:{vile:1}},mark:true,dmg:"1d6",text:"When you hit with an attack boosted by Sanguine Ministration, you can apply <i>hunter's mark</i> to that creature. It needs no concentration and isn't magical, but you can't move it to another target. PB uses per short rest."},
+   {n:"Arterial Shield",k:"reaction",cost:"1 use",pay:{res:{art:1}},text:"Cast <i>deflect</i> as a bonus action, or as a reaction to being hit: resistance to bludgeoning, piercing, and slashing damage from weapon attacks until the end of your next turn. PB uses per rest. You can spend a hit die instead of a use, roll it, and regain that many HP."},
+   {n:"Circulate Critical",k:"passive",text:"Weapon attacks crit on 19 or 20. When you score a critical hit, or roll a 20 on an attack or ability check in combat, you regain one Blood Minister hit die."}]},
+  {id:"rog",pane:"rogue",title:"Rogue actions",sub:"Bloodknife",items:[
+   {n:"Sneak Attack",k:"free",dmg:"7d6",text:"Once per turn, add this damage when you hit with a finesse or ranged weapon and had advantage, or when another conscious enemy of the target is within 5 feet of it and you don't have disadvantage."},
+   {n:"Dread Strike",k:"free",cost:"max HP",dreadK:true,text:"When you hit with a melee weapon attack, reduce your max HP by one Exploit Die until the end of your next long rest. That hit doesn't need advantage for Sneak Attack, its Sneak Attack dice are d8s, and its damage can be necrotic. If it drops a hostile target to 0 HP, gain temporary HP equal to your Rogue level."},
+   {n:"Hellish Curse",k:"free",text:"A creature hit by a Dread Strike can't regain HP until it finishes a long rest. You can also drop 1d8 from your Sneak Attack to force a CHA save: on a failure it is Frightened of you until the end of its next turn."},
+   {n:"Umbral Veil",k:"free",cost:"1 per long rest",pay:{res:{veil:1}},text:"You are always under the effects of <i>nondetection</i>. Once per long rest, cast <i>greater invisibility</i> on yourself without a spell slot."},
+   {n:"Cunning Action",k:"bonus",text:"Dash, Disengage, Hide, or Use an Object as a bonus action. From 11th level you get a second bonus action each turn, but can't use the same one twice."},
+   {n:"Cunning Strike",k:"free",text:"On an attack that qualifies for Sneak Attack, use an Exploit you know that is part of a weapon attack without spending Exploit Dice. Drop a number of Sneak Attack dice equal to its degree."},
+   {n:"Ruthless",k:"free",text:"When you use an Exploit as part of a Sneak Attack, drop 2 Sneak Attack dice to give the target disadvantage on its save. Works alongside Cunning Strike."},
+   {n:"Uncanny Dodge",k:"reaction",text:"When an attack you can see hits you, use your reaction to halve the damage, then move up to half your speed without provoking opportunity attacks."},
+   {n:"Devious Skill",k:"free",cost:"1 Exploit Die",pay:{res:{exd:1}},text:"Add an Exploit Die to an ability check, after you roll but before you know the result."}]},
+  {id:"origin",title:"Race, background & feats",sub:"Human · Criminal",items:[
+   {n:"Versatile (Human)",k:"passive",text:"Gained the Skilled feat."},
+   {n:"Skillful (Human)",k:"passive",text:"Proficiency in Acrobatics."},
+   {n:"Commoner",k:"passive",text:"+2 CON and STR (already in his scores)."},
+   {n:"Criminal (background)",k:"passive",text:"Sleight of Hand, Stealth, and the Alert feat."},
+   {n:"Skilled",k:"passive",text:"Proficiency in Persuasion, Sleight of Hand, and Deception."},
+   {n:"Alert",k:"free",text:"Add your proficiency bonus to initiative (already in the total). Right after you roll, you can swap initiative with one willing ally in the same combat, unless either of you is Incapacitated."}]}],
+ items:[{id:"damu",name:"Damu, Sacrifice for Freedom",cat:"weapon",weaponType:"Sword",twoSlot:false,atk:"DEX + PB",dmg:"2d8+DEX slashing",loc:"w1",tags:"Versatile",
+  desc:"A long black-edged katana that uses the blood of its enemies to empower the user. 2d8 slashing, Versatile (2d10), 10 ft reach.",
+  abilities:[{name:"Bleeding Edge",kind:"passive",text:"Causes bleed: the enemy loses 1d8 per turn (stacks) unless the wound is patched."},
+   {name:"Siphon",kind:"passive",text:"On a successful hit, Damu siphons the creature's blood and stores it in the blade: one weapon damage die per hit (1d10 with two hands, 1d8 with one). It pays for Autonomy Techniques."}]}],
+ effectPresets:[{name:"Bleeding (Damu)",rounds:0,note:"1d8 per turn, stacks · until patched"},{name:"Liberator Rally",rounds:5,note:"allies immune to mental control"},{name:"Guardian's Aegis",rounds:0,note:"+5 AC"},{name:"No Dynamic Reactions",rounds:1,note:"Freedom's Edge"},{name:"Restrained",rounds:0,note:"Tide of Red · DEX save"},{name:"Vengeance Manifest",rounds:0,note:"−5 AC, −¼ speed while the moon is up"},{name:"Hunter's mark",rounds:0,note:"Vile Resonance"},{name:"Hellish Curse",rounds:0,note:"no healing until a long rest"},{name:"Deflect",rounds:1,note:"Arterial Shield · weapon B/P/S resistance"}],
+ tabs:{school:false,battalions:true,companions:false,spells:false},
+ footNote:"The Liberator · Alternate Rogue · Blood Minister",
+ kitSrc:{lib:"feat",auto:"feat",moon:"tx",min:"class",rog:"class",origin:"origin"},
+ theme:{name:"The Liberator",ac2:"#ffd9d2"},
+ hooks:{
+  init:function(api){seed();
+   if(!document.getElementById("damasCss")){var st=document.createElement("style");st.id="damasCss";st.textContent=CSS;document.head.appendChild(st);}
+   document.addEventListener("input",function(e){if(e.target&&e.target.id==="dmExQ"){K().exQ=e.target.value;filterEx();}});},
+  pay:function(a,api){var k=K();if(a.tech)techDone(a.tech);if(a.mark)k.mark=true;},
+  txStart:function(){K().venge=true;},
+  txEnd:function(){K().venge=false;},
+  startTurn:function(api,parts){var S=St();if(!S.tx.on)return;var loss=Math.floor(api.compute().hpMax*0.1);S.hp.cur=Math.max(0,n(S.hp.cur)-loss);parts.push("Blood Moon takes "+loss+" HP"+(S.hp.cur<=0?" (at 0: Blood Rite can take 20% of an ally's max HP)":""));},
+  endTurn:function(api,parts){var k=K();if(k.dbl){St().dmg.vuln=false;k.dbl=false;}clearSpeed(k);if(k.sangN)parts.push("Sanguine Ministration ends");k.sangN=0;k.cut=0;k.sneak=false;k.dread=false;},
+  shortRest:function(api){var S=St(),k=S.kit,b=bmLv(S),d=api.compute();k.cd={};k.mark=false;resetTurn(k);
+   if(b>=1)S.hp.cur=Math.min(d.hpCeil,n(S.hp.cur)+3*b);if(b>=13)setRes("bhd",Math.min(bloodMax(S),res("bhd")+Math.ceil(bloodMax(S)/2)));
+   log("Hemogenerative: +"+(3*b)+" HP"+(b>=13?", +"+Math.ceil(bloodMax(S)/2)+" blood dice":"")+" (undo if he spent hit dice this rest)");},
+  longRest:function(api){var k=K();k.cd={};k.mark=false;k.mightArmed=false;k.venge=false;resetTurn(k);},
+  render:function(api,d){var S=St();seed();
+   var put=function(id,top,bottom){var el=document.getElementById("body-"+id);if(!el)return;if(top)el.insertAdjacentHTML("afterbegin",top);if(bottom)el.insertAdjacentHTML("beforeend",bottom);};
+   put("liberator",renderLib(d,S),"");
+   put("minister",renderMin(d,S),featList(MIN,bmLv(S),"Blood Minister progression","Blood Minister "+bmLv(S)+" · Grim Hunter"));
+   put("rogue",renderRogue(d,S)+renderCatalog(d,S),featList(ROG,rgLv(S),"Rogue progression","Alternate Rogue "+rgLv(S)+" · Bloodknife"));
+   var t=document.getElementById("body-turn");if(t){var an=t.querySelector("#economy");if(an)an.insertAdjacentHTML("beforebegin",renderStrip(d,S));else t.insertAdjacentHTML("afterbegin",renderStrip(d,S));}
+   filterEx();},
+  act:function(a,el,api){var S=St(),k=S.kit,d=api.compute(),id=el.getAttribute("data-id"),v=n(el.getAttribute("data-n"));
+   switch(a){
+   case "dm-siphon":var g=siph(S);setRes("blood",res("blood")+g);log("Damu siphons "+g+" blood ("+res("blood")+" stored)");return true;
+   case "dm-blood0":setRes("blood",0);return true;
+   case "dm-tech":if(id==="eman"){var q=res("blood");if(!q)return false;setRes("blood",0);S.hp.cur=Math.min(d.hpCeil,n(S.hp.cur)+q);log("Emancipation: "+q+" blood heals "+q+" HP");return true;}
+    var t=TECH.filter(function(x){return x[0]===id;})[0];if(!t||res("blood")<t[2]){flash("Not enough blood in Damu");return false;}setRes("blood",res("blood")-t[2]);techDone(id);log(t[1]+": −"+t[2]+" blood");return true;
+   case "dm-twoh":k.twoH=!k.twoH;return true;
+   case "dm-sneak":k.sneak=!k.sneak;return true;
+   case "dm-dread":if(k.dread)return false;var die=exDie(S);S.hp.scar=n(S.hp.scar)+die;S.hp.cur=Math.min(n(S.hp.cur),api.compute().hpCeil);k.dread=true;k.sneak=true;if(rgLv(S)>=7)temp(rgLv(S));log("Dread Strike: max HP −"+die+" until a long rest"+(rgLv(S)>=7?", +"+rgLv(S)+" temp HP":""));return true;
+   case "dm-cut":k.cut=v?Math.min(sneakBase(S),n(k.cut)+v):0;return true;
+   case "dm-bhd":setRes("bhd",Math.max(0,Math.min(bloodMax(S),res("bhd")+v)));return true;
+   case "dm-circ":setRes("bhd",Math.min(bloodMax(S),res("bhd")+1));log("Circulate Critical: +1 blood die");return true;
+   case "dm-sdie":if(k.sangN){flash("Already used this turn");return false;}k.sangDie=v;return true;
+   case "dm-sfx":k.sangFx=id;return true;
+   case "dm-sang":case "dm-sang2":if(a==="dm-sang"&&k.sangN)return false;if(!spendHit(S,k)){flash("No hit dice of that size left");return false;}k.sangN=n(k.sangN)+1;var fx="";
+    if(a==="dm-sang"&&bmLv(S)>=10){if(k.sangFx==="spd"){S.sit.speed=n(S.sit.speed)+15;k.sangSpd=true;fx=", +15 ft speed";}else if(k.sangFx==="temp"){temp(2*n(k.sangDie));fx=", +"+(2*n(k.sangDie))+" temp HP";}else fx=", advantage on the roll";}
+    log("Sanguine Ministration: +"+k.sangN+"d"+n(k.sangDie)+fx);return true;
+   case "dm-mark":if(res("vile")<1)return false;setRes("vile",res("vile")-1);k.mark=true;log("Vile Resonance: target marked");return true;
+   case "dm-unmark":k.mark=false;return true;
+   case "dm-art":if(res("art")<1)return false;setRes("art",res("art")-1);log("Arterial Shield: deflect until the end of his next turn");return true;
+   case "dm-arthd":if(res("bhd")<1)return false;setRes("bhd",res("bhd")-1);S.hp.cur=Math.min(d.hpCeil,n(S.hp.cur)+4);log("Arterial Shield: deflect for a blood die, +4 HP");return true;
+   case "dm-exd":setRes("exd",Math.max(0,Math.min(exDiceMax(S),res("exd")+v)));return true;
+   case "dm-tool":k.tools[id]=!k.tools[id];return true;
+   case "dm-exf":k.exFilter=id;return true;
+   case "dm-exn":k.exSpend[id]=Math.max(1,Math.min(d.pb,n(k.exSpend[id],1)+v));return true;
+   case "dm-exuse":case "dm-excun":var e=EX.filter(function(x){return x[0]===id;})[0];if(!e)return false;if(k.cd[id]){flash(e[1]+" is used until a rest");return false;}
+    var c=e[6]?Math.max(1,Math.min(d.pb,n(k.exSpend[id],1))):1;
+    if(a==="dm-excun"){if(sneakNow(S)<e[2]){flash("Not enough Sneak Attack dice left");return false;}k.cut=n(k.cut)+e[2];log(e[1]+" via Cunning Strike: −"+e[2]+" Sneak Attack dice");}
+    else{if(res("exd")<c){flash("Not enough Exploit Dice ("+c+" needed)");return false;}setRes("exd",res("exd")-c);log(e[1]+": "+c+"d"+exDie(S));}
+    if(e[2]>=3)k.cd[id]=true;return true;
+   case "dm-excd":k.cd[id]=!k.cd[id];return true;
+   case "dm-exknow":k.known[id]=!k.known[id];return true;
+   case "dm-calc":var crit=!!(k.venge&&S.tx.on);S.dmg.expr=(k.twoH?"2d10":"2d8")+"+DEX";S.dmg.label="Damu";S.dmg.fromSrc=true;S.dmg.crit=crit;S.dmg.vuln=false;if(!S.dmg.riders)S.dmg.riders={};
+    var R=S.dmg.riders,set=function(nm,on){if(on)R[nm]=true;else delete R[nm];};
+    set("Branded Retribution",retrib(S)>0);set("Sneak Attack",k.sneak&&sneakNow(S)>0);set("Sanguine Ministration",n(k.sangN)>0);set("Hunter's mark",k.mark);
+    log("Strike sent: "+S.dmg.expr+(crit?", critical (Vengeance Manifest)":"")+(k.mightArmed?". Bloodied Might: double the total":""));if(crit)k.venge=false;if(k.mightArmed){S.dmg.vuln=true;k.dbl=true;flash("Bloodied Might: ×2 is on for this strike");k.mightArmed=false;}
+    S.ui.pane="turn";setTimeout(function(){var x=document.getElementById("damage");if(x)x.scrollIntoView({behavior:"smooth",block:"start"});},60);return true;
+   }return false;}}
+};
+function techDone(id){var S=St(),k=S.kit;if(id==="might")k.mightArmed=true;if(id==="edge")S.effects.push({id:"ed"+Date.now(),name:"Freedom's Edge ready",target:"self",rounds:0,note:"next attack: no Dynamic Reactions for a round"});}
+function spendHit(S,k){if(n(k.sangDie)===8){if(n(S.hd.cur)<1)return false;S.hd.cur=n(S.hd.cur)-1;return true;}if(res("bhd")<1)return false;setRes("bhd",res("bhd")-1);return true;}
+function resetTurn(k){if(k.sangSpd&&n(St().sit.speed)>=15)St().sit.speed-=15;k.sangSpd=false;k.sangN=0;k.cut=0;k.sneak=false;k.dread=false;}
+function filterEx(){var q=String(K().exQ||"").toLowerCase();document.querySelectorAll(".dx").forEach(function(c){c.style.display=!q||c.getAttribute("data-txt").indexOf(q)>-1?"":"none";});}
+/* damage-calculator riders track live state */
+Object.defineProperty(C,"riders",{enumerable:true,get:function(){try{var S=St(),k=S.kit||{};
+ return [{n:"Branded Retribution",e:String(retrib(S))},{n:"Sneak Attack",e:sneakNow(S)+"d"+sneakDie(S)},{n:"Sanguine Ministration",e:Math.max(1,n(k.sangN))+"d"+(n(k.sangDie)||4)},{n:"Hunter's mark",e:"1d6"},{n:"Exploit Die",e:"1d"+(exDie(S)||8)},{n:"Avenger",e:"1d10"}];}catch(e){return [];}}});
+var CSS=".dmp{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}.dmp i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(135deg);border:1.5px solid var(--line2);background:var(--well)}.dmp i.on{background:var(--pc,var(--ac));border-color:var(--pc,var(--ac))}"+
+ ".dmbig{font-family:var(--fn);font-size:44px;line-height:1.1;color:var(--ac);margin:2px 0 8px}.dmbig small{font-size:14px;color:var(--dim);margin-left:8px}"+
+ ".dmtech{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.dmtech .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 11px;height:auto}.dmtech small{color:var(--dim)}"+
+ ".dmhot{border-color:#e5484d;box-shadow:inset 0 0 0 1px #e5484d55}"+
+ ".dmfeat{display:grid;gap:6px}.df{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--well);opacity:.55}.df.on{opacity:1}.df .dl{font-family:var(--fn);font-size:13px;color:var(--ac);text-align:center;padding-top:2px}.df p{font-size:15.5px;color:var(--dim);margin-top:2px}.df.on p{color:var(--bone)}"+
+ ".dmdeg{font-size:15px;margin:16px 0 2px;color:var(--gold)}.dx.future{opacity:.6}.dx.avail{border-color:#e8b04a55}.dx.known,.dx.path{border-left:3px solid var(--ac)}.dx p{font-size:15.5px}";
+return C;})();
+
+</script>
+<script>
+/* Turn guide: shown at the top of the Turn tab (format in covenant.js, TURN GUIDE) */
+(function(C){if(!C)return;
+var r=function(S,k){return Number(S.res[k])||0;};
+C.guide={
+plan:"Hit, store blood in Damu, and spend it. Under 233 HP every point you've lost is damage on every hit, so being hurt is part of the plan.",
+now:[
+ [function(S){return r(S,"blood")>=100;},"Damu holds 100 blood. Double your next attack.","Bloodied Might"],
+ [function(S,d){return S.hp.cur<d.hpMax*0.3&&r(S,"blood")>=25;},"You're low. Turn the blood in Damu into HP.","Emancipation"],
+ [function(S){return S.tx.on&&S.kit.venge;},"Your first hit under the moon is a critical.","Vengeance Manifest"],
+ [function(S,d){return S.tx.on&&S.hp.cur<=Math.floor(d.hpMax*0.1);},"The Blood Moon's next drain would drop you to 0.","Blood Rite"]],
+turn:[
+ ["bon","Bonus actions: two, not the same one twice",[
+  ["Bloodied Might","Save it for the hit with Sneak Attack on it."],
+  ["Freedom's Edge","Strip the target's Dynamic Reactions before your allies go."],
+  ["Aura of Defiance","An ally is charmed, frightened or bound."],
+  ["Guardian's Aegis","Someone is about to be focused."],
+  ["Tide of Red","Hold up to 3 enemies in place.",{form:true}],
+  ["Liberator Rally","Before mind control shows up. Lasts five rounds."],
+  ["Cunning Action","Dash in, Disengage out, or Hide for advantage."]]],
+ ["act","Attack action: three attacks",[
+  ["=Swing Damu","Two hands for 2d10. Every hit causes bleed and stores blood."],
+  ["Sanguine Ministration","Once a turn: a hit die on your attack rolls and their damage."],
+  ["Precision Strike","A near miss: add an Exploit Die to the roll."],
+  ["Martial Focus","You need advantage now."]]],
+ ["free","On a hit",[
+  ["Sneak Attack","Once per turn. Use it on the biggest hit."],
+  ["Dread Strike","No advantage? Trade max HP for d8 Sneak Attack and stop the target healing."],
+  ["Vile Resonance","Mark the target after a Sanguine hit."],
+  ["Cunning Strike","Trade Sneak Attack dice for an Exploit instead of an Exploit Die."],
+  ["Bewildering Blow","Once per rest: turn a strong enemy on its friends."]]],
+ ["end","Before you end",[
+  ["Arterial Shield","Keep your reaction for it. It halves weapon damage until the end of your next turn."]]]],
+react:[
+ ["A weapon attack hits you","Arterial Shield","Weapon damage is halved until the end of your next turn."],
+ ["A big hit you can see lands","Uncanny Dodge","Halve it and slip away."],
+ ["Your attack is blocked","Rebellious Strike","Needs a free hand. Sneak Attack can apply."],
+ ["A melee attack misses you","Riposte","Hit back."]],
+open:[
+ ["Alert","Swap initiative with an ally if it helps."],
+ ["Liberator Rally","Five rounds of protection from mental control."],
+ ["Umbral Veil","Start invisible for advantage and Sneak Attack."]],
+big:[
+ ["The Moon Rises","Costs your action. You lose 10% of max HP while it's up.",{form:false}],
+ ["Vengeance Manifest","The first hit crits and cuts the target's AC by 5."],
+ ["Bloodied Might","Double the hit."],
+ ["Dread Strike","d8 Sneak Attack dice without needing advantage."],
+ ["Hemo-Quantity","A second hit die on your attacks."]],
+low:[
+ ["Emancipation","All stored blood becomes healing."],
+ ["Blood Rite","Going to 0: take 20% of an ally's max HP.",{form:true}],
+ ["Arterial Shield","Spend a blood die instead of a use to heal a little too."],
+ ["Cunning Action","Disengage and Hide in the same turn."],
+ ["Branded Retribution","If you stay in, this is when you hit hardest."]]};
+})(window.CHAR);
+
+</script>
+<script src="covenant.js?v=14"></script>
+</body></html>
