@@ -1029,7 +1029,8 @@ function compute(){
  d.hpBase=d.dieSum+d.totalLv*d.mod.con+num(S.hpAdj)+d.im.hp;
  d.hpMax=Math.max(0,d.hpBase-num(S.hp.burn));d.hpPre=d.hpMax;d.hpMax=Math.max(1,stApply(d.hpMax,"hp",d.stat));d.hpStatCut=d.hpPre-d.hpMax;d.hpCeil=Math.max(0,d.hpMax-num(S.hp.scar));
  d.monkL=monkLevel();d.stillness=d.monkL>=6;
- STATS.forEach(function(s){var sb=d.mod[s[0]]+((S.saves[s[0]]||d.stillness)?d.pb:0),sk="sv"+s[0].charAt(0).toUpperCase()+s[0].slice(1),G0=d.stat,e1=G0.sv,e2=G0[sk]||{f:0,p:0},pp=e1.p+e2.p;d.save[s[0]]=sb+(pp?Math.trunc(sb*pp/100):0)+e1.f+e2.f;});
+ d.saveBonus={};if(typeof C.saveBonus==="function"){try{d.saveBonus=C.saveBonus(S,d)||{};}catch(e){d.saveBonus={};}}
+ STATS.forEach(function(s){var sb=d.mod[s[0]]+((S.saves[s[0]]||d.stillness)?d.pb:0)+num(d.saveBonus[s[0]]),sk="sv"+s[0].charAt(0).toUpperCase()+s[0].slice(1),G0=d.stat,e1=G0.sv,e2=G0[sk]||{f:0,p:0},pp=e1.p+e2.p;d.save[s[0]]=sb+(pp?Math.trunc(sb*pp/100):0)+e1.f+e2.f;});
  d.eaParts=[];var ea=0;(S.classes||[]).forEach(function(c){var lv=(Array.isArray(c.ea)?c.ea:eaDefault(c.name)).filter(function(x){return num(c.level)>=num(x);});if(lv.length){ea+=lv.length;d.eaParts.push({n:c.name,k:lv.length,at:lv});}});
  d.attacksBase=1+ea;d.attackExtras=[];if(typeof C.extraAttacks==="function"){try{d.attackExtras=C.extraAttacks(S,d)||[];}catch(e){d.attackExtras=[];}}
  var ex=0;d.attackExtras.forEach(function(x){ex+=num(x.k);});
